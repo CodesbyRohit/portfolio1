@@ -1,0 +1,330 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+
+  // ── Layers ─────────────────────────────────────────────
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+
+    canvas {
+      display: block;
+    }
+  }
+
+  &__grid {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    @include grid-bg(46px, rgba(56, 189, 248, 0.05));
+  }
+
+  &__scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    @include scanlines(0.03);
+    pointer-events: none;
+  }
+
+  &__mobile-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 50% 40% at 50% 55%, rgba(56, 189, 248, 0.16), transparent 65%),
+      radial-gradient(ellipse 40% 35% at 80% 20%, rgba(244, 63, 94, 0.1), transparent 60%);
+    pointer-events: none;
+  }
+
+  // ── Floating HUD labels ────────────────────────────────
+  &__hud {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: $font-mono;
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    color: rgba(148, 163, 184, 0.6);
+    pointer-events: none;
+
+    &--tl {
+      top: calc(#{$header-h} + 1.6rem);
+      left: $gutter;
+    }
+
+    &--br {
+      bottom: 5.5rem;
+      right: $gutter;
+      align-items: flex-end;
+      color: rgba(56, 189, 248, 0.8); /* WCAG 2.2 AA (6.1:1) */
+    }
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  // ── Content ────────────────────────────────────────────
+  &__content {
+    position: relative;
+    z-index: 3;
+    padding-block: calc(#{$header-h} + 2rem) 6rem;
+  }
+
+  &__codename {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: $electric;
+    margin-bottom: 1.4rem;
+  }
+
+  &__codename-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $electric;
+    box-shadow: 0 0 12px $electric-glow;
+    animation: hero-pulse 2.2s ease-in-out infinite;
+  }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: clamp(2.6rem, 7.5vw, 5.2rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.4rem;
+  }
+
+  &__title-line {
+    color: $text-primary;
+
+    &--gradient {
+      background: linear-gradient(115deg, #e0f2fe 5%, #38bdf8 45%, #7dd3fc 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  &__typewrap {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: $font-mono;
+    font-size: clamp(1.05rem, 3vw, 1.45rem);
+    color: #a9b6c9;
+    min-height: 2.2em;
+    margin-bottom: 1.4rem;
+  }
+
+  &__type-prefix {
+    color: $crimson;
+    font-weight: 600;
+  }
+
+  &__type {
+    color: $silver;
+  }
+
+  &__type-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.15em;
+    background: $electric;
+    margin-left: 2px;
+    box-shadow: 0 0 10px $electric-glow;
+    animation: hero-blink 1s steps(2, start) infinite;
+  }
+
+  &__tagline {
+    max-width: 52ch;
+    color: $text-secondary;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 2.2rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 3.2rem;
+  }
+
+  // ── Stats ──────────────────────────────────────────────
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.6rem;
+
+    @include mobile {
+      gap: 1.4rem;
+    }
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+
+    &-value {
+      font-family: $font-display;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      color: $text-primary;
+      background: linear-gradient(120deg, #f1f5f9, #7dd3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    &-label {
+      font-family: $font-mono;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: $text-muted;
+      margin-top: 0.25rem;
+    }
+  }
+
+  // ── Scroll indicator ───────────────────────────────────
+  &__scroll {
+    position: absolute;
+    bottom: 2.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem;
+  }
+
+  &__scroll-text {
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    color: $text-muted;
+  }
+
+  &__scroll-line {
+    width: 1.5px;
+    height: 44px;
+    background: linear-gradient(to bottom, $electric, transparent);
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: 0;
+      width: 100%;
+      height: 30%;
+      background: #e0f2fe;
+      box-shadow: 0 0 8px $electric-glow;
+      animation: hero-scroll 1.8s var(--ease-out) infinite;
+    }
+  }
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes hero-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-scroll {
+  0% {
+    top: -30%;
+  }
+  100% {
+    top: 110%;
+  }
+}
+
+@include reduced-motion {
+  .hero__codename-dot,
+  .hero__type-cursor,
+  .hero__scroll-line::after {
+    animation: none;
+  }
+}
+
+// ── Canvas loading state (Suspense fallback) ──────────────
+.hero__canvas-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  gap: 1.2rem;
+  align-content: center;
+
+  &-ring {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    border: 2px solid rgba(56, 189, 248, 0.15);
+    border-top-color: $electric;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.15);
+    animation: hero-core-spin 1.1s linear infinite;
+  }
+
+  &-label {
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.26em;
+    color: $text-muted;
+  }
+}
+
+@keyframes hero-core-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

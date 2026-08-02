@@ -1,0 +1,123 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.footer {
+  position: relative;
+  border-top: 1px solid $border-ghost;
+  padding-block: 3.5rem 2rem;
+  background: linear-gradient(to bottom, transparent, rgba(5, 7, 13, 0.7));
+
+  &__inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto;
+    gap: 2.5rem;
+    align-items: start;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+      gap: 1.8rem;
+    }
+  }
+
+  &__brand {
+    font-family: $font-display;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: $text-primary;
+    margin-bottom: 0.5rem;
+  }
+
+  &__tag {
+    font-size: 0.86rem;
+    color: $text-muted;
+    max-width: 34ch;
+    line-height: 1.6;
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    @include tablet {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 1rem 1.6rem;
+    }
+  }
+
+  &__link {
+    background: none;
+    border: none;
+    color: $text-secondary;
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+    transition: color $transition-fast;
+
+    @include hover-device {
+      &:hover {
+        color: $electric;
+      }
+    }
+  }
+
+  &__socials {
+    display: flex;
+    gap: 0.7rem;
+
+    @include tablet {
+      flex-wrap: wrap;
+    }
+  }
+
+  &__social {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid $border-ghost;
+    display: grid;
+    place-items: center;
+    color: $silver;
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    transition:
+      border-color $transition-fast,
+      color $transition-fast,
+      box-shadow $transition-fast,
+      transform $transition-fast;
+
+    @include hover-device {
+      &:hover {
+        border-color: $border-active;
+        color: $electric;
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+        transform: translateY(-3px);
+      }
+    }
+  }
+
+  &__bottom {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding-top: 2rem;
+    margin-top: 1rem;
+    border-top: 1px dashed $border-ghost;
+    font-family: $font-mono;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: $text-muted;
+  }
+
+  &__hint {
+    color: rgba(56, 189, 248, 0.55);
+  }
+}

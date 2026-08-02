@@ -1,228 +1,152 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import HeroScene from '../components/HeroScene';
+import { Suspense, lazy, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { profile } from '../data/profile';
+import { siteConfig } from '../config/site';
+import { useTypewriter } from '../hooks/useTypewriter';
+import { useApp } from '../context/AppContext';
+import useDeviceDetect from '../hooks/useDeviceDetect';
 
-export default function Hero({ isLoaded }) {
-  const containerRef = useRef(null);
-  const tagRef = useRef(null);
-  const titleRef = useRef(null);
-  const subRef = useRef(null);
-  const ctaRef = useRef(null);
-  const availabilityRef = useRef(null);
+// Lazy-load the 3D scene so the hero text paints instantly
+const EnergyCoreScene = lazy(() => import('../components/canvas/EnergyCoreScene'));
 
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 26, filter: 'blur(8px)' },
+  show: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+export default function Hero() {
+  const { bootComplete, scrollTo } = useApp();
+  const { text } = useTypewriter(profile.roles, {
+    active: bootComplete,
+    typeSpeed: 46,
+    pauseMs: 1700,
+  });
+  const { isMobile } = useDeviceDetect();
+
+  // Warm the 3D module cache during the boot animation so the scene mounts
+  // instantly at reveal instead of stalling on a network fetch.
   useEffect(() => {
-    if (!isLoaded) return;
-
-    // GSAP entrance animation for text
-    const tl = gsap.timeline();
-    
-    tl.fromTo(availabilityRef.current,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }
-    );
-
-    tl.fromTo(tagRef.current,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-      '-=0.4'
-    );
-
-    tl.fromTo(titleRef.current,
-      { y: 40, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
-      '-=0.4'
-    );
-
-    tl.fromTo(subRef.current,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-      '-=0.4'
-    );
-
-    tl.fromTo(ctaRef.current,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-      '-=0.4'
-    );
-  }, [isLoaded]);
-
-  const handleScrollTo = (e, targetId) => {
-    e.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+    import('../components/canvas/EnergyCoreScene').catch(() => {
+      /* non-fatal — the scene simply won't pre-warm */
+    });
+  }, []);
 
   return (
-    <section
-      id="home"
-      ref={containerRef}
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        position: 'relative',
-        paddingTop: '100px', // header clearance
-        paddingBottom: '50px',
-        overflow: 'hidden'
-      }}
-    >
-      {/* 3D Scene */}
-      <HeroScene />
-
-      <div className="container" style={{ position: 'relative', zIndex: 10, width: '100%' }}>
-        <div className="hero-content-grid" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '40px' }}>
-          
-          {/* Main Hero Column */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', maxWidth: '680px' }}>
-            
-            {/* Availability status indicator */}
-            <div
-              ref={availabilityRef}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                backgroundColor: 'rgba(18, 9, 33, 0.6)',
-                border: '1px solid var(--border-primary)',
-                borderRadius: 'var(--radius-full)',
-                marginBottom: '28px',
-                fontSize: '0.85rem',
-                color: 'var(--text-secondary)'
-              }}
-            >
-              <span className="pulse-dot" style={{ width: '8px', height: '8px', backgroundColor: 'var(--success)', borderRadius: '50%', display: 'inline-block' }}></span>
-              Available for selected projects
-            </div>
-
-            {/* Sub-identity tag */}
-            <p
-              ref={tagRef}
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(0.95rem, 3vw, 1.25rem)',
-                fontWeight: 600,
-                color: 'var(--accent-secondary)',
-                letterSpacing: '1.5px',
-                textTransform: 'uppercase',
-                margin: '0 0 16px'
-              }}
-            >
-              Developer × Creator × Digital Builder
-            </p>
-
-            {/* Headline */}
-            <h1
-              ref={titleRef}
-              style={{
-                fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
-                fontWeight: 500,
-                lineHeight: 1.1,
-                letterSpacing: '-1px',
-                margin: '0 0 24px',
-                fontFamily: 'var(--font-heading)'
-              }}
-              className="text-gradient"
-            >
-              I build digital experiences that people remember.
-            </h1>
-
-            {/* Description */}
-            <p
-              ref={subRef}
-              style={{
-                fontSize: 'clamp(1rem, 2vw, 1.15rem)',
-                color: 'var(--text-secondary)',
-                lineHeight: 1.6,
-                marginBottom: '40px',
-                fontWeight: 300
-              }}
-            >
-              I design and develop modern websites, digital products and interactive experiences with a focus on performance, usability and growth.
-            </p>
-
-            {/* Action CTAs */}
-            <div
-              ref={ctaRef}
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '16px',
-                width: '100%'
-              }}
-            >
-              <a
-                href="#work"
-                onClick={(e) => handleScrollTo(e, 'work')}
-                style={{
-                  padding: '16px 32px',
-                  background: 'linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%)',
-                  color: '#fdf8e2',
-                  borderRadius: 'var(--radius-md)',
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 'bold',
-                  fontSize: '0.95rem',
-                  letterSpacing: '0.5px',
-                  boxShadow: '0 4px 20px rgba(139, 92, 246, 0.3)',
-                  transition: 'transform var(--transition-fast), boxShadow var(--transition-fast)'
-                }}
-                className="btn-primary-hover"
-              >
-                View My Work
-              </a>
-              
-              <a
-                href="#contact"
-                onClick={(e) => handleScrollTo(e, 'contact')}
-                style={{
-                  padding: '16px 32px',
-                  background: 'rgba(18, 9, 33, 0.4)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-primary)',
-                  borderRadius: 'var(--radius-md)',
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 600,
-                  fontSize: '0.95rem',
-                  letterSpacing: '0.5px',
-                  transition: 'border-color var(--transition-fast), background-color var(--transition-fast)'
-                }}
-                className="btn-secondary-hover"
-              >
-                Let's Talk
-              </a>
-            </div>
-
-          </div>
+    <section id="hero" className="hero" aria-label="Introduction">
+      {/* 3D background — only mount after boot completes */}
+      {bootComplete && (
+        <div className="hero__canvas" aria-hidden="true">
+          <Suspense
+            fallback={
+              <div className="hero__canvas-loading">
+                <span className="hero__canvas-loading-ring" />
+                <span className="hero__canvas-loading-label">VISUAL CORE // LOADING</span>
+              </div>
+            }
+          >
+            <EnergyCoreScene />
+          </Suspense>
         </div>
+      )}
+
+      {/* Grid + glow overlays (pure CSS, always present) */}
+      <div className="hero__grid" aria-hidden="true" />
+      <div className="hero__scanlines" aria-hidden="true" />
+
+      {/* Floating HUD labels */}
+      <div className="hero__hud hero__hud--tl" aria-hidden="true">
+        <span>SYS://ONLINE</span>
+        <span>LAT 19.076°N</span>
+      </div>
+      <div className="hero__hud hero__hud--br" aria-hidden="true">
+        <span>MUMBAI · INDIA</span>
+        <span>RS://CORE v1.0</span>
       </div>
 
-      {/* Styled states */}
-      <style>{`
-        @keyframes pulse {
-          0% { transform: scale(0.9); opacity: 0.6; }
-          50% { transform: scale(1.15); opacity: 1; }
-          100% { transform: scale(0.9); opacity: 0.6; }
-        }
-        .pulse-dot {
-          animation: pulse 2s infinite ease-in-out;
-          box-shadow: 0 0 8px var(--success);
-        }
-        .btn-primary-hover:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 24px rgba(139, 92, 246, 0.5) !important;
-        }
-        .btn-secondary-hover:hover {
-          border-color: var(--accent-secondary) !important;
-          background-color: rgba(139, 92, 246, 0.1) !important;
-        }
-        @media (min-width: 992px) {
-          .hero-content-grid {
-            grid-template-columns: 1.2fr 0.8fr !important;
-          }
-        }
-      `}</style>
+      <motion.div
+        className="container hero__content"
+        variants={container}
+        initial="hidden"
+        animate={bootComplete ? 'show' : 'hidden'}
+      >
+        <motion.p className="hero__codename" variants={item}>
+          <span className="hero__codename-dot" aria-hidden="true" />
+          {profile.codename} — AI ENGINEERING DIVISION
+        </motion.p>
+
+        <motion.h1 className="hero__title" variants={item}>
+          <span className="hero__title-line">I BUILD</span>
+          <span className="hero__title-line hero__title-line--gradient">INTELLIGENT SYSTEMS</span>
+        </motion.h1>
+
+        <motion.div className="hero__typewrap" variants={item}>
+          <span className="hero__type-prefix" aria-hidden="true">
+            &gt;_
+          </span>
+          <span className="hero__type" aria-label={profile.roles.join(', ')}>
+            {text}
+          </span>
+          <span className="hero__type-cursor" aria-hidden="true" />
+        </motion.div>
+
+        <motion.p className="hero__tagline" variants={item}>
+          {profile.tagline}
+        </motion.p>
+
+        <motion.div className="hero__actions" variants={item}>
+          <button className="btn btn--primary" onClick={() => scrollTo('projects')}>
+            Explore Project Vault
+            <span aria-hidden="true">→</span>
+          </button>
+          <a
+            className="btn btn--ghost"
+            href={siteConfig.resume.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Résumé
+          </a>
+          <button className="btn btn--ghost" onClick={() => scrollTo('contact')}>
+            Open Communication Channel
+          </button>
+        </motion.div>
+
+        {/* Quick stats */}
+        <motion.div className="hero__stats" variants={item}>
+          {profile.stats.map((s) => (
+            <div key={s.label} className="hero__stat">
+              <span className="hero__stat-value">{s.value}</span>
+              <span className="hero__stat-label">{s.label}</span>
+            </div>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Scroll indicator */}
+      <motion.button
+        className="hero__scroll"
+        onClick={() => scrollTo('about')}
+        aria-label="Scroll to About section"
+        initial={{ opacity: 0 }}
+        animate={bootComplete ? { opacity: 1 } : {}}
+        transition={{ delay: 1.4, duration: 0.6 }}
+      >
+        <span className="hero__scroll-text">SCROLL TO BEGIN</span>
+        <span className="hero__scroll-line" aria-hidden="true" />
+      </motion.button>
+
+      {/* Mobile perf note: fallback static glow if 3D disabled */}
+      {isMobile && <div className="hero__mobile-glow" aria-hidden="true" />}
     </section>
   );
 }

@@ -1,196 +1,95 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { skillsData } from '../data/skills';
-
-gsap.registerPlugin(ScrollTrigger);
+import { motion } from 'framer-motion';
+import SectionHeading from '../components/ui/SectionHeading';
+import { arsenal, tools } from '../data/skills';
+import { useInView } from '../hooks/useInView';
 
 export default function Skills() {
-  const containerRef = useRef(null);
-  const headingRef = useRef(null);
-  const gridRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    gsap.fromTo(headingRef.current,
-      { opacity: 0, y: 30 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: 'top 85%',
-        }
-      }
-    );
-
-    const cards = gridRef.current.children;
-    gsap.fromTo(cards,
-      { opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.12,
-        duration: 0.7,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: 'top 80%',
-        }
-      }
-    );
-  }, []);
+  const [toolsRef, toolsInView] = useInView({ threshold: 0.2 });
 
   return (
-    <section
-      id="skills"
-      ref={containerRef}
-      style={{
-        borderBottom: '1px solid var(--border-primary)',
-      }}
-    >
+    <section id="skills" className="section skills" aria-label="Skills and tech arsenal">
       <div className="container">
-        
-        {/* Section Heading */}
-        <div
-          ref={headingRef}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            textAlign: 'left',
-            marginBottom: 'var(--space-xl)',
-          }}
-        >
-          <p
-            style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: 'var(--accent-secondary)',
-              letterSpacing: '1.5px',
-              textTransform: 'uppercase',
-              marginBottom: '16px',
-            }}
-          >
-            EXPERTISE
-          </p>
-          <h2
-            style={{
-              fontSize: 'clamp(2rem, 5vw, 3rem)',
-              lineHeight: 1.15,
-              fontWeight: 500,
-              margin: 0,
-            }}
-          >
-            Tools I <span className="text-gradient-purple">Build</span> With
-          </h2>
-          <p
-            style={{
-              fontSize: '1.05rem',
-              color: 'var(--text-secondary)',
-              marginTop: '16px',
-              maxWidth: '600px',
-              fontWeight: 300,
-            }}
-          >
-            A breakdown of my technical stack, visual prototyping workflows, optimization tools, and content management packages.
-          </p>
-        </div>
+        <SectionHeading
+          tag="SEC-04 // TECH ARSENAL"
+          title={
+            <>
+              Combat-Ready <em>Stack</em>
+            </>
+          }
+          sub="Four divisions of engineering capability — each sharpened by real projects, hackathons, and open-source battle testing."
+        />
 
-        {/* Categories Grid */}
-        <div
-          ref={gridRef}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '30px',
-          }}
-        >
-          {skillsData.map((group) => (
-            <div
-              key={group.category}
-              className="glass-panel skill-group-card"
-              style={{
-                padding: '30px',
-                textAlign: 'left',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '20px',
-                height: '100%',
-              }}
+        <div className="skills__grid">
+          {arsenal.map((div, i) => (
+            <motion.article
+              key={div.id}
+              className={`skills__card skills__card--${div.accent}`}
+              initial={{ opacity: 0, y: 36 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-8%' }}
+              transition={{ duration: 0.6, delay: (i % 2) * 0.12, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div>
-                <h3
-                  style={{
-                    fontSize: '1.3rem',
-                    fontWeight: 500,
-                    color: 'var(--text-primary)',
-                    marginBottom: '8px',
-                  }}
-                >
-                  {group.category}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '0.85rem',
-                    color: 'var(--text-secondary)',
-                    margin: 0,
-                    fontWeight: 300,
-                  }}
-                >
-                  {group.description}
-                </p>
-              </div>
+              <header className="skills__card-head">
+                <span className="skills__codename">{div.codename}</span>
+                <h3 className="skills__name">{div.name}</h3>
+                <p className="skills__desc">{div.description}</p>
+              </header>
 
-              {/* Badges container */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '8px',
-                  marginTop: 'auto',
-                }}
-              >
-                {group.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    style={{
-                      fontSize: '0.85rem',
-                      padding: '8px 14px',
-                      background: 'rgba(139, 92, 246, 0.05)',
-                      border: '1px solid var(--border-primary)',
-                      color: 'var(--text-primary)',
-                      borderRadius: 'var(--radius-md)',
-                      transition: 'border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast)',
-                    }}
-                    className="skill-badge"
-                  >
-                    {skill}
-                  </span>
+              <div className="skills__bars">
+                {div.skills.map((s) => (
+                  <SkillBar key={s.name} name={s.name} level={s.level} />
                 ))}
               </div>
-            </div>
+            </motion.article>
           ))}
         </div>
 
+        {/* Tools cloud */}
+        <div className="skills__tools" ref={toolsRef}>
+          <span className={`skills__tools-head ${toolsInView ? 'is-visible' : ''}`}>
+            // FIELD TOOLKIT
+          </span>
+          <div className="skills__tools-cloud">
+            {tools.map((tool, i) => (
+              <motion.span
+                key={tool}
+                className={`skills__tool ${toolsInView ? 'is-visible' : ''}`}
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={toolsInView ? { opacity: 1, scale: 1 } : {}}
+                transition={{ duration: 0.4, delay: i * 0.03 }}
+              >
+                {tool}
+              </motion.span>
+            ))}
+          </div>
+        </div>
       </div>
-
-      <style>{`
-        .skill-group-card:hover .skill-badge {
-          border-color: rgba(139, 92, 246, 0.4);
-        }
-        .skill-badge:hover {
-          border-color: var(--accent-secondary) !important;
-          background-color: rgba(139, 92, 246, 0.15) !important;
-          color: var(--accent-secondary) !important;
-          transform: translateY(-2px);
-        }
-      `}</style>
     </section>
+  );
+}
+
+function SkillBar({ name, level }) {
+  const [ref, inView] = useInView({ threshold: 0.4 });
+  return (
+    <div className="skillbar" ref={ref}>
+      <div className="skillbar__meta">
+        <span className="skillbar__name">{name}</span>
+        <span className="skillbar__level">{level}%</span>
+      </div>
+      <div
+        className="skillbar__track"
+        role="progressbar"
+        aria-label={`${name} proficiency`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={level}
+      >
+        <span
+          className={`skillbar__fill ${inView ? 'skillbar__fill--active' : ''}`}
+          style={{ '--level': `${level}%` }}
+          aria-hidden="true"
+        />
+      </div>
+    </div>
   );
 }

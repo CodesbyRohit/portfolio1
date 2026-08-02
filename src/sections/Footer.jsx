@@ -1,117 +1,54 @@
-import React from 'react';
+import { socials, profile } from '../data/profile';
+import { useApp } from '../context/AppContext';
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
-  const handleLinkClick = (e, targetId) => {
-    e.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const { scrollTo, activeSection } = useApp();
 
   return (
-    <footer
-      style={{
-        padding: 'var(--space-lg) 0',
-        backgroundColor: 'var(--background-primary)',
-        borderTop: '1px solid var(--border-primary)',
-        color: 'var(--text-secondary)',
-        fontSize: '0.9rem',
-      }}
-    >
-      <div 
-        className="container"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '30px',
-        }}
-      >
-        {/* Top half */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '20px',
-          }}
-          className="footer-top-row"
-        >
-          {/* Logo and positioning */}
-          <div style={{ textAlign: 'center' }}>
-            <h3
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '1.25rem',
-                fontWeight: 700,
-                color: 'var(--text-primary)',
-                margin: '0 0 6px',
-                letterSpacing: '1px'
-              }}
+    <footer className="footer" aria-label="Footer">
+      <div className="container footer__inner">
+        <div className="footer__left">
+          <p className="footer__brand">RS://COMMAND</p>
+          <p className="footer__tag">
+            Engineering intelligence since the first terminal window opened.
+          </p>
+        </div>
+
+        <nav className="footer__links" aria-label="Footer navigation">
+          {['about', 'journey', 'skills', 'projects', 'contact'].map((id) => (
+            <button
+              key={id}
+              className="footer__link"
+              onClick={() => scrollTo(id)}
+              aria-current={activeSection === id ? 'true' : undefined}
             >
-              MARIYA ANSARI
-            </h3>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-              Developer &bull; Creator &bull; Digital Builder
-            </p>
-          </div>
+              {id.toUpperCase()}
+            </button>
+          ))}
+        </nav>
 
-          {/* Links */}
-          <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <a href="#home" onClick={(e) => handleLinkClick(e, 'home')} className="footer-link-hover">Home</a>
-            <a href="#about" onClick={(e) => handleLinkClick(e, 'about')} className="footer-link-hover">About</a>
-            <a href="#work" onClick={(e) => handleLinkClick(e, 'work')} className="footer-link-hover">Work</a>
-            <a href="#skills" onClick={(e) => handleLinkClick(e, 'skills')} className="footer-link-hover">Skills</a>
-            <a href="#journey" onClick={(e) => handleLinkClick(e, 'journey')} className="footer-link-hover">Journey</a>
-            <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="footer-link-hover">Contact</a>
-          </div>
+        <div className="footer__socials">
+          {socials.map((s) => (
+            <a
+              key={s.id}
+              className="footer__social"
+              href={s.url}
+              target={s.id === 'email' ? undefined : '_blank'}
+              rel={s.id === 'email' ? undefined : 'noopener noreferrer'}
+              aria-label={s.label}
+            >
+              {s.label.slice(0, 1)}
+            </a>
+          ))}
         </div>
 
-        {/* Bottom half */}
-        <div
-          style={{
-            borderTop: '1px solid rgba(139, 92, 246, 0.05)',
-            paddingTop: '20px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12px',
-            fontSize: '0.8rem',
-            color: 'var(--text-muted)'
-          }}
-          className="footer-bottom-row"
-        >
-          <div>
-            &copy; {currentYear} Mariya Ansari. All rights reserved.
-          </div>
-          <div>
-            Built with React &bull; GSAP &bull; Three.js
-          </div>
+        <div className="footer__bottom">
+          <span>
+            © {new Date().getFullYear()} {profile.name}. All systems operational.
+          </span>
+          <span className="footer__hint">MORE COMMANDS COMING ONLINE…</span>
         </div>
-
       </div>
-
-      <style>{`
-        @media (min-width: 768px) {
-          .footer-top-row {
-            flex-direction: row !important;
-            text-align: left !important;
-          }
-          .footer-top-row > div {
-            text-align: left !important;
-          }
-          .footer-bottom-row {
-            flex-direction: row !important;
-          }
-        }
-        .footer-link-hover:hover {
-          color: var(--accent-secondary) !important;
-        }
-      `}</style>
     </footer>
   );
 }

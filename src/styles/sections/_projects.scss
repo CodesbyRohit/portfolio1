@@ -1,0 +1,393 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.tag {
+  display: inline-flex;
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: $silver;
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid $border-ghost;
+  border-radius: $radius-xs;
+  padding: 0.3rem 0.65rem;
+}
+
+.projects {
+  // ── Featured ───────────────────────────────────────────
+  &__featured {
+    position: relative;
+    @include metallic;
+    border-radius: $radius-lg;
+    padding: clamp(1.8rem, 4.5vw, 3.2rem);
+    margin-bottom: 2.8rem;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 2.5rem;
+    overflow: hidden;
+    isolation: isolate;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__featured-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 55% 80% at 85% 50%, rgba(56, 189, 248, 0.14), transparent 65%),
+      radial-gradient(ellipse 40% 60% at 15% 10%, rgba(244, 63, 94, 0.08), transparent 60%);
+    pointer-events: none;
+  }
+
+  &__featured-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__featured-badge {
+    align-self: flex-start;
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: $gold;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: $radius-xs;
+    padding: 0.35rem 0.8rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.15);
+  }
+
+  &__featured-name {
+    font-family: $font-heading;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 700;
+    color: $text-primary;
+    letter-spacing: -0.01em;
+    background: linear-gradient(120deg, #f1f5f9, #7dd3fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  &__featured-codename {
+    font-family: $font-mono;
+    font-size: 0.7rem;
+    letter-spacing: 0.26em;
+    color: $electric;
+    margin-top: 0.35rem;
+    margin-bottom: 1.1rem;
+  }
+
+  &__featured-tagline {
+    font-size: 1.05rem;
+    color: $text-secondary;
+    font-weight: 500;
+    margin-bottom: 0.9rem;
+  }
+
+  &__featured-desc {
+    color: $text-secondary;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 1.6rem;
+  }
+
+  &__featured-stats {
+    display: flex;
+    gap: 2.2rem;
+    margin-bottom: 1.6rem;
+  }
+
+  &__featured-stat {
+    display: flex;
+    flex-direction: column;
+
+    &-value {
+      font-family: $font-display;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: $electric;
+    }
+
+    &-label {
+      font-family: $font-mono;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      color: $text-muted;
+      text-transform: uppercase;
+    }
+  }
+
+  &__featured-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-top: 1.6rem;
+  }
+
+  &__featured-role {
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    color: $text-muted;
+  }
+
+  // Featured visual — animated core
+  &__featured-visual {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-height: 280px;
+
+    @include tablet {
+      min-height: 220px;
+    }
+  }
+
+  &__visual-label {
+    position: absolute;
+    bottom: 0.5rem;
+    font-family: $font-mono;
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    color: rgba(148, 163, 184, 0.5);
+  }
+
+  // ── Grid cards ─────────────────────────────────────────
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: #{$bp-tablet}) and (max-width: #{$bp-desktop}) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__card {
+    @include glass(0.4, 16px, $border-ghost);
+    border-radius: $radius-md;
+    padding: 1.6rem 1.6rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition:
+      border-color $transition-normal,
+      transform $transition-fast,
+      box-shadow $transition-normal;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, $electric, transparent 75%);
+      opacity: 0.6;
+      transition: opacity $transition-normal;
+    }
+
+    @include hover-device {
+      &:hover {
+        transform: translateY(-5px);
+        border-color: $border-active;
+        box-shadow:
+          var(--shadow-md),
+          0 0 24px rgba(56, 189, 248, 0.12);
+
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+
+    &--crimson::before {
+      background: linear-gradient(90deg, $crimson, transparent 75%);
+    }
+    &--gold::before {
+      background: linear-gradient(90deg, $gold, transparent 75%);
+    }
+  }
+
+  &__card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+  }
+
+  &__card-codename {
+    font-family: $font-mono;
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    color: $electric;
+  }
+
+  &__card--crimson &__card-codename {
+    color: $crimson;
+  }
+  &__card--gold &__card-codename {
+    color: $gold;
+  }
+
+  &__card-category {
+    font-family: $font-mono;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+
+  &__card-name {
+    font-family: $font-heading;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: 0.5rem;
+  }
+
+  &__card-tagline {
+    font-size: 0.95rem;
+    color: $text-secondary;
+    font-weight: 500;
+    margin-bottom: 0.7rem;
+  }
+
+  &__card-desc {
+    font-size: 0.86rem;
+    color: $text-secondary;
+    line-height: 1.65;
+    margin-bottom: 1.2rem;
+  }
+
+  &__tags--card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.3rem;
+  }
+
+  &__card-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px dashed $border-ghost;
+  }
+
+  &__card-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    color: #34d399;
+  }
+
+  &__card-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    animation: projects-pulse 2s ease-in-out infinite;
+  }
+
+  &__card-link {
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: $electric;
+    transition: color $transition-fast;
+
+    @include hover-device {
+      &:hover {
+        color: #e0f2fe;
+      }
+    }
+  }
+}
+
+// ── Animated core (featured visual) ──────────────────────
+.projects__core {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  display: grid;
+  place-items: center;
+
+  &-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+    box-shadow:
+      0 0 18px rgba(56, 189, 248, 0.2),
+      inset 0 0 18px rgba(56, 189, 248, 0.12);
+    animation: projects-orbit 9s linear infinite;
+
+    &--1 {
+      inset: 0;
+      border-style: dashed;
+    }
+
+    &--2 {
+      inset: 14%;
+      border-color: rgba(244, 63, 94, 0.45);
+      animation-direction: reverse;
+      animation-duration: 6.5s;
+    }
+  }
+
+  &-heart {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e0f2fe, #38bdf8 55%, #0ea5e9);
+    box-shadow:
+      0 0 40px rgba(56, 189, 248, 0.7),
+      0 0 90px rgba(56, 189, 248, 0.3);
+    animation: projects-pulse 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes projects-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes projects-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+}
+
+@include reduced-motion {
+  .projects__core-ring,
+  .projects__core-heart,
+  .projects__card-status-dot {
+    animation: none;
+  }
+}

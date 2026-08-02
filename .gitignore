@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment (secrets) — never commit real keys
+.env
+.env.*
+!.env.example
+
+# Prettier cache
+.prettiercache
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.js.timestamp-*.*
+
+# OS / editor extras
+Thumbs.db
+Desktop.ini

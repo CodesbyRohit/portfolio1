@@ -1,25 +1,17 @@
 User-agent: *
 Allow: /
 
+# AI crawlers
 User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: PerplexityBot
 Allow: /
 
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Applebot-Extended
+User-agent: PerplexityBot
 Allow: /
 
-User-agent: Meta-ExternalAgent
+User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://itomdev.com/sitemap.xml
+Sitemap: https://codesbyrohit.github.io/portfolio/sitemap.xml

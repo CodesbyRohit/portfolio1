@@ -1,34 +1,37 @@
 {
-  "name": "mariya-portfolio",
+  "name": "rohit-srivastava-portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "validate": "npm run lint && npm run build",
+    "audit": "npm audit --audit-level=high",
+    "format": "prettier --write \"src/**/*.{js,jsx,scss,css}\" \"*.{js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,scss,css}\" \"*.{js,json,md}\""
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/postprocessing": "^3.0.4",
-    "gsap": "^3.15.0",
-    "lucide-react": "^1.27.0",
-    "r3f-perf": "^7.2.3",
+    "framer-motion": "^12.23.12",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.1",
     "sass": "^1.102.0",
-    "three": "^0.185.1",
-    "vara": "^1.4.1"
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "oxlint": "^1.71.0",
+    "prettier": "^3.9.6",
     "vite": "^8.1.1"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

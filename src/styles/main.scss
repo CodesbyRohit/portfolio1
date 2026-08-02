@@ -1,5 +1,5 @@
 // =============================================================================
-// MAIN STYLES ENTRY POINT - ITom Portfolio
+// MAIN STYLES ENTRY POINT — RS // AI COMMAND CENTER
 // =============================================================================
 
 // Foundation
@@ -7,5 +7,17 @@
 @use 'mixins';
 @use 'base';
 
-// Components
-@use 'Preloader';
+// UI Components
+@use './components/boot';
+@use './components/navigation';
+@use './components/cursor';
+@use './components/sectionHeading';
+
+// Sections
+@use './sections/hero';
+@use './sections/about';
+@use './sections/journey';
+@use './sections/skills';
+@use './sections/projects';
+@use './sections/contact';
+@use './sections/footer';

@@ -1,130 +1,123 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { projects } from '../data/projects';
-import ProjectCard from '../components/ProjectCard';
-
-gsap.registerPlugin(ScrollTrigger);
+import { motion } from 'framer-motion';
+import SectionHeading from '../components/ui/SectionHeading';
+import { featuredProject, projects } from '../data/projects';
+import { useInView } from '../hooks/useInView';
 
 export default function Projects() {
-  const sectionRef = useRef(null);
-  const cardsContainerRef = useRef(null);
-  const headerRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    // Header reveal
-    gsap.fromTo(headerRef.current,
-      { opacity: 0, y: 35 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: 'top 85%',
-          toggleActions: 'play none none none'
-        }
-      }
-    );
-
-    // Staggered card container reveal
-    const cards = cardsContainerRef.current.children;
-    gsap.fromTo(cards,
-      { opacity: 0, y: 50 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: cardsContainerRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none none'
-        }
-      }
-    );
-  }, []);
+  const [gridRef, gridInView] = useInView({ threshold: 0.08 });
 
   return (
-    <section
-      id="work"
-      ref={sectionRef}
-      style={{
-        borderBottom: '1px solid var(--border-primary)',
-      }}
-    >
+    <section id="projects" className="section projects" aria-label="Projects">
       <div className="container">
-        
-        {/* Section Header */}
-        <div
-          ref={headerRef}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            textAlign: 'left',
-            marginBottom: 'var(--space-xl)'
-          }}
-        >
-          <p
-            style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: 'var(--accent-secondary)',
-              letterSpacing: '1.5px',
-              textTransform: 'uppercase',
-              marginBottom: '16px'
-            }}
-          >
-            PORTFOLIO
-          </p>
-          <h2
-            style={{
-              fontSize: 'clamp(2rem, 5vw, 3rem)',
-              lineHeight: 1.15,
-              fontWeight: 500,
-              margin: 0
-            }}
-          >
-            Selected <span className="text-gradient-purple">Work</span>
-          </h2>
-          <p
-            style={{
-              fontSize: '1.05rem',
-              color: 'var(--text-secondary)',
-              marginTop: '16px',
-              maxWidth: '600px',
-              fontWeight: 300
-            }}
-          >
-            A curated selection of modern websites, custom frontend tools, SEO portals, and digital platforms built with a focus on speed and growth.
-          </p>
-        </div>
+        <SectionHeading
+          tag="SEC-05 // PROJECT VAULT"
+          title={
+            <>
+              The <em>Project Vault</em>
+            </>
+          }
+          sub="Classified builds — AI systems, full-stack platforms, and design engineering. Declassified for your review."
+        />
 
-        {/* Responsive Grid */}
-        <div
-          ref={cardsContainerRef}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 450px), 1fr))',
-            gap: '30px',
-          }}
+        {/* Featured project */}
+        <motion.article
+          className="projects__featured"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-10%' }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          {projects.map((project, idx) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={idx}
-            />
+          <div className="projects__featured-glow" aria-hidden="true" />
+
+          <div className="projects__featured-body">
+            <span className="projects__featured-badge">★ FLAGSHIP</span>
+            <h3 className="projects__featured-name">{featuredProject.name}</h3>
+            <p className="projects__featured-codename">{featuredProject.codename}</p>
+            <p className="projects__featured-tagline">{featuredProject.tagline}</p>
+            <p className="projects__featured-desc">{featuredProject.description}</p>
+
+            <div className="projects__featured-stats">
+              {featuredProject.stats.map((s) => (
+                <div key={s.label} className="projects__featured-stat">
+                  <span className="projects__featured-stat-value">{s.value}</span>
+                  <span className="projects__featured-stat-label">{s.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="projects__tags">
+              {featuredProject.stack.map((t) => (
+                <span key={t} className="tag">
+                  {t}
+                </span>
+              ))}
+            </div>
+
+            <div className="projects__featured-actions">
+              <a
+                className="btn btn--primary"
+                href={featuredProject.links.code}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Source <span aria-hidden="true">↗</span>
+              </a>
+              <span className="projects__featured-role">{featuredProject.role}</span>
+            </div>
+          </div>
+
+          {/* Abstract "core visual" for the featured project */}
+          <div className="projects__featured-visual" aria-hidden="true">
+            <div className="projects__core">
+              <div className="projects__core-ring projects__core-ring--1" />
+              <div className="projects__core-ring projects__core-ring--2" />
+              <div className="projects__core-heart" />
+            </div>
+            <span className="projects__visual-label">// SENTINEL CORE</span>
+          </div>
+        </motion.article>
+
+        {/* Project grid */}
+        <div className="projects__grid" ref={gridRef}>
+          {projects.map((p, i) => (
+            <motion.article
+              key={p.id}
+              className={`projects__card projects__card--${p.accent}`}
+              initial={{ opacity: 0, y: 32 }}
+              animate={gridInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <header className="projects__card-head">
+                <span className="projects__card-codename">{p.codename}</span>
+                <span className="projects__card-category">{p.category}</span>
+              </header>
+              <h3 className="projects__card-name">{p.name}</h3>
+              <p className="projects__card-tagline">{p.tagline}</p>
+              <p className="projects__card-desc">{p.description}</p>
+              <div className="projects__tags projects__tags--card">
+                {p.stack.slice(0, 4).map((t) => (
+                  <span key={t} className="tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <footer className="projects__card-foot">
+                <span className="projects__card-status">
+                  <span className="projects__card-status-dot" /> DEPLOYED
+                </span>
+                <a
+                  href={p.links.code || p.links.case}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="projects__card-link"
+                  aria-label={`Open ${p.name}`}
+                >
+                  OPEN FILE →
+                </a>
+              </footer>
+            </motion.article>
           ))}
         </div>
-
       </div>
     </section>
   );

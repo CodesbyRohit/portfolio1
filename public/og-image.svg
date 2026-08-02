@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="30%" r="90%">
+      <stop offset="0%" stop-color="#131c36"/>
+      <stop offset="55%" stop-color="#0B0F1A"/>
+      <stop offset="100%" stop-color="#05070d"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="name" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <!-- HUD grid lines -->
+  <g stroke="#1e2a4a" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="120" x2="1200" y2="120"/>
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="0" y1="360" x2="1200" y2="360"/>
+    <line x1="0" y1="480" x2="1200" y2="480"/>
+    <line x1="120" y1="0" x2="120" y2="630"/>
+    <line x1="240" y1="0" x2="240" y2="630"/>
+    <line x1="360" y1="0" x2="360" y2="630"/>
+    <line x1="480" y1="0" x2="480" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="720" y1="0" x2="720" y2="630"/>
+    <line x1="840" y1="0" x2="840" y2="630"/>
+    <line x1="960" y1="0" x2="960" y2="630"/>
+    <line x1="1080" y1="0" x2="1080" y2="630"/>
+  </g>
+  <!-- corner brackets -->
+  <g stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.9">
+    <path d="M40 90 V40 H90"/>
+    <path d="M1110 40 H1160 V90"/>
+    <path d="M1160 540 V590 H1110"/>
+    <path d="M90 590 H40 V540"/>
+  </g>
+  <!-- energy core -->
+  <circle cx="880" cy="315" r="150" fill="none" stroke="url(#ring)" stroke-width="4" opacity="0.85"/>
+  <circle cx="880" cy="315" r="112" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="14 16" opacity="0.7"/>
+  <circle cx="880" cy="315" r="70" fill="url(#core)"/>
+  <circle cx="880" cy="315" r="70" fill="none" stroke="#e0f2fe" stroke-width="2"/>
+  <!-- orbiting sparks -->
+  <g fill="#7dd3fc">
+    <circle cx="1030" cy="315" r="8"/>
+    <circle cx="880" cy="165" r="6" opacity="0.8"/>
+    <circle cx="730" cy="315" r="6" opacity="0.8"/>
+    <circle cx="880" cy="465" r="6" opacity="0.8"/>
+  </g>
+  <!-- text -->
+  <g font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+    <text x="80" y="150" fill="#f43f5e" font-size="22" letter-spacing="6">AI COMMAND CENTER</text>
+    <text x="80" y="300" fill="url(#name)" font-size="92" font-weight="700" letter-spacing="1">ROHIT</text>
+    <text x="80" y="395" fill="url(#name)" font-size="92" font-weight="700" letter-spacing="1">SRIVASTAVA</text>
+    <text x="82" y="470" fill="#94a3b8" font-size="30" letter-spacing="2">SOFTWARE ENGINEER · AI BUILDER · OPEN SOURCE</text>
+    <text x="82" y="520" fill="#64748b" font-size="22" letter-spacing="3">CODED IN REACT · THREE.JS · GSAP</text>
+  </g>
+</svg>
