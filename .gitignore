@@ -38,3 +38,4 @@ vite.config.js.timestamp-*.*
 # OS / editor extras
 Thumbs.db
 Desktop.ini
+.qa/
