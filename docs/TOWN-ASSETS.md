@@ -22,12 +22,24 @@ The directory prompt requested three adjacent illustrations of the gateway, a sh
 
 ## Honest character assessment & Blender GLB pipeline
 
-The current Little Rohit avatar in `src/world/Character.jsx` is an original stylized procedural Three.js model (`LatheGeometry`, deformed sphere cranium, procedural botanical shirt canvas texture, and `MeshPhysicalMaterial` wraparound sunglasses) with an articulated joint rig (`Idle`, `Wave`, `Walk`). It preserves the silhouette and recognizable outfit cues, **but it is not an animated-film-quality sculpt** — genuine Pixar-inspired facial anatomy, hair strand flow, fabric creases, and skin subsurface fidelity require dedicated offline sculpting and skeletal weighting.
+The current Little Rohit avatar in `src/world/Character.jsx` is an original stylized procedural Three.js model (`LatheGeometry`, deformed sphere cranium, procedural botanical shirt canvas texture, and `MeshPhysicalMaterial` wraparound sunglasses) with an articulated joint rig (`Idle`, `Wave`, `Walk`). It preserves the silhouette and recognizable outfit cues, **but it is not an animated-film-quality sculpt** — genuine film-grade facial anatomy, hair strand flow, fabric creases, and subsurface shading require dedicated offline sculpting and skeletal weighting.
 
-Keep private reference photography in `assets/references` (excluded from git and Vite builds). To upgrade to a production rigged character without changing runtime component boundaries:
+Keep private reference photography strictly in `assets/references` (excluded from git and Vite builds).
 
-1. **Sculpt & Retopologize (Blender 4.x)**: Model stylized head, swept hair volume, wraparound sunglasses, collared botanical shirt, trousers, and sneakers to `1.95` scene units tall, origin at `[0, 0, 0]` between the feet, facing `+Z`.
-2. **Bake Textures**: Bake albedo, roughness, normal, and ambient occlusion into a single `<= 1024×1024` PBR texture atlas (and verify no reference photo pixels remain).
-3. **Rig & Animate**: Skin to a lightweight humanoid armature (`<= 32` bones) with clean NLA clips named `Idle`, `Wave`, and `Walk`.
-4. **Export & Optimize**: Export `.glb` with Draco / `gltfpack` mesh compression (`<= 250 KB` target) to `src/assets/models/rohit.glb`.
-5. **Integrate**: Load with `GLTFLoader` and pass `{ scene, animations }` as `glbAsset` into `<Character />` — `src/world/characterPipeline.jsx` (`RiggedGlbCharacter`) automatically drives `AnimationMixer` state transitions and `reduced`-motion freezing.
+### Exact GLB Asset Requirements (`CHARACTER_ASSET_SPEC`)
+
+| Requirement            | Target Specification                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Format**             | glTF 2.0 binary (`.glb`), Draco or Meshopt (`gltfpack`) compressed; target file size `<= 250 KB`                    |
+| **Polygon budget**     | `<= 18,000` triangles recommended (`<= 25,000` hard cap) across character, glasses, hair, and clothing              |
+| **Textures**           | Single combined PBR atlas `<= 1024×1024`: `BaseColor` (sRGB), `MetallicRoughness` (linear), `Normal` (OpenGL), `AO` |
+| **Skeleton**           | Single humanoid armature, `<= 32` deform bones (`maxBones: 32`), clean weights (`<= 4` influences per vertex)       |
+| **Orientation & Scale** | Y-up, facing `+Z`, origin `[0, 0, 0]` centered between sneaker soles on ground plane, `1.95` scene units tall       |
+| **Animation clips**    | Exact clip names (case-insensitive): `Idle`, `Wave`, `Walk` (looping NLA actions baked at 30 fps)                   |
+| **Privacy verification** | Inspect exported textures to ensure zero reference-photo pixels remain before committing                            |
+
+### Integration Steps
+
+1. Place the validated `.glb` file in `public/models/rohit.glb` (or import via Vite asset URL from `src/assets/models/rohit.glb`).
+2. Pass `glbUrl="/models/rohit.glb"` into `<Character />` in `src/world/DeveloperTown.jsx`.
+3. `useGlbCharacterAsset` in `src/hooks/useTown.js` lazily loads `GLTFLoader` only when `glbUrl` is set, validates height/mesh/bone constraints via `validateGlbAsset` (`src/world/glbHelpers.js`), auto-normalizes scale to `1.95` units, maps town states (`hero`/`gate` → `Wave`, `walking` → `Walk`, others → `Idle`) via `CLIP_STATE_MAP`, freezes cleanly under `prefers-reduced-motion`, falls back automatically to the procedural avatar on load/validation errors, and disposes all geometries, materials, textures, and mixer actions on unmount.

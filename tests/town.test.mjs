@@ -43,6 +43,10 @@ test('valley generation is repeatable and all transforms are finite with positiv
   }
 });
 
+import { isSoftwareRendererName } from '../src/context/performanceConfig.js';
+import { CLIP_STATE_MAP, resolveClipForState, validateGlbAsset } from '../src/world/glbHelpers.js';
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+
 test('valley terrain heightfield, stream curve and character asset spec are deterministic and finite', () => {
   for (let z = -12; z <= 10; z += 2) {
     const cx = streamCenterX(z);
@@ -58,4 +62,33 @@ test('valley terrain heightfield, stream curve and character asset spec are dete
     assert.ok(Number.isFinite(pt.x) && Number.isFinite(pt.y) && Number.isFinite(pt.z));
   }
   assert.deepEqual(CHARACTER_ASSET_SPEC.requiredClips, ['Idle', 'Wave', 'Walk']);
+  assert.equal(CHARACTER_ASSET_SPEC.maxBones, 32);
+  assert.equal(CHARACTER_ASSET_SPEC.maxTriangles, 18000);
+});
+
+test('software renderer detection and GLB character validation work as expected', () => {
+  assert.equal(
+    isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)'),
+    true,
+  );
+  assert.equal(
+    isSoftwareRendererName('ANGLE (Intel, Intel(R) Arc(TM) Graphics Direct3D11)'),
+    false,
+  );
+
+  assert.equal(validateGlbAsset(null).valid, false);
+  const emptyScene = new Group();
+  assert.equal(validateGlbAsset({ scene: emptyScene }).valid, false);
+
+  const validGroup = new Group();
+  const mesh = new Mesh(new BoxGeometry(1, 2, 1), new MeshBasicMaterial());
+  validGroup.add(mesh);
+  const report = validateGlbAsset({ scene: validGroup });
+  assert.equal(report.valid, true);
+  assert.ok(Math.abs(report.scale - CHARACTER_ASSET_SPEC.targetHeightUnits / 2) < 1e-6);
+
+  const clips = [{ name: 'Idle' }, { name: 'Wave' }];
+  assert.equal(resolveClipForState(clips, 'gate').name, 'Wave');
+  assert.equal(resolveClipForState(clips, 'walking').name, 'Idle');
+  assert.deepEqual(CLIP_STATE_MAP.hero, ['Wave', 'Idle']);
 });

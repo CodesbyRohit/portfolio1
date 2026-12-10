@@ -165,18 +165,46 @@ function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
   return null;
 }
 
-function QualityMonitor() {
+function QualityMonitor({ visible, reduced, onSlowdown }) {
   const { tier, downgradeTier } = usePerformance();
-  const elapsed = useRef(0);
   const frames = useRef(0);
+  const lowWindows = useRef(0);
+  const warmupUntil = useRef(performance.now() + 4000);
+  const windowStart = useRef(performance.now());
+
+  useEffect(() => {
+    warmupUntil.current = performance.now() + 4000;
+    windowStart.current = warmupUntil.current;
+    frames.current = 0;
+    lowWindows.current = 0;
+  }, [visible, reduced]);
 
   useFrame((_, dt) => {
-    if (dt > 2 || dt <= 0) return;
-    elapsed.current += dt;
+    if (!visible || reduced || dt <= 0) return;
+    const now = performance.now();
+    if (now < warmupUntil.current) {
+      windowStart.current = now;
+      frames.current = 0;
+      return;
+    }
+
     frames.current++;
-    if (elapsed.current > 3) {
-      if (frames.current / elapsed.current < 24 && tier !== 'LOW') downgradeTier();
-      elapsed.current = 0;
+    const span = (now - windowStart.current) / 1000;
+    const targetSpan = tier === 'LOW' ? 7 : 3;
+    if (span >= targetSpan) {
+      const fps = frames.current / span;
+      if (fps < 24 && tier !== 'LOW') {
+        downgradeTier();
+        lowWindows.current = 0;
+      } else if (tier === 'LOW' && fps < 6) {
+        lowWindows.current++;
+        if (lowWindows.current >= 2) {
+          onSlowdown?.();
+        }
+      } else {
+        lowWindows.current = 0;
+      }
+      windowStart.current = now;
       frames.current = 0;
     }
   });
@@ -204,6 +232,7 @@ function TownCanvas({
   reduced = false,
   visible = true,
   onLoss,
+  onSlowdown,
   onPick,
   onReady,
   pointer,
@@ -262,7 +291,7 @@ function TownCanvas({
         pointer={pointer}
         keyLightRef={keyLightRef}
       />
-      <QualityMonitor />
+      <QualityMonitor visible={visible} reduced={reduced} onSlowdown={onSlowdown} />
       <ContextEvents onLoss={onLoss} />
 
       <ValleyTerrain textures={textures} reduced={reduced} />

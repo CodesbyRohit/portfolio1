@@ -5,6 +5,8 @@ export const CHARACTER_ASSET_SPEC = {
   origin: 'between-feet-ground',
   forwardAxis: '+Z',
   requiredClips: ['Idle', 'Wave', 'Walk'],
+  maxTriangles: 18000,
+  maxBones: 32,
   maxTextureSize: 1024,
   keepReferencePrivate: true,
 };

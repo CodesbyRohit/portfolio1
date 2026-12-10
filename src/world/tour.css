@@ -42,6 +42,12 @@
   pointer-events: none;
   gap: 12px;
 }
+.tour-top-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 .tour-exit,
 .minimap a {
   display: inline-flex;

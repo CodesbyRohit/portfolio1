@@ -145,6 +145,10 @@ try {
   await p.getByRole('button', { name: 'Retry 3D' }).waitFor();
   await p.getByRole('button', { name: 'Retry 3D' }).click();
   await p.locator('canvas[data-engine]').waitFor();
+  await p.getByRole('button', { name: 'Switch to illustrated view' }).click();
+  await p.getByRole('button', { name: 'Retry 3D' }).waitFor();
+  await p.getByRole('button', { name: 'Retry 3D' }).click();
+  await p.locator('canvas[data-engine]').waitFor();
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(1200);
   await checkWidth(p);

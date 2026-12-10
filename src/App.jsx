@@ -13,6 +13,7 @@ import {
   Professional,
 } from './components/Profile';
 import { person, stops } from './data/town';
+import { probeWebGLCapability } from './context/performanceConfig';
 import { readSaved, save, usePassport, useRoute } from './hooks/useTown';
 import valley from './assets/town/valley.webp';
 import valleySmall from './assets/town/valley-small.webp';
@@ -75,15 +76,8 @@ function Hero() {
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || navigator.connection?.saveData) return;
-    let context;
-    try {
-      context = document.createElement('canvas').getContext('webgl2');
-      if (context) setLive(true);
-    } catch {
-      setLive(false);
-    } finally {
-      context?.getExtension('WEBGL_lose_context')?.loseContext();
-    }
+    const cap = probeWebGLCapability();
+    if (cap.supported && !cap.software) setLive(true);
   }, []);
 
   const handleLoss = useCallback(() => {
@@ -127,6 +121,7 @@ function Hero() {
                 visible={!paused}
                 pointer={pointer}
                 onLoss={handleLoss}
+                onSlowdown={handleLoss}
                 onReady={() => setReady(true)}
                 onPick={(id) => {
                   location.hash = 'town/' + id;

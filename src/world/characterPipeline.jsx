@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AnimationMixer } from 'three';
+import { resolveClipForState } from './glbHelpers';
 
 /**
  * Runtime player for an approved rigged GLB character asset loaded via GLTFLoader.
- * When `glbScene` and `animations` are supplied, AnimationMixer drives Idle/Wave/Walk clips.
  * See CHARACTER_ASSET_SPEC in ./valleyMath.js and docs/TOWN-ASSETS.md.
  */
 export function RiggedGlbCharacter({
@@ -18,34 +18,34 @@ export function RiggedGlbCharacter({
 }) {
   const groupRef = useRef();
   const mixerRef = useRef();
-  const actionsRef = useRef({});
+  const activeActionRef = useRef(null);
 
   useEffect(() => {
     if (!glbScene) return;
     const mixer = new AnimationMixer(glbScene);
     mixerRef.current = mixer;
-    const map = {};
-    for (const clip of animations) {
-      map[clip.name.toLowerCase()] = mixer.clipAction(clip);
-    }
-    actionsRef.current = map;
-    const initial = map[state] || map.idle || Object.values(map)[0];
-    initial?.reset().play();
 
     return () => {
       mixer.stopAllAction();
+      mixer.uncacheRoot(glbScene);
+      mixerRef.current = null;
+      activeActionRef.current = null;
     };
-  }, [glbScene, animations, state]);
+  }, [glbScene]);
 
   useEffect(() => {
-    const actions = actionsRef.current;
-    const next = actions[state] || actions.idle;
-    if (!next) return;
-    Object.values(actions).forEach((action) => {
-      if (action !== next) action.fadeOut(0.25);
-    });
-    next.reset().fadeIn(0.25).play();
-  }, [state]);
+    const mixer = mixerRef.current;
+    if (!mixer) return;
+    const nextClip = resolveClipForState(animations, state);
+    if (!nextClip) return;
+    const nextAction = mixer.clipAction(nextClip);
+    if (activeActionRef.current !== nextAction) {
+      nextAction.reset().fadeIn(0.25).play();
+      activeActionRef.current?.fadeOut(0.25);
+      activeActionRef.current = nextAction;
+    }
+    if (reduced) mixer.setTime(0.25);
+  }, [glbScene, state, animations, reduced]);
 
   useFrame((_, delta) => {
     if (!reduced && mixerRef.current) {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { TIERS, SETTINGS } from './performanceConfig';
+import { TIERS, SETTINGS, probeWebGLCapability } from './performanceConfig';
 
 const PerformanceContext = createContext(null);
 
@@ -13,11 +13,13 @@ export function usePerformance() {
 
 export function PerformanceProvider({ children }) {
   const [tier, setTier] = useState(TIERS.HIGH);
+  const [isSoftware, setIsSoftware] = useState(false);
   const [isDetecting, setIsDetecting] = useState(true);
 
   useEffect(() => {
     const detectTier = () => {
       let detectedTier = TIERS.HIGH;
+      const capability = probeWebGLCapability();
 
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
       if (isMobile) detectedTier = TIERS.MEDIUM;
@@ -28,6 +30,11 @@ export function PerformanceProvider({ children }) {
 
       if (navigator.deviceMemory && navigator.deviceMemory <= 4) {
         detectedTier = TIERS.LOW;
+      }
+
+      if (capability.software) {
+        detectedTier = TIERS.LOW;
+        setIsSoftware(true);
       }
 
       setTier(detectedTier);
@@ -48,6 +55,7 @@ export function PerformanceProvider({ children }) {
   const value = {
     tier,
     settings: SETTINGS[tier],
+    isSoftware,
     isDetecting,
     downgradeTier,
   };

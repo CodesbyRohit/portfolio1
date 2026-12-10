@@ -1,5 +1,5 @@
 // =============================================================================
-// PERFORMANCE CONFIG — tier settings shared across the app
+// PERFORMANCE CONFIG — tier settings and WebGL capability probing
 // =============================================================================
 
 export const TIERS = {
@@ -31,3 +31,37 @@ export const SETTINGS = {
     effects: false,
   },
 };
+
+const SOFTWARE_RENDERER_RE =
+  /swiftshader|llvmpipe|softpipe|software|microsoft basic render|mesa offscreen/i;
+
+export function isSoftwareRendererName(name = '') {
+  return SOFTWARE_RENDERER_RE.test(String(name));
+}
+
+export function probeWebGLCapability() {
+  if (typeof document === 'undefined') {
+    return { supported: false, software: false, renderer: 'none' };
+  }
+  let context = null;
+  try {
+    const canvas = document.createElement('canvas');
+    context = canvas.getContext('webgl2');
+    if (!context) {
+      return { supported: false, software: false, renderer: 'unavailable' };
+    }
+    const ext = context.getExtension('WEBGL_debug_renderer_info');
+    const renderer = ext
+      ? String(context.getParameter(ext.UNMASKED_RENDERER_WEBGL) || 'unknown')
+      : 'unspecified';
+    return {
+      supported: true,
+      software: isSoftwareRendererName(renderer),
+      renderer,
+    };
+  } catch {
+    return { supported: false, software: false, renderer: 'error' };
+  } finally {
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+}

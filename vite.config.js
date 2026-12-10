@@ -46,7 +46,6 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     target: 'es2020',
-    chunkSizeWarningLimit: 750,
     rolldownOptions: {
       output: {
         manualChunks(id) {
