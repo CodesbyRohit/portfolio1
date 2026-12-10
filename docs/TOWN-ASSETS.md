@@ -20,8 +20,14 @@ The establishing-shot prompt requested a three-quarter view into a tactile minia
 
 The directory prompt requested three adjacent illustrations of the gateway, a shuttered cottage and an inventor’s workshop. All share the valley’s warm miniature materials. The printed arrival art and interactive model are distinct interpretations. The opening image is not a screenshot of the live renderer.
 
-## Replacement pipeline
+## Honest character assessment & Blender GLB pipeline
 
-Keep private reference photography in the ignored assets/references directory. Local character and imagery require owner approval before a public release. For a sculpted revision, build the model from approved reference in Blender, keep its origin between the feet, face local +Z and fit its neutral pose to approximately 2.2 scene units tall. Bake materials to a small atlas, export glTF binary with named motion clips, and inspect the exported textures for private material. Record creator, license, source and approval here. Only then place the approved derivative under src/assets. Keep the Character component boundary, reduced-motion pose and current DOM interaction equivalents. Benchmark the replacement on the same camera stops and a physical phone before adopting it.
+The current Little Rohit avatar in `src/world/Character.jsx` is an original stylized procedural Three.js model (`LatheGeometry`, deformed sphere cranium, procedural botanical shirt canvas texture, and `MeshPhysicalMaterial` wraparound sunglasses) with an articulated joint rig (`Idle`, `Wave`, `Walk`). It preserves the silhouette and recognizable outfit cues, **but it is not an animated-film-quality sculpt** — genuine Pixar-inspired facial anatomy, hair strand flow, fabric creases, and skin subsurface fidelity require dedicated offline sculpting and skeletal weighting.
 
-Walking, sitting, thinking and celebration clips remain future art work. There is no skeletal production rig in this slice.
+Keep private reference photography in `assets/references` (excluded from git and Vite builds). To upgrade to a production rigged character without changing runtime component boundaries:
+
+1. **Sculpt & Retopologize (Blender 4.x)**: Model stylized head, swept hair volume, wraparound sunglasses, collared botanical shirt, trousers, and sneakers to `1.95` scene units tall, origin at `[0, 0, 0]` between the feet, facing `+Z`.
+2. **Bake Textures**: Bake albedo, roughness, normal, and ambient occlusion into a single `<= 1024×1024` PBR texture atlas (and verify no reference photo pixels remain).
+3. **Rig & Animate**: Skin to a lightweight humanoid armature (`<= 32` bones) with clean NLA clips named `Idle`, `Wave`, and `Walk`.
+4. **Export & Optimize**: Export `.glb` with Draco / `gltfpack` mesh compression (`<= 250 KB` target) to `src/assets/models/rohit.glb`.
+5. **Integrate**: Load with `GLTFLoader` and pass `{ scene, animations }` as `glbAsset` into `<Character />` — `src/world/characterPipeline.jsx` (`RiggedGlbCharacter`) automatically drives `AnimationMixer` state transitions and `reduced`-motion freezing.

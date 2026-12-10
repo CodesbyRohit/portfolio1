@@ -332,11 +332,11 @@ function createRockTextures() {
 function createBotanicalShirtTexture() {
   const rng = seededRng(707);
   const canvas = makeCanvas(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#a78faa';
+    ctx.fillStyle = '#9c83a1';
     ctx.fillRect(0, 0, w, h);
 
     // Subtle linen weave
-    ctx.strokeStyle = 'rgba(255, 245, 240, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 245, 240, 0.1)';
     ctx.lineWidth = 1;
     for (let i = 0; i < w; i += 4) {
       ctx.beginPath();
@@ -349,31 +349,28 @@ function createBotanicalShirtTexture() {
       ctx.stroke();
     }
 
-    // Botanical leaves and cream blossoms inspired by the floral button-up shirt
     function drawLeaf(cx, cy, angle, scale) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
       ctx.scale(scale, scale);
 
-      // Soft darker mauve foliage shadow behind cream petals
-      ctx.fillStyle = '#8b7490';
+      ctx.fillStyle = '#7c6482';
       ctx.beginPath();
-      ctx.ellipse(-6, 4, 16, 7, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-6, 4, 17, 7.5, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cream botanical cluster
-      ctx.fillStyle = '#f5ebe1';
+      ctx.fillStyle = '#f8efe5';
       for (let p = 0; p < 5; p++) {
         const pa = -1.1 + p * 0.55;
         ctx.save();
         ctx.rotate(pa);
         ctx.beginPath();
-        ctx.ellipse(0, -14, 5.5, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -14.5, 5.8, 13.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-      ctx.fillStyle = '#dfd0c7';
+      ctx.fillStyle = '#d9c6bc';
       ctx.beginPath();
       ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
       ctx.fill();
@@ -387,7 +384,7 @@ function createBotanicalShirtTexture() {
           x: ((gx + (gy % 2) * 0.5 + (rng() - 0.5) * 0.25) / 5) * w,
           y: ((gy + 0.5 + (rng() - 0.5) * 0.25) / 5) * h,
           a: rng() * Math.PI * 2,
-          s: 0.72 + rng() * 0.42,
+          s: 0.78 + rng() * 0.42,
         });
       }
     }
@@ -401,6 +398,138 @@ function createBotanicalShirtTexture() {
   });
 
   return toTexture(canvas, { repeat: [1, 1] });
+}
+
+function createBarkTextures() {
+  const rng = seededRng(755);
+  const drawBark = (ctx, w, h, isBump) => {
+    ctx.fillStyle = isBump ? '#787878' : '#744e34';
+    ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 4) {
+      const dark = rng() > 0.48;
+      ctx.fillStyle = isBump
+        ? dark
+          ? 'rgba(55,55,55,0.45)'
+          : 'rgba(175,175,175,0.35)'
+        : dark
+          ? 'rgba(72,44,26,0.42)'
+          : 'rgba(148,105,72,0.32)';
+      ctx.fillRect(x, 0, 2 + rng() * 3, h);
+    }
+    for (let i = 0; i < 45; i++) {
+      ctx.fillStyle = isBump ? 'rgba(35,35,35,0.5)' : 'rgba(60,36,20,0.4)';
+      ctx.fillRect(rng() * w, rng() * h, 2, 18 + rng() * 44);
+    }
+  };
+  return {
+    map: toTexture(
+      makeCanvas(256, 256, (ctx, w, h) => drawBark(ctx, w, h, false)),
+      {
+        repeat: [1, 1],
+      },
+    ),
+    bumpMap: toTexture(
+      makeCanvas(256, 256, (ctx, w, h) => drawBark(ctx, w, h, true)),
+      {
+        repeat: [1, 1],
+        srgb: false,
+      },
+    ),
+  };
+}
+
+function createPlazaStoneTextures() {
+  const rng = seededRng(812);
+  const drawRadial = (ctx, w, h, isBump) => {
+    const cx = w / 2;
+    const cy = h / 2;
+    ctx.fillStyle = isBump ? '#444444' : '#6c7356';
+    ctx.fillRect(0, 0, w, h);
+
+    const tones = ['#d4c5a3', '#cab994', '#dccfb0', '#bfb08d', '#cfbf9d'];
+    const rings = 5;
+    const maxR = w * 0.48;
+    for (let r = rings; r >= 1; r--) {
+      const outerR = (r / rings) * maxR;
+      const innerR = ((r - 1) / rings) * maxR;
+      const wedges = r * 8;
+      for (let k = 0; k < wedges; k++) {
+        const a0 = (k / wedges) * Math.PI * 2 + 0.025;
+        const a1 = ((k + 1) / wedges) * Math.PI * 2 - 0.025;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 3, a0, a1);
+        ctx.arc(cx, cy, innerR + 3, a1, a0, true);
+        ctx.closePath();
+        ctx.fillStyle = isBump ? '#dcdcdc' : tones[(r + k + Math.floor(rng() * 3)) % tones.length];
+        ctx.fill();
+      }
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxR / rings - 3, 0, Math.PI * 2);
+    ctx.fillStyle = isBump ? '#e5e5e5' : '#cfc09d';
+    ctx.fill();
+  };
+  return {
+    map: toTexture(
+      makeCanvas(512, 512, (ctx, w, h) => drawRadial(ctx, w, h, false)),
+      {
+        clamp: true,
+      },
+    ),
+    bumpMap: toTexture(
+      makeCanvas(512, 512, (ctx, w, h) => drawRadial(ctx, w, h, true)),
+      {
+        clamp: true,
+        srgb: false,
+      },
+    ),
+  };
+}
+
+function createBrassPlaqueTexture() {
+  const canvas = makeCanvas(256, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#cf9e4c';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#7e5921';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    ctx.fillStyle = '#3b280e';
+    ctx.textAlign = 'center';
+    ctx.font = '700 22px Fraunces, Georgia, serif';
+    ctx.fillText('MILESTONES', w / 2, 56);
+    ctx.fillStyle = '#6b4b1b';
+    ctx.fillRect(46, 72, w - 92, 3);
+    ctx.fillStyle = '#3b280e';
+    ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Build The Invisible', w / 2, 120);
+    ctx.fillText('DevFest Mumbai', w / 2, 168);
+    ctx.fillText('Open Source PRs', w / 2, 216);
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('2026 · RGIT Mumbai', w / 2, 272);
+  });
+  return toTexture(canvas, { clamp: true });
+}
+
+function createCafeSignTexture() {
+  const canvas = makeCanvas(256, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#2d3b34';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#9a6841';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(7, 7, w - 14, h - 14);
+    ctx.fillStyle = '#f5ebd6';
+    ctx.textAlign = 'center';
+    ctx.font = '700 28px Fraunces, Georgia, serif';
+    ctx.fillText('Community', w / 2, 82);
+    ctx.fillText('Café', w / 2, 118);
+    ctx.fillStyle = '#e6b868';
+    ctx.fillRect(58, 140, w - 116, 3);
+    ctx.fillStyle = '#e9dec7';
+    ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Coffee & Ideas', w / 2, 186);
+    ctx.fillText('Open to All', w / 2, 224);
+  });
+  return toTexture(canvas, { clamp: true });
 }
 
 function createDenimTexture() {
@@ -494,6 +623,10 @@ export function createTownTextures() {
   const terracotta = createTerracottaTextures();
   const stucco = createStuccoTextures();
   const rock = createRockTextures();
+  const bark = createBarkTextures();
+  const plazaStone = createPlazaStoneTextures();
+  const brassPlaque = createBrassPlaqueTexture();
+  const cafeSign = createCafeSignTexture();
   const shirt = createBotanicalShirtTexture();
   const denim = createDenimTexture();
   const welcomeSign = createWelcomeSignTexture();
@@ -513,6 +646,12 @@ export function createTownTextures() {
     stucco.bumpMap,
     rock.map,
     rock.bumpMap,
+    bark.map,
+    bark.bumpMap,
+    plazaStone.map,
+    plazaStone.bumpMap,
+    brassPlaque,
+    cafeSign,
     shirt,
     denim,
     welcomeSign,
@@ -527,6 +666,10 @@ export function createTownTextures() {
     terracotta,
     stucco,
     rock,
+    bark,
+    plazaStone,
+    brassPlaque,
+    cafeSign,
     shirt,
     denim,
     welcomeSign,

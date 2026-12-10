@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, ExtrudeGeometry, Shape, TubeGeometry, Vector3 } from 'three';
 import { valleyHeight } from './valleyMath';
 import { seededRng } from './textures';
@@ -224,27 +225,27 @@ export function WelcomeGate({ textures, onPick }) {
     const greens = ['#55814b', '#6c9855', '#4c7544'];
     // Pillar vines
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 22; i++) {
-        const t = i / 22;
+      for (let i = 0; i < 28; i++) {
+        const t = i / 28;
         const a = t * Math.PI * 3.2 * side;
-        const px = side * 1.28 + Math.sin(a) * 0.22 + (rng() - 0.5) * 0.06;
+        const px = side * 1.28 + Math.sin(a) * 0.21 + (rng() - 0.5) * 0.05;
         const py = 0.45 + t * 2.35;
-        const pz = Math.cos(a) * 0.22 + (rng() - 0.5) * 0.06;
+        const pz = Math.cos(a) * 0.21 + (rng() - 0.5) * 0.05;
         flowers.push({
           pos: [px, py, pz],
-          scale: 0.048 + rng() * 0.032,
+          scale: 0.028 + rng() * 0.02,
           color: i % 3 === 0 ? pinks[i % pinks.length] : greens[i % greens.length],
         });
       }
     }
-    // Roof cascade clusters
-    for (let i = 0; i < 36; i++) {
-      const rx = -1.6 + (i / 35) * 3.2;
-      const ry = 2.82 + (1 - Math.abs(rx) / 1.8) * 0.48 + (rng() - 0.5) * 0.1;
-      const rz = (rng() - 0.5) * 0.65;
+    // Airy roof cascade clusters
+    for (let i = 0; i < 48; i++) {
+      const rx = -1.6 + (i / 47) * 3.2;
+      const ry = 2.84 + (1 - Math.abs(rx) / 1.8) * 0.48 + (rng() - 0.5) * 0.08;
+      const rz = (rng() - 0.5) * 0.72;
       flowers.push({
         pos: [rx, ry, rz],
-        scale: 0.055 + rng() * 0.04,
+        scale: 0.032 + rng() * 0.022,
         color: i % 2 === 0 ? pinks[i % pinks.length] : greens[i % greens.length],
       });
     }
@@ -423,12 +424,25 @@ export function WelcomeGate({ textures, onPick }) {
   );
 }
 
-export function RohitHome({ textures, onPick }) {
+export function RohitHome({ textures, reduced = false, onPick }) {
   const x = 1.35;
   const z = -0.95;
   const y = valleyHeight(x, z);
+  const smokeRef = useRef();
   const gableGeo = useMemo(() => buildGableTriangle(3.1, 0.48, 2.5), []);
   useEffect(() => () => gableGeo.dispose(), [gableGeo]);
+
+  useFrame(({ clock }) => {
+    if (reduced || !smokeRef.current) return;
+    const t = clock.elapsedTime;
+    smokeRef.current.children.forEach((puff, idx) => {
+      const phase = (t * 0.35 + idx * 0.33) % 1;
+      puff.position.y = phase * 1.1;
+      puff.position.x = Math.sin(phase * 4 + idx) * 0.12;
+      const s = 0.75 + phase * 1.1;
+      puff.scale.setScalar(s);
+    });
+  });
 
   return (
     <group
@@ -450,16 +464,29 @@ export function RohitHome({ textures, onPick }) {
       <mesh position={[0, 1.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.1, 1.85, 2.5]} />
         <meshStandardMaterial
-          color="#f4e5c8"
+          color="#efe0c2"
           map={textures.stucco.map}
           bumpMap={textures.stucco.bumpMap}
-          bumpScale={0.04}
-          roughness={0.86}
+          bumpScale={0.07}
+          roughness={0.88}
         />
+      </mesh>
+      {/* Handcrafted cedar corner posts & horizontal beam */}
+      {[-1.51, 1.51].map((cx) =>
+        [-1.21, 1.21].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.28, cz]} castShadow>
+            <boxGeometry args={[0.14, 1.86, 0.14]} />
+            <meshStandardMaterial color="#875a38" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 2.16, 1.22]} castShadow>
+        <boxGeometry args={[3.16, 0.13, 0.14]} />
+        <meshStandardMaterial color="#7d5232" map={textures.wood.map} roughness={0.85} />
       </mesh>
       {/* Seamless triangular gable matching roof pitch */}
       <mesh geometry={gableGeo} position={[0, 2.18, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f4e5c8" map={textures.stucco.map} roughness={0.86} />
+        <meshStandardMaterial color="#efe0c2" map={textures.stucco.map} roughness={0.88} />
       </mesh>
 
       {/* Terracotta barrel-tile cottage roof */}
@@ -467,7 +494,7 @@ export function RohitHome({ textures, onPick }) {
         <BarrelRoof width={3.65} depth={3.05} pitch={0.48} color="#ba5d3b" textures={textures} />
       </group>
 
-      {/* Brick chimney */}
+      {/* Brick chimney + gentle drifting smoke puffs */}
       <mesh position={[0.92, 2.95, -0.45]} castShadow>
         <boxGeometry args={[0.45, 1.25, 0.45]} />
         <meshStandardMaterial color="#a65b41" roughness={0.88} />
@@ -476,6 +503,16 @@ export function RohitHome({ textures, onPick }) {
         <boxGeometry args={[0.56, 0.12, 0.56]} />
         <meshStandardMaterial color="#c4b89f" roughness={0.85} />
       </mesh>
+      {!reduced && (
+        <group ref={smokeRef} position={[0.92, 3.82, -0.45]}>
+          {[0, 1, 2].map((i) => (
+            <mesh key={i} position={[0, i * 0.3, 0]}>
+              <sphereGeometry args={[0.13, 10, 8]} />
+              <meshStandardMaterial color="#fbf6ec" transparent opacity={0.42} roughness={0.95} />
+            </mesh>
+          ))}
+        </group>
+      )}
 
       {/* Olive-sage front door + protective porch canopy + stone steps */}
       <group position={[-0.65, 1.0, 1.27]}>

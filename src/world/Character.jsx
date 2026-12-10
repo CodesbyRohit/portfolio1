@@ -123,7 +123,7 @@ export default function Character({
 }) {
   const posX = -3.86;
   const posZ = 2.48;
-  const groundY = valleyHeight(posX, posZ) + 0.045;
+  const groundY = valleyHeight(posX, posZ) + 0.064;
 
   const rootRef = useRef();
   const pelvisRef = useRef();
@@ -330,6 +330,13 @@ export default function Character({
               <sphereGeometry args={[0.04, 12, 10]} />
               <meshStandardMaterial color="#b3714c" roughness={0.66} />
             </mesh>
+            {/* Subtle warm cheek tone */}
+            {[-1, 1].map((side) => (
+              <mesh key={side} position={[side * 0.11, -0.032, 0.188]} scale={[1.2, 0.72, 0.35]}>
+                <sphereGeometry args={[0.034, 8, 6]} />
+                <meshStandardMaterial color="#c97d5b" roughness={0.78} />
+              </mesh>
+            ))}
 
             <mesh geometry={geometries.smile}>
               <meshStandardMaterial color="#7d4432" roughness={0.7} />

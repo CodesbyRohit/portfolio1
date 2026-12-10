@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CatmullRomCurve3, MathUtils, PMREMGenerator, PCFSoftShadowMap, Vector3 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {
+  ACESFilmicToneMapping,
+  BackSide,
+  CatmullRomCurve3,
+  Color,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  PCFSoftShadowMap,
+  PMREMGenerator,
+  Scene,
+  SphereGeometry,
+  Vector3,
+} from 'three';
 import { PerformanceProvider, usePerformance } from '../context/PerformanceContext';
 import Character from './Character';
 import { SkyDome } from './shaders';
@@ -50,11 +62,35 @@ function SceneEnvironment({ onReady }) {
 
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const envRT = pmrem.fromScene(room, 0.04);
+    const envScene = new Scene();
+    envScene.background = new Color('#b5d7e8');
+
+    const domeGeo = new SphereGeometry(8, 16, 12);
+    const upperMat = new MeshBasicMaterial({ color: '#8ac2e4', side: BackSide });
+    const dome = new Mesh(domeGeo, upperMat);
+    envScene.add(dome);
+
+    const sunGeo = new SphereGeometry(1.4, 12, 8);
+    const sunMat = new MeshBasicMaterial({ color: '#fff1c9' });
+    const sun = new Mesh(sunGeo, sunMat);
+    sun.position.set(-4, 4.5, -5);
+    envScene.add(sun);
+
+    const groundGeo = new SphereGeometry(5, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const groundMat = new MeshBasicMaterial({ color: '#7ea25d', side: BackSide });
+    const ground = new Mesh(groundGeo, groundMat);
+    envScene.add(ground);
+
+    const envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.5;
-    room.dispose();
+    scene.environmentIntensity = 0.34;
+
+    domeGeo.dispose();
+    upperMat.dispose();
+    sunGeo.dispose();
+    sunMat.dispose();
+    groundGeo.dispose();
+    groundMat.dispose();
     pmrem.dispose();
 
     return () => {
@@ -117,7 +153,6 @@ function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
     current.lerp(focus, alpha);
     camera.lookAt(current);
 
-    // Keep shadow frustum centered around active stop so 2048px shadows stay crisp across all 7 stops
     if (keyLightRef?.current) {
       keyLightRef.current.position.x = current.x - 4.5;
       keyLightRef.current.target.position.set(current.x, 0, current.z);
@@ -189,6 +224,8 @@ function TownCanvas({
       gl={{
         antialias: settings.antialias,
         powerPreference: settings.powerPreference,
+        toneMapping: ACESFilmicToneMapping,
+        toneMappingExposure: 1.02,
       }}
       fallback={<p>3D rendering is unavailable. Use the town guide below.</p>}
     >
@@ -197,14 +234,14 @@ function TownCanvas({
 
       <SkyDome />
 
-      <hemisphereLight args={['#dff0ff', '#9c7e5b', 1.25]} />
+      <hemisphereLight args={['#dff0ff', '#8f7250', 0.98]} />
       <directionalLight
         ref={keyLightRef}
         position={[-7.5, 11.5, 8.5]}
-        intensity={2.25}
+        intensity={2.3}
         color="#ffe1b0"
         castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-15}
         shadow-camera-right={15}
         shadow-camera-top={11}
@@ -214,7 +251,7 @@ function TownCanvas({
         shadow-bias={-0.0004}
         shadow-normalBias={0.025}
       />
-      <directionalLight position={[14, 6, -12]} intensity={0.75} color="#ffd089" />
+      <directionalLight position={[14, 6, -12]} intensity={0.82} color="#ffd089" />
 
       <SceneEnvironment onReady={onReady} />
       <Director
@@ -230,7 +267,7 @@ function TownCanvas({
 
       <ValleyTerrain textures={textures} reduced={reduced} />
       <WelcomeGate textures={textures} onPick={onPick} />
-      <RohitHome textures={textures} onPick={onPick} />
+      <RohitHome textures={textures} reduced={reduced} onPick={onPick} />
       <BuildersWorkshop textures={textures} onPick={onPick} />
       <CuriosityLibrary textures={textures} onPick={onPick} />
       <AchievementPark textures={textures} onPick={onPick} />

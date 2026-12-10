@@ -10,7 +10,7 @@ export const TIERS = {
 
 export const SETTINGS = {
   [TIERS.HIGH]: {
-    dpr: [1, 2],
+    dpr: [1, 1.5],
     antialias: true,
     powerPreference: 'high-performance',
     particleCount: 1.0,

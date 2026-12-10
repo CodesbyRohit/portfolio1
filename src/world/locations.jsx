@@ -50,15 +50,27 @@ export function CuriosityLibrary({ textures, onPick }) {
       <mesh position={[0, 1.48, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.65, 2.15, 2.7]} />
         <meshStandardMaterial
-          color="#efe0c3"
+          color="#ead9b9"
           map={textures.stucco.map}
           bumpMap={textures.stucco.bumpMap}
-          bumpScale={0.04}
-          roughness={0.85}
+          bumpScale={0.07}
+          roughness={0.87}
         />
       </mesh>
+      {[-1.78, 1.78].map((cx) =>
+        [-1.31, 1.31].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.48, cz]} castShadow>
+            <boxGeometry args={[0.14, 2.16, 0.14]} />
+            <meshStandardMaterial color="#7b5133" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 2.5, 1.32]} castShadow>
+        <boxGeometry args={[3.72, 0.13, 0.14]} />
+        <meshStandardMaterial color="#70482b" map={textures.wood.map} roughness={0.85} />
+      </mesh>
       <mesh geometry={gableGeo} position={[0, 2.54, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#efe0c3" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial color="#ead9b9" map={textures.stucco.map} roughness={0.87} />
       </mesh>
 
       {/* Deep slate-blue library roof with terracotta ridge */}
@@ -163,13 +175,6 @@ export function AchievementPark({ textures, onPick }) {
   const x = STOP_CENTERS.park;
   const z = -0.45;
   const y = valleyHeight(x, z);
-  const plazaCobble = useMemo(() => {
-    const tex = textures.cobble.map.clone();
-    tex.repeat.set(3.5, 3.5);
-    tex.needsUpdate = true;
-    return tex;
-  }, [textures]);
-  useEffect(() => () => plazaCobble.dispose(), [plazaCobble]);
 
   return (
     <group
@@ -181,10 +186,19 @@ export function AchievementPark({ textures, onPick }) {
         }
       }}
     >
-      {/* Sandstone cobblestone medallion terrace */}
+      {/* Sandstone radial flagstone medallion terrace */}
       <mesh position={[0, 0.1, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[2.75, 2.9, 0.22, 24]} />
-        <meshStandardMaterial color="#d2c6a9" map={plazaCobble} roughness={0.86} />
+        <cylinderGeometry args={[2.78, 2.92, 0.2, 32]} />
+        <meshStandardMaterial color="#9c937c" map={textures.rock.map} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.21, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[2.72, 36]} />
+        <meshStandardMaterial
+          map={textures.plazaStone.map}
+          bumpMap={textures.plazaStone.bumpMap}
+          bumpScale={0.05}
+          roughness={0.84}
+        />
       </mesh>
       <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <torusGeometry args={[2.72, 0.1, 8, 28]} />
@@ -225,8 +239,8 @@ export function AchievementPark({ textures, onPick }) {
           <meshStandardMaterial color="#c4b89f" map={textures.rock.map} roughness={0.85} />
         </mesh>
         <mesh position={[0, 1.12, 0.13]}>
-          <boxGeometry args={[0.56, 0.72, 0.03]} />
-          <meshStandardMaterial color="#d6a754" metalness={0.68} roughness={0.34} />
+          <planeGeometry args={[0.58, 0.74]} />
+          <meshStandardMaterial map={textures.brassPlaque} metalness={0.45} roughness={0.38} />
         </mesh>
       </group>
 
@@ -300,10 +314,24 @@ export function CommunityCafe({ textures, onPick }) {
       {/* Cream & warm cedar café walls */}
       <mesh position={[0, 1.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.35, 1.9, 2.55]} />
-        <meshStandardMaterial color="#f6e7cb" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial
+          color="#f0e1c2"
+          map={textures.stucco.map}
+          bumpMap={textures.stucco.bumpMap}
+          bumpScale={0.07}
+          roughness={0.87}
+        />
       </mesh>
+      {[-1.63, 1.63].map((cx) =>
+        [-1.23, 1.23].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.28, cz]} castShadow>
+            <boxGeometry args={[0.13, 1.92, 0.13]} />
+            <meshStandardMaterial color="#7d5232" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
       <mesh geometry={gableGeo} position={[0, 2.22, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f6e7cb" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial color="#f0e1c2" map={textures.stucco.map} roughness={0.87} />
       </mesh>
 
       {/* Terracotta café roof */}
@@ -336,6 +364,18 @@ export function CommunityCafe({ textures, onPick }) {
       <Lantern position={[-1.32, 1.72, 1.42]} textures={textures} light />
       <Lantern position={[1.32, 1.72, 1.42]} textures={textures} />
 
+      {/* Wooden chalkboard café menu stand */}
+      <group position={[-1.56, 0.36, 1.85]} rotation={[0, 0.28, 0]}>
+        <mesh position={[0, 0.42, 0]} rotation={[-0.14, 0, 0]} castShadow>
+          <boxGeometry args={[0.56, 0.72, 0.06]} />
+          <meshStandardMaterial color="#7c5233" map={textures.wood.map} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.42, 0.036]} rotation={[-0.14, 0, 0]}>
+          <planeGeometry args={[0.48, 0.62]} />
+          <meshStandardMaterial map={textures.cafeSign} roughness={0.78} />
+        </mesh>
+      </group>
+
       {/* Two outdoor bistro tables with tiny ceramic coffee cups */}
       {[-0.9, 0.95].map((tx, idx) => (
         <group key={idx} position={[tx, 0.36, 2.02]}>
@@ -367,13 +407,6 @@ export function FriendshipPlaza({ textures, reduced, onPick }) {
   const z = 0.25;
   const y = valleyHeight(x, z);
   const armillaryRef = useRef();
-  const plazaCobble = useMemo(() => {
-    const tex = textures.cobble.map.clone();
-    tex.repeat.set(4.5, 4.5);
-    tex.needsUpdate = true;
-    return tex;
-  }, [textures]);
-  useEffect(() => () => plazaCobble.dispose(), [plazaCobble]);
 
   useFrame(({ clock }) => {
     if (!reduced && armillaryRef.current) {
@@ -393,10 +426,19 @@ export function FriendshipPlaza({ textures, reduced, onPick }) {
         }
       }}
     >
-      {/* Circular cobblestone amphitheater plaza */}
+      {/* Circular radial flagstone amphitheater plaza */}
       <mesh position={[0, 0.12, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[3.35, 3.55, 0.26, 32]} />
-        <meshStandardMaterial color="#d4c7a9" map={plazaCobble} roughness={0.85} />
+        <cylinderGeometry args={[3.38, 3.58, 0.24, 36]} />
+        <meshStandardMaterial color="#9e957f" map={textures.rock.map} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[3.32, 40]} />
+        <meshStandardMaterial
+          map={textures.plazaStone.map}
+          bumpMap={textures.plazaStone.bumpMap}
+          bumpScale={0.05}
+          roughness={0.84}
+        />
       </mesh>
       <mesh position={[0, 0.26, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <torusGeometry args={[3.32, 0.11, 8, 36]} />

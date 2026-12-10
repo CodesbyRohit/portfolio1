@@ -678,13 +678,15 @@ dialog .professional {
   font-size: 12px;
   font-weight: 700;
 }
-.postcard-fields input {
+.postcard-fields input,
+.postcard-fields textarea {
   font: inherit;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #bfb59e;
   background: #fffdf8;
   color: var(--ink);
+  resize: vertical;
 }
 @media (max-width: 660px) {
   .postcard-fields {

@@ -1,11 +1,46 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BufferAttribute, Color, SphereGeometry } from 'three';
+import {
+  BufferAttribute,
+  Color,
+  CylinderGeometry,
+  MeshStandardMaterial,
+  Object3D,
+  SphereGeometry,
+} from 'three';
 import { streamCenterX, valleyHeight } from './valleyMath';
 import { seededRng } from './textures';
 
+function InstancedBatch({ geometry, material, items, castShadow = true, receiveShadow = true }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    if (!ref.current || !items.length) return;
+    const dummy = new Object3D();
+    const color = new Color();
+    items.forEach((item, i) => {
+      dummy.position.fromArray(item.pos);
+      dummy.rotation.set(...(item.rot || [0, 0, 0]));
+      dummy.scale.fromArray(item.scale || [1, 1, 1]);
+      dummy.updateMatrix();
+      ref.current.setMatrixAt(i, dummy.matrix);
+      if (item.color) ref.current.setColorAt(i, color.set(item.color));
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+    ref.current.computeBoundingSphere();
+  }, [items, geometry]);
+
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[geometry, material, items.length]}
+      castShadow={castShadow}
+      receiveShadow={receiveShadow}
+    />
+  );
+}
+
 function buildOrganicCanopyGeometry(seed = 17, baseHex = '#6c9652') {
-  // SphereGeometry shares smooth UV seams cleanly so normals stay plush and painterly
   const geo = new SphereGeometry(0.76, 18, 14);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -45,6 +80,12 @@ export function ValleyFoliage({ textures, reduced }) {
   const birdsGroup = useRef();
   const motesGroup = useRef();
 
+  const trunkGeo = useMemo(() => new CylinderGeometry(0.12, 0.22, 1.45, 9), []);
+  const branchGeo = useMemo(() => new CylinderGeometry(0.05, 0.09, 0.65, 7), []);
+  const stemGeo = useMemo(() => new CylinderGeometry(0.012, 0.016, 1, 5), []);
+  const petalGeo = useMemo(() => new SphereGeometry(0.032, 7, 5), []);
+  const centerGeo = useMemo(() => new SphereGeometry(0.022, 6, 5), []);
+
   const canopyGeos = useMemo(
     () => [
       buildOrganicCanopyGeometry(11, '#5e8b4e'),
@@ -54,9 +95,57 @@ export function ValleyFoliage({ textures, reduced }) {
     [],
   );
 
-  useEffect(() => () => canopyGeos.forEach((g) => g.dispose()), [canopyGeos]);
+  const barkMat = useMemo(
+    () =>
+      new MeshStandardMaterial({
+        color: '#8c6142',
+        map: textures.bark.map,
+        bumpMap: textures.bark.bumpMap,
+        bumpScale: 0.06,
+        roughness: 0.92,
+      }),
+    [textures],
+  );
+  const canopyMat = useMemo(
+    () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }),
+    [],
+  );
+  const stemMat = useMemo(() => new MeshStandardMaterial({ color: '#58844c', roughness: 0.9 }), []);
+  const petalMat = useMemo(() => new MeshStandardMaterial({ roughness: 0.74 }), []);
+  const centerMat = useMemo(
+    () => new MeshStandardMaterial({ color: '#f2b83e', roughness: 0.65 }),
+    [],
+  );
 
-  const trees = useMemo(() => {
+  useEffect(() => {
+    return () => {
+      trunkGeo.dispose();
+      branchGeo.dispose();
+      stemGeo.dispose();
+      petalGeo.dispose();
+      centerGeo.dispose();
+      canopyGeos.forEach((g) => g.dispose());
+      barkMat.dispose();
+      canopyMat.dispose();
+      stemMat.dispose();
+      petalMat.dispose();
+      centerMat.dispose();
+    };
+  }, [
+    trunkGeo,
+    branchGeo,
+    stemGeo,
+    petalGeo,
+    centerGeo,
+    canopyGeos,
+    barkMat,
+    canopyMat,
+    stemMat,
+    petalMat,
+    centerMat,
+  ]);
+
+  const { trunkItems, branchItems, canopyBuckets } = useMemo(() => {
     const rng = seededRng(512);
     const list = [];
     const heroSpots = [
@@ -100,10 +189,41 @@ export function ValleyFoliage({ textures, reduced }) {
         lean: (rng() - 0.5) * 0.1,
       });
     }
-    return list;
+
+    const trunks = [];
+    const branches = [];
+    const buckets = [[], [], []];
+    for (const tr of list) {
+      trunks.push({
+        pos: [tr.x, tr.y + 0.72 * tr.s, tr.z],
+        rot: [0, 0, tr.lean],
+        scale: [tr.s, tr.s, tr.s],
+      });
+      branches.push({
+        pos: [tr.x + 0.16 * tr.s, tr.y + 1.18 * tr.s, tr.z + 0.05 * tr.s],
+        rot: [0, 0, tr.lean - 0.45],
+        scale: [tr.s, tr.s, tr.s],
+      });
+      buckets[tr.variant].push({
+        pos: [tr.x, tr.y + 1.88 * tr.s, tr.z],
+        rot: [0, 0, tr.lean],
+        scale: [1.08 * tr.s, 1.02 * tr.s, 1.04 * tr.s],
+      });
+      buckets[(tr.variant + 1) % 3].push({
+        pos: [tr.x + 0.42 * tr.s, tr.y + 1.62 * tr.s, tr.z + 0.22 * tr.s],
+        rot: [0, 0, tr.lean],
+        scale: [0.72 * tr.s, 0.68 * tr.s, 0.72 * tr.s],
+      });
+      buckets[(tr.variant + 2) % 3].push({
+        pos: [tr.x - 0.38 * tr.s, tr.y + 1.68 * tr.s, tr.z - 0.18 * tr.s],
+        rot: [0, 0, tr.lean],
+        scale: [0.76 * tr.s, 0.7 * tr.s, 0.74 * tr.s],
+      });
+    }
+    return { trunkItems: trunks, branchItems: branches, canopyBuckets: buckets };
   }, []);
 
-  const wildflowerClusters = useMemo(() => {
+  const { stemItems, petalItems, centerItems } = useMemo(() => {
     const rng = seededRng(624);
     const petalPalette = ['#f4c958', '#f7efe0', '#de7684', '#b88ec6', '#ec9563'];
     const spots = [
@@ -127,23 +247,30 @@ export function ValleyFoliage({ textures, reduced }) {
       [25.2, 2.8, 6],
       [29.8, 2.5, 6],
     ];
-    const items = [];
+    const stems = [];
+    const petals = [];
+    const centers = [];
     for (const [cx, cz, count] of spots) {
       for (let i = 0; i < count; i++) {
         const fx = cx + (rng() - 0.5) * 1.15;
         const fz = cz + (rng() - 0.5) * 0.85;
         const fy = valleyHeight(fx, fz);
-        items.push({
-          x: fx,
-          y: fy,
-          z: fz,
-          h: 0.18 + rng() * 0.16,
-          color: petalPalette[Math.floor(rng() * petalPalette.length)],
-          rotY: rng() * Math.PI * 2,
-        });
+        const h = 0.18 + rng() * 0.16;
+        const color = petalPalette[Math.floor(rng() * petalPalette.length)];
+        const rotY = rng() * Math.PI * 2;
+        stems.push({ pos: [fx, fy + h / 2, fz], rot: [0, rotY, 0], scale: [1, h, 1] });
+        centers.push({ pos: [fx, fy + h + 0.03, fz], scale: [1, 1, 1] });
+        for (let p = 0; p < 5; p++) {
+          const pa = rotY + (p * Math.PI * 2) / 5;
+          petals.push({
+            pos: [fx + Math.cos(pa) * 0.036, fy + h + 0.02, fz + Math.sin(pa) * 0.036],
+            scale: [1, 0.45, 0.85],
+            color,
+          });
+        }
       }
     }
-    return items;
+    return { stemItems: stems, petalItems: petals, centerItems: centers };
   }, []);
 
   const clouds = useMemo(
@@ -192,77 +319,31 @@ export function ValleyFoliage({ textures, reduced }) {
 
   return (
     <group>
-      {trees.map((tr, i) => (
-        <group key={i} position={[tr.x, tr.y, tr.z]} rotation={[0, 0, tr.lean]} scale={tr.s}>
-          <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.12, 0.22, 1.45, 9]} />
-            <meshStandardMaterial color="#7d5639" map={textures.wood.map} roughness={0.9} />
-          </mesh>
-          <mesh position={[0.16, 1.18, 0.05]} rotation={[0, 0, -0.45]} castShadow>
-            <cylinderGeometry args={[0.05, 0.09, 0.65, 7]} />
-            <meshStandardMaterial color="#7d5639" roughness={0.9} />
-          </mesh>
-          <mesh
-            geometry={canopyGeos[tr.variant]}
-            position={[0, 1.88, 0]}
-            scale={[1.08, 1.02, 1.04]}
-            castShadow
-            receiveShadow
-          >
-            <meshStandardMaterial vertexColors roughness={0.88} />
-          </mesh>
-          <mesh
-            geometry={canopyGeos[(tr.variant + 1) % 3]}
-            position={[0.42, 1.62, 0.22]}
-            scale={[0.72, 0.68, 0.72]}
-            castShadow
-            receiveShadow
-          >
-            <meshStandardMaterial vertexColors roughness={0.88} />
-          </mesh>
-          <mesh
-            geometry={canopyGeos[(tr.variant + 2) % 3]}
-            position={[-0.38, 1.68, -0.18]}
-            scale={[0.76, 0.7, 0.74]}
-            castShadow
-            receiveShadow
-          >
-            <meshStandardMaterial vertexColors roughness={0.88} />
-          </mesh>
-        </group>
+      <InstancedBatch geometry={trunkGeo} material={barkMat} items={trunkItems} />
+      <InstancedBatch geometry={branchGeo} material={barkMat} items={branchItems} />
+      {canopyBuckets.map((items, idx) => (
+        <InstancedBatch key={idx} geometry={canopyGeos[idx]} material={canopyMat} items={items} />
       ))}
 
       <group ref={flowerGroup}>
-        {wildflowerClusters.map((fl, i) => (
-          <group key={i} position={[fl.x, fl.y, fl.z]} rotation={[0, fl.rotY, 0]}>
-            <mesh position={[0, fl.h / 2, 0]}>
-              <cylinderGeometry args={[0.012, 0.016, fl.h, 5]} />
-              <meshStandardMaterial color="#58844c" roughness={0.9} />
-            </mesh>
-            <mesh position={[0.03, fl.h * 0.55, 0]} rotation={[0, 0, -0.6]}>
-              <sphereGeometry args={[0.042, 6, 5]} />
-              <meshStandardMaterial color="#679654" roughness={0.88} />
-            </mesh>
-            {/* 5-petal blossom crown */}
-            {[0, 1, 2, 3, 4].map((p) => {
-              const pa = (p * Math.PI * 2) / 5;
-              return (
-                <mesh
-                  key={p}
-                  position={[Math.cos(pa) * 0.036, fl.h + 0.02, Math.sin(pa) * 0.036]}
-                  scale={[1, 0.45, 0.85]}
-                >
-                  <sphereGeometry args={[0.028, 7, 5]} />
-                  <meshStandardMaterial color={fl.color} roughness={0.74} />
-                </mesh>
-              );
-            })}
-            <mesh position={[0, fl.h + 0.03, 0]}>
-              <sphereGeometry args={[0.022, 6, 5]} />
-              <meshStandardMaterial color="#f2b83e" roughness={0.65} />
-            </mesh>
-          </group>
-        ))}
+        <InstancedBatch
+          geometry={stemGeo}
+          material={stemMat}
+          items={stemItems}
+          castShadow={false}
+        />
+        <InstancedBatch
+          geometry={petalGeo}
+          material={petalMat}
+          items={petalItems}
+          castShadow={false}
+        />
+        <InstancedBatch
+          geometry={centerGeo}
+          material={centerMat}
+          items={centerItems}
+          castShadow={false}
+        />
       </group>
 
       <group ref={cloudsGroup}>

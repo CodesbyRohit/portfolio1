@@ -1,9 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   BufferAttribute,
   Color,
+  CylinderGeometry,
+  DodecahedronGeometry,
   ExtrudeGeometry,
   MeshStandardMaterial,
+  Object3D,
   PlaneGeometry,
   Shape,
 } from 'three';
@@ -11,8 +14,37 @@ import { AnimatedWaterMesh } from './shaders';
 import { seededRng } from './textures';
 import { createPathCurve, streamCenterX, valleyHeight } from './valleyMath';
 
+function InstancedGroup({ geometry, material, items, castShadow = true, receiveShadow = true }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    if (!ref.current || !items.length) return;
+    const dummy = new Object3D();
+    const color = new Color();
+    items.forEach((item, i) => {
+      dummy.position.fromArray(item.pos);
+      dummy.rotation.set(...(item.rot || [0, 0, 0]));
+      dummy.scale.fromArray(item.scale || [1, 1, 1]);
+      dummy.updateMatrix();
+      ref.current.setMatrixAt(i, dummy.matrix);
+      if (item.color) ref.current.setColorAt(i, color.set(item.color));
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+    ref.current.computeBoundingSphere();
+  }, [items, geometry]);
+
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[geometry, material, items.length]}
+      castShadow={castShadow}
+      receiveShadow={receiveShadow}
+    />
+  );
+}
+
 function buildTerrainGeometry() {
-  const geo = new PlaneGeometry(84, 38, 168, 90);
+  const geo = new PlaneGeometry(84, 38, 112, 56);
   geo.rotateX(-Math.PI / 2);
   geo.translate(12.5, 0, -2.5);
 
@@ -165,8 +197,9 @@ export function ValleyTerrain({ textures, reduced }) {
   const mainFallGeo = useMemo(() => buildWaterfallRibbonGeometry(1.18, 5.4, 0.9), []);
   const sideFallGeo = useMemo(() => buildWaterfallRibbonGeometry(0.65, 4.6, 0.75), []);
   const bridgeArchGeo = useMemo(buildBridgeArchGeometry, []);
+  const cobbleGeo = useMemo(() => new CylinderGeometry(0.48, 0.54, 1, 7), []);
+  const rockGeo = useMemo(() => new DodecahedronGeometry(0.55, 1), []);
 
-  // Four atmospheric mountain ridges spanning the full 7-stop valley horizon
   const ridges = useMemo(
     () => [
       {
@@ -233,7 +266,6 @@ export function ValleyTerrain({ textures, reduced }) {
     [],
   );
 
-  // Cobblestone pavers along full path curve from Gate to Friendship Plaza
   const cobblestones = useMemo(() => {
     const curve = createPathCurve();
     const rng = seededRng(888);
@@ -312,7 +344,7 @@ export function ValleyTerrain({ textures, reduced }) {
       new MeshStandardMaterial({
         map: textures.rock.map,
         bumpMap: textures.rock.bumpMap,
-        bumpScale: 0.14,
+        bumpScale: 0.12,
         roughness: 0.9,
       }),
     [textures],
@@ -323,8 +355,18 @@ export function ValleyTerrain({ textures, reduced }) {
       new MeshStandardMaterial({
         map: textures.cobble.map,
         bumpMap: textures.cobble.bumpMap,
-        bumpScale: 0.07,
-        roughness: 0.85,
+        bumpScale: 0.06,
+        roughness: 0.86,
+      }),
+    [textures],
+  );
+
+  const paverMat = useMemo(
+    () =>
+      new MeshStandardMaterial({
+        bumpMap: textures.cobble.bumpMap,
+        bumpScale: 0.04,
+        roughness: 0.86,
       }),
     [textures],
   );
@@ -336,10 +378,13 @@ export function ValleyTerrain({ textures, reduced }) {
       mainFallGeo.dispose();
       sideFallGeo.dispose();
       bridgeArchGeo.dispose();
+      cobbleGeo.dispose();
+      rockGeo.dispose();
       ridges.forEach((r) => r.geo.dispose());
       terrainMat.dispose();
       rockMat.dispose();
       cobbleMat.dispose();
+      paverMat.dispose();
     };
   }, [
     terrainGeo,
@@ -347,10 +392,13 @@ export function ValleyTerrain({ textures, reduced }) {
     mainFallGeo,
     sideFallGeo,
     bridgeArchGeo,
+    cobbleGeo,
+    rockGeo,
     ridges,
     terrainMat,
     rockMat,
     cobbleMat,
+    paverMat,
   ]);
 
   return (
@@ -363,26 +411,7 @@ export function ValleyTerrain({ textures, reduced }) {
         </mesh>
       ))}
 
-      {cliffRocks.map((rk, i) => (
-        <mesh
-          key={i}
-          position={rk.pos}
-          rotation={rk.rot}
-          scale={rk.scale}
-          material={rockMat}
-          castShadow
-          receiveShadow
-        >
-          <dodecahedronGeometry args={[0.55, 1]} />
-          <meshStandardMaterial
-            color={rk.color}
-            map={textures.rock.map}
-            bumpMap={textures.rock.bumpMap}
-            bumpScale={0.12}
-            roughness={0.9}
-          />
-        </mesh>
-      ))}
+      <InstancedGroup geometry={rockGeo} material={rockMat} items={cliffRocks} />
 
       <AnimatedWaterMesh
         geometry={mainFallGeo}
@@ -447,17 +476,12 @@ export function ValleyTerrain({ textures, reduced }) {
         ))}
       </group>
 
-      {cobblestones.map((st, i) => (
-        <mesh key={i} position={st.pos} rotation={st.rot} scale={st.scale} receiveShadow castShadow>
-          <cylinderGeometry args={[0.48, 0.54, 1, 7]} />
-          <meshStandardMaterial
-            color={st.color}
-            bumpMap={textures.cobble.bumpMap}
-            bumpScale={0.04}
-            roughness={0.86}
-          />
-        </mesh>
-      ))}
+      <InstancedGroup
+        geometry={cobbleGeo}
+        material={paverMat}
+        items={cobblestones}
+        castShadow={false}
+      />
     </group>
   );
 }

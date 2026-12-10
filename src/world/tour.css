@@ -160,10 +160,11 @@
     gap: 2px;
     max-width: 96%;
     bottom: 10px;
+    padding: 4px 6px;
   }
   .minimap a {
-    padding: 6px 8px;
-    font-size: 10px;
+    padding: 5px 7px;
+    font-size: 9.5px;
     gap: 3px;
   }
   .minimap a svg {

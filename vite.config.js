@@ -44,5 +44,16 @@ export default defineConfig({
     },
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { target: 'es2020', chunkSizeWarningLimit: 1050 },
+  build: {
+    target: 'es2020',
+    chunkSizeWarningLimit: 750,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-three';
+          if (/[\\/]node_modules[\\/]@react-three[\\/]/.test(id)) return 'vendor-r3f';
+        },
+      },
+    },
+  },
 });
