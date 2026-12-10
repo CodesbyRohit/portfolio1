@@ -1,10 +1,11 @@
-﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Icon from './components/Icon';
 import Dialog from './components/Dialog';
 import { About, CaseStudy, Contact, Professional } from './components/Profile';
 import { person, stops } from './data/town';
 import { readSaved, save, usePassport, useRoute } from './hooks/useTown';
 import valley from './assets/town/valley.webp';
+import valleySmall from './assets/town/valley-small.webp';
 import gate from './assets/town/gate.webp';
 import home from './assets/town/home.webp';
 import workshop from './assets/town/workshop.webp';
@@ -18,6 +19,7 @@ const modalTitles = {
   about: 'Inside Rohit’s home',
 };
 function initialMode() {
+  if (new URLSearchParams(location.search).get('mode') === 'professional') return 'professional';
   const saved = readSaved('mode', null);
   return saved === 'professional' ||
     (saved !== 'explore' &&
@@ -31,6 +33,8 @@ function Hero() {
       <img
         className="hero-art"
         src={valley}
+        srcSet={valleySmall + ' 840w, ' + valley + ' 1536w'}
+        sizes="(max-width:660px) 100vw, 74vw"
         fetchPriority="high"
         alt="Little Rohit waves from a timber gate overlooking a mountain village and waterfall."
       />
@@ -124,6 +128,9 @@ export default function App() {
     const next = professional ? 'explore' : 'professional';
     setMode(next);
     save('mode', next);
+    const url = new URL(location.href);
+    url.searchParams.delete('mode');
+    history.replaceState(history.state, '', url);
     location.hash = 'welcome';
     window.scrollTo(0, 0);
   }
@@ -179,6 +186,11 @@ export default function App() {
             >
               <Icon name="file" /> Résumé
             </a>
+            {professional && (
+              <a href="#contact">
+                <Icon name="mail" /> Connect
+              </a>
+            )}
           </nav>
           <button className="mode-switch" onClick={toggleMode}>
             <Icon name={professional ? 'compass' : 'bag'} />
@@ -253,6 +265,13 @@ export default function App() {
           ) : (
             <>
               <p>Pick up a stamp at each stop. Your collection stays in this browser.</p>
+              <a
+                className="text-link"
+                href="/town-postcard.jpg"
+                download="Greetings-from-Rohits-town.jpg"
+              >
+                Save the town postcard <Icon name="arrow" />
+              </a>
               <div className="stamp-list">
                 {stops.map((s) => (
                   <div key={s.id}>
@@ -263,6 +282,7 @@ export default function App() {
                     </div>
                     <a
                       href={'#town/' + s.id}
+                      aria-label={'Visit ' + s.name}
                       onClick={() => {
                         if (professional) {
                           setMode('explore');
@@ -285,4 +305,3 @@ export default function App() {
     </>
   );
 }
-

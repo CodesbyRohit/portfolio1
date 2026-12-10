@@ -79,6 +79,7 @@ export const project = {
     ],
   ],
   sources: [
+    ['GDG Baroda community showcase', 'https://devfest.gdgbaroda.com/showcase'],
     ['Retrieval implementation', revision + '/backend/app/services/evidence.py'],
     ['Assessment tests', revision + '/backend/tests/test_assessment.py'],
     [

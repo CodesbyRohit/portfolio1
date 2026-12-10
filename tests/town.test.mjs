@@ -22,3 +22,13 @@ test('private photograph cannot be found in public assets or source imports', ()
         );
     }
 });
+
+import { makeValley } from '../src/world/model.js';
+test('valley generation is repeatable and all transforms are finite with positive dimensions', () => {
+  const a = makeValley();
+  assert.deepEqual(a, makeValley());
+  for (const part of a) {
+    assert.ok([...part.position, ...part.scale, ...part.rotation].every(Number.isFinite));
+    assert.ok(part.scale.every((n) => n > 0));
+  }
+});

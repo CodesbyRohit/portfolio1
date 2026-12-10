@@ -1,15 +1,31 @@
 # My Little Developer Town
 
-## Audit and implementation plan · 10 December 2026
+## Audit and delivery plan · 10 December 2026
 
-The existing feature branch has the same tracked application tree as origin/main. Its React 19 / Vite 8 application owns a single hero canvas, a mandatory boot overlay, section-specific metadata and an optional analytics component. The performance context already supplies tiered DPR, antialiasing and power preferences. The existing static-host configuration serves dist. The research directory contains source-level checks for NIRNAY and organizer records. The legacy homepage contains outdated degree and project copy.
+The existing feature branch contained a dark command-center portfolio with a mandatory boot overlay and a single hero canvas. Its source supplied tiered rendering settings and static-host configuration. The checkout contains research notes and upstream project records. The old profile and project copy included claims unsupported by the reviewed sources.
 
-The reference repository describes an enchanted interactive portfolio. Use the general pattern of one navigable environment with DOM content. All town art, meshes, camera positions and copy for this branch are independently authored. The private reference outside public/ shows short dark swept hair, blue wraparound sunglasses, a light botanical shirt and a wooded waterfall valley. Never import, copy or serve the photograph.
+The requested portrait was inspected privately. It shows short dark swept-up hair, blue reflective sunglasses, a light botanical shirt and a wooded waterfall valley. The portrait remains ignored in `assets/references`, outside the production output. The reference portfolio was reviewed for general continuous-environment and camera-navigation techniques. Its art and code are independently authored.
 
-1. Audit and baseline. Check branch, photo exclusion, renderer, deployment, evidence and available test tooling. Run existing lint and production build.
-2. Foundation. Ship a warm illustrated arrival page, three destination cards, one evidence-backed content model, a printable professional view, contact destinations and accessible navigation. Reuse the existing tier settings. Keep the heavy renderer behind a user-initiated import. Verify with lint, content tests and a production build.
-3. Vertical slice. Author a continuous procedural valley with a gate, a furnished home, an invention workshop and an articulated Little Rohit. Use native scrolling and named waypoints, with direct HTML controls for every destination. Publish a sourced NIRNAY case, local passport and fallback. Test deep links, mode persistence, keyboard/modal behavior, rendering failure, responsiveness and production output. Visually review screenshots and record measurements.
-4. Later expansion. Add the other four modeled destinations, five further verified case studies and additional character performances. Confirm missing evidence for rankings, leadership, talk delivery and a current résumé.
-5. Community release. Add shared submissions only with a deployed moderated service, deletion process, consent and abuse controls. Until then use direct contact and local discovery.
+1. **Audit.** Review both repositories, identity evidence, deploy configuration and portrait handling. Check the existing lint and build.
+2. **Phase 1.** Establish the shared content model, print-friendly professional profile, contact destinations and illustrated entrance. Keep interactive rendering optional.
+3. **Phase 2.** Build a three-stop continuous world, Little Rohit, scroll-driven camera, accessible destination navigation and one complete evidence-backed project.
+4. **Later locations.** Add the park, library, café and friendship plaza once remaining event records, verified project repositories and publishable resources are confirmed.
+5. **Shared community.** Implement submitted postcards or a guestbook only after a moderator, secure service and consent and deletion workflows exist.
 
-Scope of this delivery is steps 1–3. A professional visitor should reach the project and contact information even when WebGL, storage, or motion is unavailable. Artwork provides an immediate entrance while the interactive model loads on demand. This trades a seamless opening camera shot for a smaller initial payload and dependable first paint.
+## Progress
+
+- [x] Inspect private portrait and keep it excluded from Git and production output.
+- [x] Audit the existing site, performance provider, hosting, owner profile and reference repository.
+- [x] Build the plan, shared identity model and editorial professional view.
+- [x] Build the illustrated valley, site responsive art, gate, house, workshop, shared 3D renderer and procedural waving character.
+- [x] Add NIRNAY case study with pinned source and named community showcase. Include methods, design choices, tests and limitations.
+- [x] Add persistent local passport, contact links and printable profile.
+- [x] Verify desktop, tablet, mobile, reduced motion, dialog, direct destinations, local stamp storage and renderer fallback.
+- [x] Run production lint, build and content and geometry tests.
+- [x] Review browser screenshots and record Lighthouse and graphics measurements.
+- [ ] Obtain owner approval for publishing the recognizable character likeness.
+- [ ] Add other documented town locations and verified studies.
+- [ ] Perform testing on a physical phone, hosted domain and assistive technologies.
+- [ ] Add a moderated community service only after its operating requirements are met.
+
+The first release establishes a reviewable working slice. The “Pixar-inspired” brief is implemented as an original miniature illustration and procedural toy character, without a copyrighted style model or imported character asset. A production-grade sculpted and rigged character remains future art work.

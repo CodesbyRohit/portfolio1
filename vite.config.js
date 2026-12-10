@@ -2,9 +2,16 @@ import { fileURLToPath, URL } from 'node:url';
 import { readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { staticProfile } from './scripts/static-profile.js';
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'static-professional-content',
+      transformIndexHtml(html) {
+        return html.replace('<!--static-profile-->', staticProfile());
+      },
+    },
     {
       name: 'exclude-private-references',
       buildStart() {

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { person, project, milestones } from '../data/town';
 import Icon from './Icon';
 export function Contact() {
@@ -25,11 +26,11 @@ export function Contact() {
     </section>
   );
 }
-export function About() {
+export function About({ heading: Heading = 'h3' }) {
   return (
     <>
       <span className="eyebrow">Education & interests</span>
-      <h3>{person.degree}</h3>
+      <Heading>{person.degree}</Heading>
       <p>{person.school}</p>
       <p>{person.philosophy}</p>
       <a className="text-link" href={person.github}>
@@ -39,6 +40,17 @@ export function About() {
   );
 }
 export function CaseStudy() {
+  const [share, setShare] = useState('');
+  async function copyLink() {
+    const url = new URL(location.href);
+    url.hash = 'project/nirnay';
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShare('Project link copied.');
+    } catch {
+      setShare(url.href);
+    }
+  }
   return (
     <article>
       <p className="lead">{project.subtitle}</p>
@@ -53,6 +65,12 @@ export function CaseStudy() {
           <p>{copy}</p>
         </section>
       ))}
+      <button className="btn light" onClick={copyLink}>
+        Copy project link
+      </button>
+      <p role="status" className="share-status">
+        {share}
+      </p>
       <h3>Source notes</h3>
       <ul>
         {project.sources.map(([label, url]) => (
@@ -74,11 +92,11 @@ export function CaseStudy() {
 }
 export function Professional({ openCase, printable = false }) {
   return (
-    <section className="professional wrap" id="profile">
+    <section className="professional wrap" id={printable ? 'resume-profile' : 'profile'}>
       <span className="eyebrow">Professional profile</span>
       <h1>{person.name}</h1>
       <p className="lead">{person.introduction}</p>
-      <About />
+      <About heading="h2" />
       <hr />
       <h2>Selected project</h2>
       <h3>{project.name}</h3>
