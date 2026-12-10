@@ -14,6 +14,7 @@ import gate from '../assets/town/gate.webp';
 import home from '../assets/town/home.webp';
 import workshop from '../assets/town/workshop.webp';
 import './tour.css';
+
 const World = lazy(() => import('./DeveloperTown'));
 const art = { gate, home, workshop };
 const actions = { gate: 'Open passport', home: 'Read my story', workshop: 'Inspect NIRNAY' };
@@ -23,6 +24,7 @@ const notes = {
   workshop:
     'On the bench sits NIRNAY, a detective machine that traces financial claims back to their evidence.',
 };
+
 class SceneBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -36,7 +38,8 @@ class SceneBoundary extends Component {
     return this.state.failed ? null : this.props.children;
   }
 }
-function useReduced() {
+
+function useReducedMotion() {
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -48,16 +51,18 @@ function useReduced() {
   }, []);
   return reduced;
 }
+
 export default function Tour({ stop, onRead, stamps, collect, onProfessional, paused }) {
-  const trail = useRef(),
-    stage = useRef(),
-    progress = useRef(stops.indexOf(stop)),
-    scrollRoute = useRef(null);
-  const [renderer, setRenderer] = useState('checking'),
-    [attempt, retry] = useState(0),
-    [visible, setVisible] = useState(true);
-  const reduced = useReduced(),
-    loss = useCallback(() => setRenderer('unavailable'), []);
+  const trail = useRef();
+  const stage = useRef();
+  const progress = useRef(stops.indexOf(stop));
+  const scrollRoute = useRef(null);
+  const [renderer, setRenderer] = useState('checking');
+  const [attempt, retry] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const reduced = useReducedMotion();
+  const loss = useCallback(() => setRenderer('unavailable'), []);
+
   // R3F initialization can reject before a scene or its error boundary has mounted.
   useEffect(() => {
     let context;
@@ -70,24 +75,35 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
       context?.getExtension('WEBGL_lose_context')?.loseContext();
     }
   }, [attempt]);
+
   function jump(id) {
     const index = stops.findIndex((s) => s.id === id);
-    if (index < 0) return;
-    const top = trail.current.getBoundingClientRect().top + scrollY;
+    if (index < 0 || !trail.current || !stage.current) return;
+    const top = Math.ceil(trail.current.getBoundingClientRect().top + scrollY);
     const span = trail.current.offsetHeight - stage.current.offsetHeight;
     progress.current = index;
     window.scrollTo({ top: top + (span * index) / 2, behavior: 'instant' });
   }
+
   useLayoutEffect(() => {
     if (scrollRoute.current !== stop.id) jump(stop.id);
     scrollRoute.current = null;
   }, [stop.id]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (location.hash === '#town/' + stop.id) jump(stop.id);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [stop.id]);
+
   useLayoutEffect(() => {
     if (paused) return;
     function track() {
-      if (!location.hash.startsWith('#town/')) return;
-      const bounds = trail.current.getBoundingClientRect(),
-        span = trail.current.offsetHeight - stage.current.offsetHeight;
+      if (!location.hash.startsWith('#town/') || !trail.current || !stage.current) return;
+      const bounds = trail.current.getBoundingClientRect();
+      const span = trail.current.offsetHeight - stage.current.offsetHeight;
       if (span <= 0) return;
       const t = Math.max(0, Math.min(2, (-bounds.top / span) * 2));
       const index = Math.round(t);
@@ -102,6 +118,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
     window.addEventListener('scroll', track, { passive: true });
     return () => window.removeEventListener('scroll', track);
   }, [paused, reduced]);
+
   useEffect(() => {
     let intersects = true;
     const sync = () => setVisible(intersects && !document.hidden);
@@ -116,10 +133,12 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
       document.removeEventListener('visibilitychange', sync);
     };
   }, []);
+
   const pick = (id) => {
     if (id === stop.id) onRead(id);
     else location.hash = 'town/' + id;
   };
+
   return (
     <section className="trail" ref={trail} aria-label="Interactive town">
       <div className="town-stage" ref={stage}>
@@ -130,6 +149,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
               <SceneBoundary key={attempt} onLoss={loss}>
                 <Suspense fallback={null}>
                   <World
+                    mode="tour"
                     progress={progress}
                     reduced={reduced}
                     visible={visible && !paused}

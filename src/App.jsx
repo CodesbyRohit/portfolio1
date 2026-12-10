@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './components/Icon';
 import Dialog from './components/Dialog';
 import { About, CaseStudy, Contact, Professional } from './components/Profile';
@@ -12,12 +12,28 @@ import workshop from './assets/town/workshop.webp';
 
 const covers = { gate, home, workshop };
 const Tour = lazy(() => import('./world/Tour'));
+const HeroWorld = lazy(() => import('./world/DeveloperTown'));
+
 const modalTitles = {
   resume: 'Printable résumé',
   passport: 'Town passport',
   'project/nirnay': 'NIRNAY',
   about: 'Inside Rohit’s home',
 };
+
+class HeroSceneBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail?.();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function initialMode() {
   if (new URLSearchParams(location.search).get('mode') === 'professional') return 'professional';
   const saved = readSaved('mode', null);
@@ -27,17 +43,78 @@ function initialMode() {
     ? 'professional'
     : 'explore';
 }
+
 function Hero() {
+  const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pointer = useRef({ x: 0, y: 0 });
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || navigator.connection?.saveData) return;
+    let context;
+    try {
+      context = document.createElement('canvas').getContext('webgl2');
+      if (context) setLive(true);
+    } catch {
+      setLive(false);
+    } finally {
+      context?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  }, []);
+
+  const handleLoss = useCallback(() => {
+    setReady(false);
+    setLive(false);
+  }, []);
+
+  const handleMove = (e) => {
+    if (!sectionRef.current) return;
+    const r = sectionRef.current.getBoundingClientRect();
+    pointer.current.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    pointer.current.y = -((e.clientY - r.top) / r.height - 0.5) * 2;
+  };
+
   return (
-    <section className="hero">
+    <section
+      className="hero"
+      ref={sectionRef}
+      onPointerMove={live ? handleMove : undefined}
+      onPointerLeave={() => {
+        pointer.current.x = 0;
+        pointer.current.y = 0;
+      }}
+    >
       <img
         className="hero-art"
         src={valley}
         srcSet={valleySmall + ' 840w, ' + valley + ' 1536w'}
-        sizes="(max-width:660px) 100vw, 74vw"
+        sizes="(max-width:660px) 100vw, 76vw"
         fetchPriority="high"
         alt="Little Rohit waves from a timber gate overlooking a mountain village and waterfall."
       />
+      {live && (
+        <div className={`hero-canvas ${ready ? 'is-ready' : ''}`} aria-hidden="true">
+          <HeroSceneBoundary onFail={handleLoss}>
+            <Suspense fallback={null}>
+              <HeroWorld
+                mode="hero"
+                stop="gate"
+                reduced={paused}
+                visible={!paused}
+                pointer={pointer}
+                onLoss={handleLoss}
+                onReady={() => setReady(true)}
+                onPick={(id) => {
+                  location.hash = 'town/' + id;
+                }}
+              />
+            </Suspense>
+          </HeroSceneBoundary>
+        </div>
+      )}
       <div className="hero-paper" />
       <div className="hero-copy">
         <span className="location-chip">
@@ -60,12 +137,24 @@ function Hero() {
           <Icon name="pin" size={15} /> Made in Mumbai. Open to the world.
         </div>
       </div>
-      <div className="scene-caption">
-        <Icon name="sun" size={16} /> The valley entrance
-      </div>
+      {ready ? (
+        <button
+          type="button"
+          className="scene-caption scene-toggle"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+        >
+          <Icon name="sun" size={15} /> {paused ? 'Resume valley' : 'Live valley · Pause'}
+        </button>
+      ) : (
+        <div className="scene-caption">
+          <Icon name="sun" size={15} /> The valley entrance
+        </div>
+      )}
     </section>
   );
 }
+
 function Guide({ passport }) {
   return (
     <section className="guide wrap" id="guide" tabIndex="-1">
@@ -85,7 +174,7 @@ function Guide({ passport }) {
       <div className="destinations">
         {stops.map((s, i) => (
           <a className={'destination ' + s.id} href={'#town/' + s.id} key={s.id}>
-            <img src={covers[s.id]} alt="" loading="lazy" />
+            <img src={covers[s.id]} alt="" decoding="async" />
             <div>
               <span className="eyebrow">
                 Stop 0{i + 1} · {s.topic}
@@ -102,28 +191,33 @@ function Guide({ passport }) {
     </section>
   );
 }
+
 export default function App() {
-  const route = useRoute(),
-    [mode, setMode] = useState(initialMode),
-    [resumePrint, setResumePrint] = useState(false);
+  const route = useRoute();
+  const [mode, setMode] = useState(initialMode);
+  const [resumePrint, setResumePrint] = useState(false);
   const { stamps, collect } = usePassport();
-  const prev = useRef(''),
-    opener = useRef(null);
+  const prev = useRef('');
+  const opener = useRef(null);
   const modal = Object.hasOwn(modalTitles, route) ? route : null;
   const base = modal ? prev.current : route;
   const stop = stops.find((s) => base === 'town/' + s.id);
   const professional = mode === 'professional';
+
   const modalOpen = (id) => {
     opener.current = document.activeElement;
     prev.current = base;
     location.hash = id;
   };
+
   const close = () => {
-    location.replace(
-      location.pathname + location.search + (prev.current ? '#' + prev.current : '#welcome'),
-    );
+    const target =
+      location.pathname + location.search + (prev.current ? '#' + prev.current : '#welcome');
+    history.replaceState(history.state, '', target);
+    window.dispatchEvent(new Event('hashchange'));
     requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   };
+
   function toggleMode() {
     const next = professional ? 'explore' : 'professional';
     setMode(next);
@@ -134,6 +228,7 @@ export default function App() {
     location.hash = 'welcome';
     window.scrollTo(0, 0);
   }
+
   useEffect(() => {
     if (!modal) prev.current = route;
     document.title =
@@ -146,11 +241,13 @@ export default function App() {
         if (target?.hasAttribute('tabindex')) target.focus({ preventScroll: true });
       });
   }, [route, modal, stop]);
+
   useEffect(() => {
     if (!resumePrint) return;
     window.print();
     setResumePrint(false);
   }, [resumePrint]);
+
   return (
     <>
       <a className="skip" href="#main">
