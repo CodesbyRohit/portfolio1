@@ -12,9 +12,9 @@ import { seededRng } from './textures';
 import { createPathCurve, streamCenterX, valleyHeight } from './valleyMath';
 
 function buildTerrainGeometry() {
-  const geo = new PlaneGeometry(46, 36, 116, 90);
+  const geo = new PlaneGeometry(84, 38, 168, 90);
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0.5, 0, -2.5);
+  geo.translate(12.5, 0, -2.5);
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -37,7 +37,7 @@ function buildTerrainGeometry() {
     } else if (z < -5.2) {
       col.copy(meadow).lerp(hillDeep, Math.min(1, (-5.2 - z) / 8));
     } else {
-      const sunFactor = Math.max(0, Math.min(1, 0.5 + Math.sin(x * 0.3 + z * 0.2) * 0.5));
+      const sunFactor = Math.max(0, Math.min(1, 0.5 + Math.sin(x * 0.25 + z * 0.2) * 0.5));
       col.copy(meadow).lerp(sunlit, sunFactor * 0.65);
     }
     colors[i * 3] = col.r;
@@ -95,7 +95,7 @@ function buildWaterfallRibbonGeometry(width, height, curveDepth = 0.8) {
   const geo = new PlaneGeometry(width, height, 10, 22);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const yNorm = (pos.getY(i) + height / 2) / height; // 0 bottom .. 1 top
+    const yNorm = (pos.getY(i) + height / 2) / height;
     const archZ = Math.pow(1 - yNorm, 1.55) * curveDepth;
     const rippleX = Math.sin(yNorm * Math.PI * 3) * 0.06;
     pos.setZ(i, pos.getZ(i) + archZ);
@@ -109,7 +109,7 @@ function buildRidgeGeometry(width, baseHeight, peaks, seed) {
   const rng = seededRng(seed);
   const shape = new Shape();
   shape.moveTo(-width / 2, -2);
-  const steps = 28;
+  const steps = 38;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const x = (t - 0.5) * width;
@@ -166,75 +166,79 @@ export function ValleyTerrain({ textures, reduced }) {
   const sideFallGeo = useMemo(() => buildWaterfallRibbonGeometry(0.65, 4.6, 0.75), []);
   const bridgeArchGeo = useMemo(buildBridgeArchGeometry, []);
 
-  // Four atmospheric mountain ridges receding into golden-hour sky & clouds
+  // Four atmospheric mountain ridges spanning the full 7-stop valley horizon
   const ridges = useMemo(
     () => [
       {
         geo: buildRidgeGeometry(
-          54,
+          92,
           2.6,
           [
-            [0.18, 2.8, 0.14],
-            [0.44, 2.9, 0.15],
-            [0.78, 3.1, 0.16],
+            [0.14, 2.8, 0.1],
+            [0.34, 2.9, 0.11],
+            [0.58, 3.1, 0.12],
+            [0.82, 2.7, 0.11],
           ],
           11,
         ),
-        pos: [0, 0.2, -15.8],
+        pos: [12, 0.2, -15.8],
         color: '#5c855d',
       },
       {
         geo: buildRidgeGeometry(
-          64,
+          104,
           3.9,
           [
-            [0.14, 3.4, 0.14],
-            [0.38, 3.8, 0.16],
-            [0.68, 3.5, 0.15],
-            [0.9, 2.8, 0.12],
+            [0.12, 3.4, 0.1],
+            [0.32, 3.8, 0.12],
+            [0.54, 3.6, 0.12],
+            [0.76, 3.9, 0.12],
+            [0.92, 2.8, 0.1],
           ],
           22,
         ),
-        pos: [-1.5, 0.4, -22.5],
+        pos: [11, 0.4, -22.5],
         color: '#719888',
       },
       {
         geo: buildRidgeGeometry(
-          78,
+          118,
           5.3,
           [
-            [0.2, 4.1, 0.16],
-            [0.52, 4.4, 0.18],
-            [0.82, 3.7, 0.16],
+            [0.16, 4.1, 0.12],
+            [0.42, 4.4, 0.14],
+            [0.68, 4.2, 0.13],
+            [0.88, 3.6, 0.12],
           ],
           33,
         ),
-        pos: [2, 0.6, -30.5],
+        pos: [13, 0.6, -30.5],
         color: '#8eafa8',
       },
       {
         geo: buildRidgeGeometry(
-          96,
+          136,
           6.8,
           [
-            [0.28, 4.6, 0.2],
-            [0.68, 4.2, 0.18],
+            [0.24, 4.6, 0.15],
+            [0.54, 4.4, 0.15],
+            [0.8, 4.2, 0.14],
           ],
           44,
         ),
-        pos: [-2, 0.8, -39.5],
+        pos: [11, 0.8, -39.5],
         color: '#adc6cb',
       },
     ],
     [],
   );
 
-  // Cobblestone pavers along path curve + mossy stone borders
+  // Cobblestone pavers along full path curve from Gate to Friendship Plaza
   const cobblestones = useMemo(() => {
     const curve = createPathCurve();
     const rng = seededRng(888);
     const items = [];
-    const count = 115;
+    const count = 215;
     const palette = ['#cbb48c', '#d5c29f', '#b7a07d', '#c5ab86', '#bda88b'];
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
@@ -243,7 +247,6 @@ export function ValleyTerrain({ textures, reduced }) {
       const yaw = Math.atan2(tan.x, tan.z);
       const nx = -tan.z;
       const nz = tan.x;
-      // Skip deck section over stone bridge (handled by bridge masonry)
       if (p.x > -3.1 && p.x < -0.9 && Math.abs(p.z - 2.54) < 0.7) continue;
       for (const rowOffset of [-0.36, 0, 0.36]) {
         const jitter = (rng() - 0.5) * 0.14;
@@ -260,11 +263,9 @@ export function ValleyTerrain({ textures, reduced }) {
     return items;
   }, []);
 
-  // Cliff boulders & river rocks
   const cliffRocks = useMemo(() => {
     const rng = seededRng(909);
     const items = [];
-    // Stepped basalt cliff behind the twin waterfall (kept lower than mountain silhouette)
     for (let i = 0; i < 18; i++) {
       items.push({
         pos: [
@@ -277,7 +278,6 @@ export function ValleyTerrain({ textures, reduced }) {
         color: i % 3 === 0 ? '#697e72' : '#7a877b',
       });
     }
-    // Riverbank stones along the winding stream
     for (let i = 0; i < 42; i++) {
       const z = -10.5 + i * 0.48;
       const cx = streamCenterX(z);
@@ -355,17 +355,14 @@ export function ValleyTerrain({ textures, reduced }) {
 
   return (
     <group>
-      {/* Continuous valley floor */}
       <mesh geometry={terrainGeo} material={terrainMat} receiveShadow />
 
-      {/* Layered mountain silhouettes with atmospheric perspective */}
       {ridges.map((r, idx) => (
         <mesh key={idx} geometry={r.geo} position={r.pos} receiveShadow>
           <meshStandardMaterial color={r.color} roughness={0.96} />
         </mesh>
       ))}
 
-      {/* Waterfall cliff & riverbank boulders */}
       {cliffRocks.map((rk, i) => (
         <mesh
           key={i}
@@ -387,7 +384,6 @@ export function ValleyTerrain({ textures, reduced }) {
         </mesh>
       ))}
 
-      {/* Twin cascading waterfall inspired by the valley backdrop */}
       <AnimatedWaterMesh
         geometry={mainFallGeo}
         kind="waterfall"
@@ -403,16 +399,13 @@ export function ValleyTerrain({ textures, reduced }) {
         rotation={[0.06, -0.1, 0]}
       />
 
-      {/* Plunge pool foam cloud */}
       <mesh position={[-1.78, -0.02, -11.35]} scale={[2.1, 0.34, 1.35]}>
         <sphereGeometry args={[0.6, 16, 10]} />
         <meshStandardMaterial color="#e7f5f3" transparent opacity={0.68} roughness={0.95} />
       </mesh>
 
-      {/* Winding turquoise valley stream */}
       <AnimatedWaterMesh geometry={streamGeo} kind="stream" reduced={reduced} />
 
-      {/* Arched stone footbridge across the stream */}
       <group position={[-2.02, 0.14, 2.52]} rotation={[0, 0.04, 0]}>
         <mesh geometry={bridgeArchGeo} castShadow receiveShadow>
           <meshStandardMaterial
@@ -423,11 +416,9 @@ export function ValleyTerrain({ textures, reduced }) {
             roughness={0.88}
           />
         </mesh>
-        {/* Bridge cobblestone deck */}
         <mesh position={[0, 0.78, 0]} scale={[2.68, 0.1, 1.48]} material={cobbleMat} receiveShadow>
           <boxGeometry args={[1, 1, 1]} />
         </mesh>
-        {/* Low stone bridge parapets & corner posts */}
         {[-0.78, 0.78].map((pz) => (
           <group key={pz}>
             <mesh position={[0, 0.96, pz]} castShadow receiveShadow>
@@ -456,7 +447,6 @@ export function ValleyTerrain({ textures, reduced }) {
         ))}
       </group>
 
-      {/* Winding cobblestone path stones */}
       {cobblestones.map((st, i) => (
         <mesh key={i} position={st.pos} rotation={st.rot} scale={st.scale} receiveShadow castShadow>
           <cylinderGeometry args={[0.48, 0.54, 1, 7]} />

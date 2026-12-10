@@ -1,6 +1,14 @@
 import { useState } from 'react';
-import { person, project, milestones } from '../data/town';
+import {
+  coffeeTopics,
+  milestones,
+  openSourceContributions,
+  person,
+  projects,
+  writings,
+} from '../data/town';
 import Icon from './Icon';
+
 export function Contact() {
   return (
     <section className="contact" id="contact" tabIndex="-1">
@@ -26,6 +34,7 @@ export function Contact() {
     </section>
   );
 }
+
 export function About({ heading: Heading = 'h3' }) {
   return (
     <>
@@ -39,11 +48,23 @@ export function About({ heading: Heading = 'h3' }) {
     </>
   );
 }
-export function CaseStudy() {
+
+export function CaseStudy({ initialId = 'nirnay', onSelectProject }) {
+  const [selectedId, setSelectedId] = useState(
+    projects.some((p) => p.id === initialId) ? initialId : 'nirnay',
+  );
   const [share, setShare] = useState('');
+  const active = projects.find((p) => p.id === selectedId) || projects[0];
+
+  function switchProject(id) {
+    setSelectedId(id);
+    setShare('');
+    onSelectProject?.(id);
+  }
+
   async function copyLink() {
     const url = new URL(location.href);
-    url.hash = 'project/nirnay';
+    url.hash = 'project/' + active.id;
     try {
       await navigator.clipboard.writeText(url.href);
       setShare('Project link copied.');
@@ -51,15 +72,30 @@ export function CaseStudy() {
       setShare(url.href);
     }
   }
+
   return (
     <article>
-      <p className="lead">{project.subtitle}</p>
+      <div className="project-switcher" role="tablist" aria-label="Select project case study">
+        {projects.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            aria-selected={p.id === active.id}
+            className={p.id === active.id ? 'tab-pill is-active' : 'tab-pill'}
+            onClick={() => switchProject(p.id)}
+          >
+            {p.name}
+          </button>
+        ))}
+      </div>
+      <p className="lead">{active.subtitle}</p>
       <div className="tags">
-        {project.stack.map((x) => (
+        {active.stack.map((x) => (
           <span key={x}>{x}</span>
         ))}
       </div>
-      {project.case.map(([label, copy]) => (
+      {active.case.map(([label, copy]) => (
         <section key={label}>
           <h3>{label}</h3>
           <p>{copy}</p>
@@ -73,23 +109,163 @@ export function CaseStudy() {
       </p>
       <h3>Source notes</h3>
       <ul>
-        {project.sources.map(([label, url]) => (
+        {active.sources.map(([label, url]) => (
           <li key={url}>
             <a href={url}>{label}</a>
           </li>
         ))}
       </ul>
       <div className="actions">
-        <a className="btn dark" href={project.repo}>
+        <a className="btn dark" href={active.repo}>
           GitHub <Icon name="up" />
         </a>
-        <a className="btn light" href={project.demo}>
-          Live demo <Icon name="up" />
-        </a>
+        {active.demo && (
+          <a className="btn light" href={active.demo}>
+            Live demo <Icon name="up" />
+          </a>
+        )}
       </div>
     </article>
   );
 }
+
+export function LibraryView({ onOpenProject }) {
+  return (
+    <div className="modal-stack">
+      <p>
+        Design notes, benchmark specifications and evaluation protocols authored across my public
+        repositories.
+      </p>
+      {writings.map((w) => (
+        <section key={w.title} className="info-card">
+          <span className="eyebrow">{w.date}</span>
+          <h3>{w.title}</h3>
+          <p>{w.summary}</p>
+          <a className="text-link" href={w.url}>
+            {w.label} <Icon name="up" size={14} />
+          </a>
+        </section>
+      ))}
+      <h3>System architecture case studies</h3>
+      <div className="actions">
+        {projects.map((p) => (
+          <button key={p.id} className="btn light" onClick={() => onOpenProject(p.id)}>
+            {p.name} <Icon name="arrow" size={15} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ParkView() {
+  return (
+    <div className="modal-stack">
+      <p>
+        Verified organizer records, speaking agendas and merged external open-source pull requests.
+      </p>
+      {milestones.map((m) => (
+        <section key={m.title} className="info-card">
+          <span className="eyebrow">{m.date}</span>
+          <h3>{m.title}</h3>
+          <p>{m.description}</p>
+          <a className="text-link" href={m.url}>
+            {m.label} <Icon name="up" size={14} />
+          </a>
+        </section>
+      ))}
+      <h3>Merged open-source contributions</h3>
+      {openSourceContributions.map((pr) => (
+        <section key={pr.repo} className="info-card">
+          <span className="eyebrow">{pr.date}</span>
+          <h3>{pr.repo}</h3>
+          <p>{pr.summary}</p>
+          <a className="text-link" href={pr.url}>
+            {pr.label} <Icon name="up" size={14} />
+          </a>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function CafeView() {
+  return (
+    <div className="modal-stack">
+      <p>
+        Pull up a chair at the Community Café. Pick a topic to start a direct email thread, or
+        connect on LinkedIn and GitHub.
+      </p>
+      <div className="topic-grid">
+        {coffeeTopics.map((t) => (
+          <a
+            key={t.title}
+            className="info-card topic-card"
+            href={`mailto:${person.email}?subject=${encodeURIComponent(t.subject)}`}
+          >
+            <h3>{t.title}</h3>
+            <p>{t.description}</p>
+            <span className="text-link">
+              Start a note <Icon name="arrow" size={14} />
+            </span>
+          </a>
+        ))}
+      </div>
+      <div className="actions">
+        <a className="btn dark" href={person.linkedin}>
+          Connect on LinkedIn <Icon name="up" size={14} />
+        </a>
+        <a className="btn light" href={person.github}>
+          Explore GitHub <Icon name="up" size={14} />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+export function PlazaView({ onOpenPostcard }) {
+  return (
+    <div className="modal-stack">
+      <p>
+        Made in Mumbai, open to curious builders everywhere. Create a custom town postcard or
+        connect across engineering platforms.
+      </p>
+      <button type="button" className="btn dark" onClick={onOpenPostcard}>
+        <Icon name="globe" /> Create & download developer postcard
+      </button>
+      <div className="stamp-list">
+        <div>
+          <Icon name="globe" size={24} />
+          <div>
+            <strong>LinkedIn</strong>
+            <small>Collaborations, talks & engineering updates</small>
+          </div>
+          <a href={person.linkedin}>Open</a>
+        </div>
+        <div>
+          <Icon name="tool" size={24} />
+          <div>
+            <strong>GitHub</strong>
+            <small>Public repositories, benchmarks & pull requests</small>
+          </div>
+          <a href={person.github}>Open</a>
+        </div>
+        <div>
+          <Icon name="book" size={24} />
+          <div>
+            <strong>LeetCode · CodeChef · HackerRank</strong>
+            <small>Competitive programming & problem-solving handles</small>
+          </div>
+          <span className="inline-links">
+            <a href={person.leetcode}>LeetCode</a> · <a href={person.codechef}>CodeChef</a> ·{' '}
+            <a href={person.hackerrank}>HackerRank</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Professional({ openCase, printable = false }) {
   return (
     <section className="professional wrap" id={printable ? 'resume-profile' : 'profile'}>
@@ -98,16 +274,21 @@ export function Professional({ openCase, printable = false }) {
       <p className="lead">{person.introduction}</p>
       <About heading="h2" />
       <hr />
-      <h2>Selected project</h2>
-      <h3>{project.name}</h3>
-      <p>{project.summary}</p>
-      {printable ? (
-        <a href={project.repo}>{project.repo}</a>
-      ) : (
-        <button className="btn dark" onClick={openCase}>
-          Read case study <Icon name="arrow" />
-        </button>
-      )}
+      <h2>Selected projects</h2>
+      {projects.map((proj) => (
+        <section key={proj.id}>
+          <h3>{proj.name}</h3>
+          <p>{proj.summary}</p>
+          {printable ? (
+            <a href={proj.repo}>{proj.repo}</a>
+          ) : (
+            <button className="btn dark" onClick={() => openCase(proj.id)}>
+              {proj.id === 'nirnay' ? 'Read case study' : `Read ${proj.name} case study`}{' '}
+              <Icon name="arrow" />
+            </button>
+          )}
+        </section>
+      ))}
       <hr />
       <h2>Achievements & speaking</h2>
       {milestones.map((m) => (
@@ -116,6 +297,24 @@ export function Professional({ openCase, printable = false }) {
           <h3>{m.title}</h3>
           <p>{m.description}</p>
           <a href={m.url}>{m.label}</a>
+        </section>
+      ))}
+      <hr />
+      <h2>Engineering writing & open source</h2>
+      {writings.map((w) => (
+        <section key={w.title}>
+          <span className="eyebrow">{w.date}</span>
+          <h3>{w.title}</h3>
+          <p>{w.summary}</p>
+          <a href={w.url}>{w.label}</a>
+        </section>
+      ))}
+      {openSourceContributions.map((pr) => (
+        <section key={pr.repo}>
+          <span className="eyebrow">{pr.date}</span>
+          <h3>{pr.repo}</h3>
+          <p>{pr.summary}</p>
+          <a href={pr.url}>{pr.label}</a>
         </section>
       ))}
       <hr />

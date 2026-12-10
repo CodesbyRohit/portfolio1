@@ -40,7 +40,7 @@ function buildBarrelArchFill(radius, heightScale, depth) {
   return geo;
 }
 
-function BarrelRoof({ width, depth, pitch = 0.48, color = '#be623e', textures }) {
+export function BarrelRoof({ width, depth, pitch = 0.48, color = '#be623e', textures }) {
   const halfW = width / 2;
   const slopeLen = halfW / Math.cos(pitch);
   const rise = halfW * Math.tan(pitch);
@@ -92,7 +92,7 @@ function BarrelRoof({ width, depth, pitch = 0.48, color = '#be623e', textures })
   );
 }
 
-function Lantern({ position, textures, light = false }) {
+export function Lantern({ position, textures, light = false }) {
   return (
     <group position={position}>
       {/* Iron bracket & chain */}
@@ -137,7 +137,7 @@ function Lantern({ position, textures, light = false }) {
   );
 }
 
-function FlowerWindowBox({ position, textures }) {
+export function FlowerWindowBox({ position, textures }) {
   const colors = ['#f2c252', '#e86f7a', '#f7e6cf', '#bc7bb6', '#e88b5a'];
   return (
     <group position={position}>
@@ -729,6 +729,9 @@ export function VillageBackdropAndFountain({ textures }) {
     { x: -3.2, z: -6.4, wall: '#e9cca4', roof: '#769273', ry: 0.06, s: 0.68 },
     { x: 2.2, z: -6.2, wall: '#f3dec0', roof: '#b56140', ry: -0.1, s: 0.74 },
     { x: 7.4, z: -5.8, wall: '#ead0ab', roof: '#698a7b', ry: -0.22, s: 0.72 },
+    { x: 13.6, z: -6.2, wall: '#f1dab8', roof: '#b66240', ry: 0.14, s: 0.7 },
+    { x: 19.4, z: -6.4, wall: '#e8cca2', roof: '#6e8c73', ry: -0.1, s: 0.72 },
+    { x: 25.2, z: -6.0, wall: '#f2dcc0', roof: '#ba6643', ry: -0.18, s: 0.7 },
   ];
 
   return (

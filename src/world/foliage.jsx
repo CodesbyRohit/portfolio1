@@ -65,7 +65,11 @@ export function ValleyFoliage({ textures, reduced }) {
       [-4.6, -4.4, 0.95],
       [3.9, -1.8, 1.1],
       [8.6, -1.2, 1.14],
-      [9.4, 1.6, 0.96],
+      [13.9, -1.5, 1.08],
+      [19.5, -1.4, 1.05],
+      [24.6, -1.6, 1.08],
+      [31.8, -0.6, 1.18],
+      [31.2, 2.2, 1.02],
     ];
     for (const [x, z, s] of heroSpots) {
       list.push({
@@ -77,12 +81,16 @@ export function ValleyFoliage({ textures, reduced }) {
         lean: (rng() - 0.5) * 0.08,
       });
     }
-    for (let i = 0; i < 34; i++) {
-      const x = (rng() - 0.5) * 28;
+    for (let i = 0; i < 48; i++) {
+      const x = -12 + rng() * 46;
       const z = -4.2 - rng() * 8.4;
       if (Math.abs(x - streamCenterX(z)) < 2.2) continue;
       if (Math.abs(x - 1.35) < 2.2 && z > -3.2) continue;
       if (Math.abs(x - 6.05) < 2.4 && z > -3.2) continue;
+      if (Math.abs(x - 11.4) < 2.4 && z > -3.2) continue;
+      if (Math.abs(x - 16.8) < 2.6 && z > -3.2) continue;
+      if (Math.abs(x - 22.1) < 2.4 && z > -3.2) continue;
+      if (Math.abs(x - 27.6) < 3.2 && z > -3.2) continue;
       list.push({
         x,
         y: valleyHeight(x, z),
@@ -110,6 +118,14 @@ export function ValleyFoliage({ textures, reduced }) {
       [2.6, 1.4, 7],
       [4.9, 1.5, 6],
       [7.4, 1.3, 6],
+      [9.8, 1.5, 6],
+      [13.4, 1.4, 6],
+      [15.4, 2.3, 6],
+      [18.5, 2.2, 6],
+      [20.4, 1.4, 6],
+      [23.8, 1.5, 6],
+      [25.2, 2.8, 6],
+      [29.8, 2.5, 6],
     ];
     const items = [];
     for (const [cx, cz, count] of spots) {
@@ -135,14 +151,16 @@ export function ValleyFoliage({ textures, reduced }) {
       { x: -12, y: 10.2, z: -26, s: 1.35 },
       { x: -1.8, y: 11.4, z: -31, s: 1.7 },
       { x: 10.5, y: 10.4, z: -24, s: 1.25 },
+      { x: 21.5, y: 11.2, z: -28, s: 1.6 },
+      { x: 32.0, y: 10.1, z: -25, s: 1.35 },
     ],
     [],
   );
 
   const motes = useMemo(() => {
     const rng = seededRng(733);
-    return Array.from({ length: 18 }, () => ({
-      x: -7 + rng() * 14,
+    return Array.from({ length: 28 }, () => ({
+      x: -7 + rng() * 38,
       y: 0.8 + rng() * 2.8,
       z: -2 + rng() * 6,
       phase: rng() * Math.PI * 2,
