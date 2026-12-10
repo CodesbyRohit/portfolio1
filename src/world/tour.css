@@ -1,5 +1,5 @@
 .trail {
-  height: calc(100svh + 1280px);
+  height: calc(100svh + 2400px);
   position: relative;
   background: var(--paper);
   z-index: 3;
@@ -45,7 +45,7 @@
 .tour-exit,
 .minimap a {
   display: inline-flex;
-  gap: 7px;
+  gap: 6px;
   align-items: center;
   background: rgba(255, 249, 235, 0.94);
   color: #263f34;
@@ -55,7 +55,7 @@
   font-size: 12px;
   border-radius: 22px;
   min-height: 38px;
-  padding: 7px 14px;
+  padding: 7px 13px;
   pointer-events: auto;
   box-shadow: 0 2px 10px rgba(32, 46, 36, 0.12);
 }
@@ -69,22 +69,40 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  max-width: 96%;
+  overflow-x: auto;
+  scrollbar-width: none;
   background: rgba(248, 241, 223, 0.95);
   border: 1px solid #cabda7;
   border-radius: 28px;
   padding: 5px;
   box-shadow: 0 4px 18px rgba(36, 52, 40, 0.16);
 }
+.minimap::-webkit-scrollbar {
+  display: none;
+}
 .minimap a {
   background: transparent;
   border: 0;
   white-space: nowrap;
   box-shadow: none;
+  padding: 7px 11px;
+}
+.minimap-short {
+  display: none;
 }
 .minimap a[aria-current] {
   background: var(--forest);
   color: white;
+}
+@media (max-width: 1120px) {
+  .minimap-full {
+    display: none;
+  }
+  .minimap-short {
+    display: inline;
+  }
 }
 .stop-copy {
   width: min(1240px, 100%);
@@ -136,11 +154,10 @@
 }
 @media (max-width: 660px) {
   .trail {
-    height: calc(100svh + 900px);
+    height: calc(100svh + 1650px);
   }
   .minimap {
-    gap: 0;
-    width: max-content;
+    gap: 2px;
     max-width: 96%;
     bottom: 10px;
   }
@@ -150,7 +167,7 @@
     gap: 3px;
   }
   .minimap a svg {
-    width: 14px;
+    width: 13px;
   }
   .stop-copy {
     display: block;

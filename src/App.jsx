@@ -1,7 +1,17 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './components/Icon';
 import Dialog from './components/Dialog';
-import { About, CaseStudy, Contact, Professional } from './components/Profile';
+import PostcardModal from './components/PostcardModal';
+import {
+  About,
+  CafeView,
+  CaseStudy,
+  Contact,
+  LibraryView,
+  ParkView,
+  PlazaView,
+  Professional,
+} from './components/Profile';
 import { person, stops } from './data/town';
 import { readSaved, save, usePassport, useRoute } from './hooks/useTown';
 import valley from './assets/town/valley.webp';
@@ -9,16 +19,27 @@ import valleySmall from './assets/town/valley-small.webp';
 import gate from './assets/town/gate.webp';
 import home from './assets/town/home.webp';
 import workshop from './assets/town/workshop.webp';
+import library from './assets/town/library.webp';
+import park from './assets/town/park.webp';
+import cafe from './assets/town/cafe.webp';
+import plaza from './assets/town/plaza.webp';
 
-const covers = { gate, home, workshop };
+const covers = { gate, home, workshop, library, park, cafe, plaza };
 const Tour = lazy(() => import('./world/Tour'));
 const HeroWorld = lazy(() => import('./world/DeveloperTown'));
 
 const modalTitles = {
   resume: 'Printable résumé',
   passport: 'Town passport',
+  postcard: 'Developer postcard',
   'project/nirnay': 'NIRNAY',
+  'project/medivault': 'MediVault',
+  'project/urbanbreathe': 'UrbanBreathe',
   about: 'Inside Rohit’s home',
+  library: 'Curiosity Library',
+  park: 'Achievement Park',
+  cafe: 'Community Café',
+  plaza: 'Friendship Plaza',
 };
 
 class HeroSceneBoundary extends Component {
@@ -155,7 +176,7 @@ function Hero() {
   );
 }
 
-function Guide({ passport }) {
+function Guide({ passport, postcard }) {
   return (
     <section className="guide wrap" id="guide" tabIndex="-1">
       <div className="guide-head">
@@ -167,9 +188,14 @@ function Guide({ passport }) {
             Pick a place to visit<span>.</span>
           </h2>
         </div>
-        <button className="passport-link" onClick={passport}>
-          <Icon name="book" /> My passport <Icon name="arrow" size={15} />
-        </button>
+        <div className="guide-tools">
+          <button className="passport-link" onClick={postcard}>
+            <Icon name="globe" /> Postcard
+          </button>
+          <button className="passport-link" onClick={passport}>
+            <Icon name="book" /> My passport <Icon name="arrow" size={15} />
+          </button>
+        </div>
       </div>
       <div className="destinations">
         {stops.map((s, i) => (
@@ -248,6 +274,16 @@ export default function App() {
     setResumePrint(false);
   }, [resumePrint]);
 
+  const stopModalMap = {
+    gate: 'passport',
+    home: 'about',
+    workshop: 'project/nirnay',
+    library: 'library',
+    park: 'park',
+    cafe: 'cafe',
+    plaza: 'postcard',
+  };
+
   return (
     <>
       <a className="skip" href="#main">
@@ -308,25 +344,17 @@ export default function App() {
                     Read NIRNAY case study
                   </button>
                 ) : (
-                  <p>{person.bio}</p>
+                  <p>{stop.description}</p>
                 )}
               </div>
             )}
-            <Professional openCase={() => modalOpen('project/nirnay')} />
+            <Professional openCase={(id = 'nirnay') => modalOpen('project/' + id)} />
           </>
         ) : stop ? (
           <Suspense fallback={<p className="wrap">Opening town…</p>}>
             <Tour
               stop={stop}
-              onRead={() =>
-                modalOpen(
-                  stop.id === 'home'
-                    ? 'about'
-                    : stop.id === 'workshop'
-                      ? 'project/nirnay'
-                      : 'passport',
-                )
-              }
+              onRead={() => modalOpen(stopModalMap[stop.id] || 'passport')}
               stamps={stamps}
               collect={collect}
               onProfessional={toggleMode}
@@ -336,7 +364,9 @@ export default function App() {
         ) : (
           <Hero />
         )}
-        {!professional && <Guide passport={() => modalOpen('passport')} />}
+        {!professional && (
+          <Guide passport={() => modalOpen('passport')} postcard={() => modalOpen('postcard')} />
+        )}
         <div className="wrap">
           <Contact />
         </div>
@@ -347,10 +377,23 @@ export default function App() {
       </footer>
       {modal && (
         <Dialog key={modal} title={modalTitles[modal]} onClose={close}>
-          {modal === 'project/nirnay' ? (
-            <CaseStudy />
+          {modal.startsWith('project/') ? (
+            <CaseStudy
+              initialId={modal.split('/')[1]}
+              onSelectProject={(id) => modalOpen('project/' + id)}
+            />
           ) : modal === 'about' ? (
             <About />
+          ) : modal === 'library' ? (
+            <LibraryView onOpenProject={(id) => modalOpen('project/' + id)} />
+          ) : modal === 'park' ? (
+            <ParkView />
+          ) : modal === 'cafe' ? (
+            <CafeView />
+          ) : modal === 'plaza' ? (
+            <PlazaView onOpenPostcard={() => modalOpen('postcard')} />
+          ) : modal === 'postcard' ? (
+            <PostcardModal />
           ) : modal === 'resume' ? (
             <>
               <p>A printable overview of my education, projects and community work.</p>
@@ -362,13 +405,18 @@ export default function App() {
           ) : (
             <>
               <p>Pick up a stamp at each stop. Your collection stays in this browser.</p>
-              <a
-                className="text-link"
-                href="/town-postcard.jpg"
-                download="Greetings-from-Rohits-town.jpg"
-              >
-                Save the town postcard <Icon name="arrow" />
-              </a>
+              <div className="actions">
+                <button type="button" className="btn light" onClick={() => modalOpen('postcard')}>
+                  <Icon name="globe" /> Customize town postcard
+                </button>
+                <a
+                  className="text-link"
+                  href="/town-postcard.jpg"
+                  download="Greetings-from-Rohits-town.jpg"
+                >
+                  Save classic postcard <Icon name="arrow" />
+                </a>
+              </div>
               <div className="stamp-list">
                 {stops.map((s) => (
                   <div key={s.id}>

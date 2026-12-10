@@ -13,16 +13,35 @@ import { stops } from '../data/town';
 import gate from '../assets/town/gate.webp';
 import home from '../assets/town/home.webp';
 import workshop from '../assets/town/workshop.webp';
+import library from '../assets/town/library.webp';
+import park from '../assets/town/park.webp';
+import cafe from '../assets/town/cafe.webp';
+import plaza from '../assets/town/plaza.webp';
 import './tour.css';
 
 const World = lazy(() => import('./DeveloperTown'));
-const art = { gate, home, workshop };
-const actions = { gate: 'Open passport', home: 'Read my story', workshop: 'Inspect NIRNAY' };
+const art = { gate, home, workshop, library, park, cafe, plaza };
+
+const actions = {
+  gate: 'Open passport',
+  home: 'Read my story',
+  workshop: 'Inspect NIRNAY',
+  library: 'Open library shelves',
+  park: 'View milestones',
+  cafe: 'Pull up a chair',
+  plaza: 'Create postcard',
+};
+
 const notes = {
-  gate: 'Little Rohit welcomes you to the valley. Follow the stone path to visit my home and workbench.',
+  gate: 'Little Rohit welcomes you to the valley. Follow the stone path through the town.',
   home: 'The laptop, books and plants on my porch are a good place to start a conversation about engineering.',
-  workshop:
-    'On the bench sits NIRNAY, a detective machine that traces financial claims back to their evidence.',
+  workshop: 'On the bench sits NIRNAY, a detective machine alongside MediVault and UrbanBreathe.',
+  library:
+    'Inside sit design notes, benchmark specs, forecast protocols and deep architectural walkthroughs.',
+  park: 'A quiet garden terrace honoring Build The Invisible, DevFest Mumbai and merged open-source PRs.',
+  cafe: 'Grab a seat on the patio to start a collaboration, technical discussion or virtual coffee.',
+  plaza:
+    'Made in Mumbai, open to the world — send a personalized developer postcard or connect globally.',
 };
 
 class SceneBoundary extends Component {
@@ -55,6 +74,7 @@ function useReducedMotion() {
 export default function Tour({ stop, onRead, stamps, collect, onProfessional, paused }) {
   const trail = useRef();
   const stage = useRef();
+  const maxIndex = stops.length - 1;
   const progress = useRef(stops.indexOf(stop));
   const scrollRoute = useRef(null);
   const [renderer, setRenderer] = useState('checking');
@@ -63,7 +83,6 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
   const reduced = useReducedMotion();
   const loss = useCallback(() => setRenderer('unavailable'), []);
 
-  // R3F initialization can reject before a scene or its error boundary has mounted.
   useEffect(() => {
     let context;
     try {
@@ -76,19 +95,22 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
     }
   }, [attempt]);
 
-  function jump(id) {
-    const index = stops.findIndex((s) => s.id === id);
-    if (index < 0 || !trail.current || !stage.current) return;
-    const top = Math.ceil(trail.current.getBoundingClientRect().top + scrollY);
-    const span = trail.current.offsetHeight - stage.current.offsetHeight;
-    progress.current = index;
-    window.scrollTo({ top: top + (span * index) / 2, behavior: 'instant' });
-  }
+  const jump = useCallback(
+    (id) => {
+      const index = stops.findIndex((s) => s.id === id);
+      if (index < 0 || !trail.current || !stage.current) return;
+      const top = Math.ceil(trail.current.getBoundingClientRect().top + scrollY);
+      const span = trail.current.offsetHeight - stage.current.offsetHeight;
+      progress.current = index;
+      window.scrollTo({ top: top + (span * index) / maxIndex, behavior: 'instant' });
+    },
+    [maxIndex],
+  );
 
   useLayoutEffect(() => {
     if (scrollRoute.current !== stop.id) jump(stop.id);
     scrollRoute.current = null;
-  }, [stop.id]);
+  }, [stop.id, jump]);
 
   useEffect(() => {
     const onResize = () => {
@@ -96,7 +118,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [stop.id]);
+  }, [stop.id, jump]);
 
   useLayoutEffect(() => {
     if (paused) return;
@@ -105,7 +127,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
       const bounds = trail.current.getBoundingClientRect();
       const span = trail.current.offsetHeight - stage.current.offsetHeight;
       if (span <= 0) return;
-      const t = Math.max(0, Math.min(2, (-bounds.top / span) * 2));
+      const t = Math.max(0, Math.min(maxIndex, (-bounds.top / span) * maxIndex));
       const index = Math.round(t);
       progress.current = reduced ? index : t;
       const next = stops[index].id;
@@ -117,7 +139,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
     }
     window.addEventListener('scroll', track, { passive: true });
     return () => window.removeEventListener('scroll', track);
-  }, [paused, reduced]);
+  }, [paused, reduced, maxIndex]);
 
   useEffect(() => {
     let intersects = true;
@@ -138,6 +160,9 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
     if (id === stop.id) onRead(id);
     else location.hash = 'town/' + id;
   };
+
+  const stopNum = String(stops.indexOf(stop) + 1).padStart(2, '0');
+  const stopTotal = String(stops.length).padStart(2, '0');
 
   return (
     <section className="trail" ref={trail} aria-label="Interactive town">
@@ -176,8 +201,11 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
                 href={'#town/' + s.id}
                 aria-current={s.id === stop.id ? 'location' : undefined}
               >
-                <Icon name={s.icon} />
-                <span>{s.name}</span>
+                <Icon name={s.icon} size={16} />
+                <span className="minimap-full">{s.name}</span>
+                <span className="minimap-short" aria-hidden="true">
+                  {s.shortName}
+                </span>
               </a>
             ))}
           </nav>
@@ -185,7 +213,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
         <div className="stop-copy">
           <div>
             <span className="eyebrow">
-              Stop 0{stops.indexOf(stop) + 1} / 03 · {stop.topic}
+              Stop {stopNum} / {stopTotal} · {stop.topic}
             </span>
             <h1>{stop.name}</h1>
             <p>{notes[stop.id]}</p>

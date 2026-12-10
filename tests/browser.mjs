@@ -89,7 +89,7 @@ try {
   await p.getByRole('button', { name: 'Collect stamp' }).click();
   await p.getByRole('button', { name: 'Stamp collected' }).waitFor();
   await p.getByRole('button', { name: 'Open passport' }).click();
-  await p.getByText('1 of 3 stamps collected').waitFor();
+  await p.getByText('1 of 7 stamps collected').waitFor();
   await p.keyboard.press('Escape');
   await p
     .getByRole('navigation', { name: 'Town minimap' })
@@ -103,13 +103,32 @@ try {
   await p.keyboard.press('Escape');
   await p.locator('dialog').waitFor({ state: 'detached' });
   await p.waitForURL('**/#town/home');
-  await p.evaluate(() => window.scrollBy(0, 570));
+  await p.evaluate(() => window.scrollBy(0, 410));
   await p.getByRole('heading', { name: 'Builder’s Workshop', level: 1 }).waitFor();
   await p.waitForTimeout(1200);
   await snap(p, 'workshop-3d');
   await audit(p, 'workshop');
   await p.getByRole('button', { name: 'Inspect NIRNAY' }).click();
   await p.getByRole('dialog').getByText('Technical decisions', { exact: true }).waitFor();
+  await p.getByRole('tab', { name: 'MediVault' }).click();
+  await p.getByRole('dialog').getByText('Spring Security', { exact: true }).waitFor();
+  await p.keyboard.press('Escape');
+  for (const [id, heading] of [
+    ['library', 'Curiosity Library'],
+    ['park', 'Achievement Park'],
+    ['cafe', 'Community Café'],
+    ['plaza', 'Friendship Plaza'],
+  ]) {
+    await p.goto(base + '#town/' + id);
+    await p.getByRole('heading', { name: heading, level: 1 }).waitFor();
+    await p.waitForTimeout(1200);
+    await snap(p, id + '-3d');
+  }
+  await p.getByRole('button', { name: 'Create postcard' }).click();
+  await p.locator('.postcard-canvas').waitFor();
+  await p.waitForTimeout(400);
+  await snap(p, 'postcard');
+  await audit(p, 'postcard');
   await p.keyboard.press('Escape');
   await p.goto(base + '#town/gate');
   await p.getByRole('button', { name: 'Stamp collected' }).waitFor();
