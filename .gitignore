@@ -39,3 +39,6 @@ vite.config.js.timestamp-*.*
 Thumbs.db
 Desktop.ini
 .qa/
+
+/assets/references/
+/public/assets/references/

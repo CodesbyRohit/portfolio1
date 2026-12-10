@@ -1,13 +1,13 @@
 # Content provenance
 
-Pre-implementation editorial snapshot, 29 November 2026. The research files below cite the reviewed code, test specifications and identity records for future case studies. Upstream application tests were inspected as source.
+The current public copy is in `src/data/town.js` and its citations. The detailed identity register and repository-level project notes are in `docs/research/identity.md`, `docs/research/systems.md` and `docs/research/tools.md`.
 
-- [NIRNAY, MediVault and UrbanBreathe](docs/research/systems.md) covers decisions, owner contributions, constraints, tests and commit-pinned evidence.
-- [Dastak and PatchProof AI](docs/research/tools.md) covers prototype boundaries, attribution and preview availability. This review also assessed SALAH, The Overthinking Engine and the current FRAMS tree.
-- [Identity, contributions, writing and outstanding claims](docs/research/identity.md) gives organizer records, public owner accounts and publishing decisions.
+- **Education and contact.** Computer Engineering student at Rajiv Gandhi Institute of Technology, Mumbai. Email and LinkedIn are the existing owner-published contact destinations. [Public profile](https://github.com/CodesbyRohit)
+- **NIRNAY.** Its pinned repository source, contribution commit and tests support the implementation summary and limitations in the case study. The live demo responded with HTTP 200 during this review. [Repository](https://github.com/CodesbyRohit/NIRNAY) · [Community showcase](https://devfest.gdgbaroda.com/showcase) · [Demo](https://nirnay-blond.vercel.app/)
+- **Build The Invisible.** The organizer identifies Rohit Srivastava and Pratik Sanap as runners-up for Dastak. [Jury result](https://www.krazyykrunal.com/buildtheinvisible/awards/index.html)
+- **DevFest Mumbai.** The public event agenda listed the named session on 5 December 2026. Its publication here accurately reports the agenda record. [Organizer agenda](https://devfestmumbai.com/) · [Companion repository](https://github.com/CodesbyRohit/offline-first-incident-log)
+- **Résumé.** No approved résumé document exists in the checkout. The printable profile uses the same facts and evidence as the portfolio.
 
-Selected five cases to cover evidence retrieval, deterministic verification, offline interaction, authorization and environmental data. In public copy, name both members when crediting the team result. The DevFest agenda is a scheduled engagement. Review the event record after 5 December before describing delivery.
+## Details to confirm before adding locations
 
-The planned engineering notes should link to Rohit's existing, dated repository documents. The proposed résumé fallback is a printable HTML overview.
-
-The generated cover depicts a conceptual layered assembly. Three optimized sizes are in `public/art/`. The proposed portfolio diagrams should follow each project's cited implementation. See DESIGN_DIRECTION.md for the asset treatment.
+Supply the current approved résumé, DevFest talk delivery record or recording, named DSAverse and IIT-BHU Sangyan results, CodeCell appointment and term, verified project links and outcomes for KrishiSync and BlastRadius, and links for published articles or slides. Do not describe the scheduled talk as delivered without a delivery record. Do not publish results or credentials held for evidence review in the identity register.

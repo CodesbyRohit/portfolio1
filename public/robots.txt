@@ -1,17 +1,3 @@
 User-agent: *
 Allow: /
-
-# AI crawlers
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-Sitemap: https://codesbyrohit.github.io/portfolio/sitemap.xml
+Sitemap: https://codesbyrohit.dev/sitemap.xml

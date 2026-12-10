@@ -11,16 +11,14 @@
     "validate": "npm run lint && npm run build",
     "audit": "npm audit --audit-level=high",
     "format": "prettier --write \"src/**/*.{js,jsx,scss,css}\" \"*.{js,json,md}\"",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,scss,css}\" \"*.{js,json,md}\""
+    "format:check": "prettier --check \"src/**/*.{js,jsx,scss,css}\" \"*.{js,json,md}\"",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
-    "@react-three/postprocessing": "^3.0.4",
-    "framer-motion": "^12.23.12",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "sass": "^1.102.0",
     "three": "^0.185.1"
   },
   "devDependencies": {
