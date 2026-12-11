@@ -162,13 +162,10 @@ import {
   credibilityHighlights,
   featuredProjects,
   getPublicAchievements,
-  journeyItems,
-  techCategories,
-  techNodes,
+  skillGroups,
 } from '../src/data/portfolio.js';
-import { computeArenaBounds, initBubbles, stepBubbles } from '../src/utils/bubblePhysics.js';
 
-test('cinematic portfolio exhibits, credibility proofs and bubble physics are complete and valid', () => {
+test('portfolio exhibits, credibility proofs and skill categories are complete and grounded', () => {
   assert.equal(featuredProjects.length, 5);
   for (const proj of featuredProjects) {
     assert.ok(proj.id && proj.name && proj.repo && proj.screenshotKey);
@@ -193,20 +190,13 @@ test('cinematic portfolio exhibits, credibility proofs and bubble physics are co
     assert.ok(item.proofUrl.startsWith('https://'));
   }
 
-  assert.equal(techCategories.length, 8);
-  assert.ok(journeyItems.length >= 6);
-
-  const narrow = computeArenaBounds(360, techNodes.length);
-  assert.ok(narrow.scale < 1);
-  assert.ok(narrow.height >= 360);
-  const bubbles = initBubbles(techNodes, narrow.width, narrow.height, narrow.scale);
-  assert.equal(bubbles.length, techNodes.length);
-  for (let i = 0; i < 10; i++) {
-    stepBubbles(bubbles, { width: narrow.width, height: narrow.height, dt: 0.016, time: i * 0.1 });
-  }
-  for (const b of bubbles) {
-    assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y));
-    assert.ok(b.x >= b.radius && b.x <= narrow.width - b.radius);
-    assert.ok(b.y >= b.radius && b.y <= narrow.height - b.radius);
+  assert.equal(skillGroups.length, 7);
+  for (const group of skillGroups) {
+    assert.ok(group.id && group.title && group.summary);
+    assert.ok(Array.isArray(group.items) && group.items.length >= 2);
+    for (const tool of group.items) {
+      assert.ok(tool.name && tool.detail);
+      assert.ok(Array.isArray(tool.projects) && tool.projects.length >= 1);
+    }
   }
 });

@@ -1,59 +1,56 @@
 import Icon from './Icon';
 import valleySmall from '../assets/town/valley-small.webp';
-import { townExhibits } from '../data/portfolio';
+import { stops } from '../data/town';
 
 export default function TownInviteSection({ onOpenPostcard }) {
   return (
     <section
-      className="c-band-ivory c-town-invite"
+      className="ds-band-slate ds-town-band"
       id="explore-world"
       aria-labelledby="town-invite-heading"
     >
-      <div className="c-wrap c-town-grid">
-        <div className="c-town-copy">
-          <span className="c-eyebrow-dark">Chapter VII · Optional Interactive World</span>
-          <h2 id="town-invite-heading" className="c-section-title">
-            Prefer to wander? Step into <em>My Little Developer Town.</em>
+      <div className="ds-wrap ds-town-grid">
+        <div className="ds-town-copy">
+          <p className="ds-eyebrow ds-eyebrow-light">Interactive 3D World</p>
+          <h2 id="town-invite-heading" className="ds-section-title">
+            My Little <em>Developer Town.</em>
           </h2>
-          <p className="c-town-lead">
-            Every project, bookmark, and postcard above also lives inside an optional interactive 3D
-            miniature Sahyadri valley built with Three.js and React Three Fiber — loaded only when
-            you choose to explore it.
+          <p className="ds-town-lead">
+            Explore seven locations across a handcrafted valley trail — drag smoothly around
+            landmarks on desktop or step cleanly along fixed views on mobile.
           </p>
 
-          <ul className="c-town-wings">
-            {townExhibits.map((wing) => (
-              <li key={wing.stopId}>
-                <a href={`#town/${wing.stopId}`}>
-                  <strong>{wing.wing}</strong>
-                  <span>{wing.caption}</span>
-                </a>
-              </li>
+          <nav className="ds-town-stops" aria-label="Town stops">
+            {stops.map((s) => (
+              <a key={s.id} className="ds-stop-pill" href={`#town/${s.id}`}>
+                {s.shortName}
+              </a>
             ))}
-          </ul>
+          </nav>
 
-          <div className="c-town-actions">
-            <a className="c-btn c-btn-ink" href="#town/gate">
-              <Icon name="compass" size={16} /> Explore my world (3D)
+          <div className="ds-town-actions">
+            <a className="ds-btn ds-btn-accent" href="#town/gate">
+              <Icon name="compass" size={16} /> Enter 3D Town
             </a>
-            <button type="button" className="c-btn c-btn-ghost-dark" onClick={onOpenPostcard}>
-              <Icon name="globe" size={16} /> Custom postcard
+            <button type="button" className="ds-btn ds-btn-outline-light" onClick={onOpenPostcard}>
+              <Icon name="globe" size={16} /> Send postcard
             </button>
           </div>
         </div>
 
-        <figure className="c-town-preview">
-          <img
-            src={valleySmall}
-            width="840"
-            height="560"
-            loading="lazy"
-            decoding="async"
-            alt="Illustrated entrance to My Little Developer Town in a Sahyadri valley."
-          />
-          <figcaption>
-            <span>Optional WebGL 3D world · Lazy-loaded on demand</span>
-            <span>Illustrated fallback built in</span>
+        <figure className="ds-town-frame">
+          <a href="#town/gate">
+            <img
+              src={valleySmall}
+              width="840"
+              height="560"
+              fetchPriority="low"
+              decoding="async"
+              alt="Enter interactive 3D Developer Town set inside a green mountain valley"
+            />
+          </a>
+          <figcaption className="ds-town-badge">
+            7 interactive stops · Non-3D fallback built in
           </figcaption>
         </figure>
       </div>
