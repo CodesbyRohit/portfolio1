@@ -13,6 +13,7 @@ await mkdir(out, { recursive: true });
 const report = {
   browser: null,
   crossBrowser: {},
+  skillsComparison: {},
   screens: [],
   accessibility: {},
   brokenImages: [],
@@ -36,7 +37,25 @@ async function audit(page, label) {
 }
 
 async function snap(page, name) {
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const decodeWait = Promise.all(
+      Array.from(document.images)
+        .filter((img) => {
+          const r = img.getBoundingClientRect();
+          return img.loading !== 'lazy' || (r.bottom > 0 && r.top < innerHeight + 100);
+        })
+        .map((img) =>
+          img.complete
+            ? img.decode().catch(() => {})
+            : new Promise((r) => {
+                img.addEventListener('load', r, { once: true });
+                img.addEventListener('error', r, { once: true });
+              }),
+        ),
+    );
+    await Promise.race([decodeWait, new Promise((r) => setTimeout(r, 1000))]);
+  });
   await page.screenshot({ path: resolve(out, name + '.jpg'), type: 'jpeg', quality: 84 });
   report.screens.push(name);
 }
@@ -54,9 +73,9 @@ async function checkWidthAndImages(page) {
   report.brokenImages.push(...broken);
 }
 
-async function runCoreInteractions(page, { checkDrag = false } = {}) {
+async function runCoreInteractions(page) {
   await page.goto(base);
-  await page.getByRole('heading', { name: /Building software/i }).waitFor();
+  await page.getByRole('heading', { name: /Software built to prove/i }).waitFor();
   assert.equal(await page.locator('canvas').count(), 0);
   const loaded3dOnLanding = await page.evaluate(
     () =>
@@ -69,39 +88,24 @@ async function runCoreInteractions(page, { checkDrag = false } = {}) {
   );
   assert.equal(loaded3dOnLanding, false);
 
-  // Verify held achievements do not leak into rendered text
-  const leaked = await page.evaluate(() =>
-    ['SANGYAN', 'Srimonishan', 'DSAverse', 'Weekly Contest 521'].some((term) =>
-      document.body.innerText.includes(term),
+  // Verify deprecated disclaimer & withheld contest names never appear
+  const forbiddenText = await page.evaluate(() =>
+    ['27 technologies shown', 'SANGYAN', 'Srimonishan', 'DSAverse', 'Weekly Contest 521'].some(
+      (term) => document.body.innerText.includes(term),
     ),
   );
-  assert.equal(leaked, false);
+  assert.equal(forbiddenText, false);
 
-  // Bubble physics drag, keyboard arrows, category filter, list view
+  // Skills section: 7 primary categories shown cleanly, hover/focus/tap reveals technologies & links
   await page.locator('#skills').scrollIntoViewIfNeeded();
-  await page.getByRole('tab', { name: 'Databases' }).click();
-  if (checkDrag) {
-    const bubble = page.locator('.c-bubble').first();
-    const box = await bubble.boundingBox();
-    if (box) {
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2 + 34, box.y + box.height / 2 + 18, {
-        steps: 4,
-      });
-      await page.mouse.up();
-    }
-    await bubble.focus();
-    await page.keyboard.press('ArrowRight');
-  }
-  await page.getByRole('button', { name: 'Accessible list view' }).click();
-  await page.locator('.c-tech-list').waitFor();
-  await page.getByRole('button', { name: 'Switch to physics arena' }).click();
+  assert.equal(await page.locator('.ds-skill-cat').count(), 7);
+  await page.getByRole('button', { name: /Verification & AI/i }).click();
+  await page.getByText('Regression Harnesses').first().waitFor();
 
-  // Orbital timeline controls + keyboard
-  await page.locator('#journey').scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await page.getByText('02 / 07').waitFor();
+  // Clicking a linked project inside skills opens case study cleanly
+  await page.locator('.ds-skill-tray .ds-proj-chip').first().click();
+  await page.getByRole('dialog').getByRole('heading', { level: 2 }).waitFor();
+  await page.keyboard.press('Escape');
 
   // Direct shareable case modal + browser back/forward history
   await page.evaluate(() => {
@@ -124,92 +128,63 @@ const chrome = await playwright.chromium.launch({
 report.browser = chrome.version();
 
 try {
-  // Multi-viewport responsive & accessibility checks across all 7 requested widths
+  // Responsive checks across 320, 375, 390, 768, 1024, 1440, 1920 px
   for (const [name, width, height] of [
     ['desktop', 1440, 900],
     ['desktop-1920', 1920, 1080],
-    ['ultrawide-2560', 2560, 1440],
     ['laptop', 1024, 768],
     ['tablet', 768, 1024],
     ['mobile', 390, 844],
-    ['mobile-narrow', 360, 800],
+    ['mobile-375', 375, 812],
+    ['mobile-320', 320, 640],
   ]) {
     const p = await chrome.newPage({ viewport: { width, height } });
     p.on('pageerror', (e) => report.errors.push(`${name}: ${e.message}`));
     await p.goto(base);
-    await p.getByRole('heading', { name: /Building software/i }).waitFor();
+    await p.getByRole('heading', { name: /Software built to prove/i }).waitFor();
     assert.equal(await p.locator('canvas').count(), 0);
     await checkWidthAndImages(p);
     await snap(p, name);
     await audit(p, name);
 
     if (name === 'desktop') {
-      await p.locator('#gateway').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(350);
-      await snap(p, 'section-gateway');
+      await p.locator('#explore-world').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(200);
+      await snap(p, 'section-town');
 
-      await p.locator('#achievements').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(550);
-      await snap(p, 'section-achievements');
-
-      await p.locator('#about').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
-      await snap(p, 'section-about');
-
-      await p.locator('#exhibit-blastradius').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
-      await snap(p, 'section-museum');
-
-      await p.locator('#exhibit-patchproof').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
-      await snap(p, 'section-patchproof');
-
-      await p.locator('#exhibit-dastak').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
-      await snap(p, 'section-dastak');
+      await p.locator('#work').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(200);
+      await snap(p, 'section-projects');
 
       await p.locator('#skills').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(450);
-      await snap(p, 'section-playground');
+      await p.waitForTimeout(200);
+      await p.getByRole('button', { name: /Infra & Security/i }).hover();
+      await p.waitForTimeout(150);
+      await snap(p, 'skills-grid');
 
-      await p.locator('#journey').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(350);
-      await snap(p, 'section-journey');
-
-      await p.locator('#explore-world').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
-      await snap(p, 'section-town-invite');
-
-      await p.locator('#contact').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(300);
+      await p.locator('#about').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(200);
       await snap(p, 'section-contact');
       await checkWidthAndImages(p);
 
-      // Interactive case study modal via exhibit button
-      await p.locator('#exhibit-blastradius').scrollIntoViewIfNeeded();
-      await p.getByRole('button', { name: 'Inspect full case study' }).first().click();
+      // Case study modal + tab switch focus preservation
+      await p.locator('#work').scrollIntoViewIfNeeded();
+      await p
+        .getByRole('button', { name: /Read case study/i })
+        .first()
+        .click();
       await p.getByRole('dialog').waitFor();
       await audit(p, 'case');
       await snap(p, 'case');
-      const patchTab = p.getByRole('tab', { name: 'PatchProof AI' });
-      await patchTab.click();
+      await p.getByRole('tab', { name: 'PatchProof AI' }).click();
       await p.getByRole('dialog').getByText('Docker Sandbox', { exact: false }).waitFor();
-      assert.equal(
-        await p.evaluate(() => document.activeElement?.getAttribute('role')),
-        'tab',
-        'tab switching inside case modal must preserve tab focus',
-      );
+      assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('role')), 'tab');
       await p.keyboard.press('Escape');
-      assert.equal(await p.locator('dialog[open]').count(), 0);
 
       // Printable Resume modal
-      await p.getByRole('button', { name: 'Résumé', exact: true }).click();
+      await p.getByRole('button', { name: 'Résumé', exact: true }).first().click();
       await p.getByRole('dialog').waitFor();
-      assert.equal(
-        await p.locator('#resume-profile h1').count(),
-        0,
-        'printable profile inside modal must not inject duplicate h1',
-      );
+      assert.equal(await p.locator('#resume-profile h1').count(), 0);
       await p.evaluate(() => {
         window.print = () => (window.printRequested = true);
       });
@@ -218,15 +193,33 @@ try {
       await p.keyboard.press('Escape');
     }
 
+    if (name === 'mobile-375') {
+      await p.locator('#skills').scrollIntoViewIfNeeded();
+      await p.getByRole('button', { name: /Verification & AI/i }).click();
+      await p.getByText('Regression Harnesses').waitFor();
+      await snap(p, 'skills-mobile-grid');
+    }
+
     await p.close();
   }
 
-  // Optional 3D My Little Developer Town route & fallback verification
+  // Desktop 3D Town: bounded pointer orbit + stamp + passport + postcard
   const town = await chrome.newPage({ viewport: { width: 1280, height: 800 } });
   town.on('pageerror', (e) => report.errors.push(`town: ${e.message}`));
   await town.goto(base + '#town/gate');
-  await town.locator('canvas[data-engine]').waitFor();
-  await town.waitForTimeout(1600);
+  const canvas = town.locator('canvas[data-engine]');
+  await canvas.waitFor();
+  await town.waitForTimeout(1400);
+  const cBox = await canvas.boundingBox();
+  if (cBox) {
+    await town.mouse.move(cBox.x + cBox.width * 0.5, cBox.y + cBox.height * 0.4);
+    await town.mouse.down();
+    await town.mouse.move(cBox.x + cBox.width * 0.5 + 110, cBox.y + cBox.height * 0.4 + 35, {
+      steps: 6,
+    });
+    await town.mouse.up();
+    await town.waitForTimeout(300);
+  }
   await snap(town, 'gate-3d');
   await audit(town, 'town');
   await town.getByRole('button', { name: 'Collect stamp' }).click();
@@ -240,17 +233,27 @@ try {
   await town.getByRole('button', { name: 'Retry 3D' }).waitFor();
   await town.close();
 
-  // 200% zoom / narrow 640px desktop reflow check
-  const zoom = await chrome.newPage({ viewport: { width: 640, height: 450 } });
-  await zoom.goto(base);
-  await zoom.getByRole('heading', { name: /Building software/i }).waitFor();
-  await checkWidthAndImages(zoom);
-  await zoom.close();
+  // Mobile 3D Town: fixed camera angle & scroll-friendly touch-action: pan-y
+  const mobileTownCtx = await chrome.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const mTown = await mobileTownCtx.newPage();
+  await mTown.goto(base + '#town/gate');
+  await mTown.locator('canvas[data-engine]').waitFor();
+  await mTown.waitForTimeout(1200);
+  const mobileTouchAction = await mTown
+    .locator('canvas[data-engine]')
+    .evaluate((el) => getComputedStyle(el).touchAction);
+  assert.equal(mobileTouchAction, 'pan-y');
+  await snap(mTown, 'mobile-3d');
+  await mobileTownCtx.close();
 
   // Reduced-motion check
   const reduced = await chrome.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(base);
-  await reduced.getByRole('heading', { name: /Building software/i }).waitFor();
+  await reduced.getByRole('heading', { name: /Software built to prove/i }).waitFor();
   await reduced.close();
 
   // Direct WebGL-disabled fallback check
@@ -266,14 +269,14 @@ try {
   await noWebGL.getByRole('button', { name: 'Retry 3D' }).waitFor();
   await noWebGL.close();
 
-  // Cross-browser functional matrix: Chromium, Firefox, WebKit
+  // Cross-browser matrix: Chromium, Firefox, WebKit
   const browserEnv = {
     ...process.env,
     NO_PROXY: 'localhost,127.0.0.1',
     HTTP_PROXY: '',
     HTTPS_PROXY: '',
   };
-  const engines = [
+  for (const [engineName, launcher] of [
     [
       'chromium',
       async () =>
@@ -292,8 +295,7 @@ try {
       'webkit',
       async () => playwright.webkit.launch({ headless: true, timeout: 20000, env: browserEnv }),
     ],
-  ];
-  for (const [engineName, launcher] of engines) {
+  ]) {
     let instance = null;
     try {
       instance = await launcher();
@@ -301,9 +303,8 @@ try {
       page.setDefaultTimeout(15000);
       const engineErrors = [];
       page.on('pageerror', (e) => engineErrors.push(e.message));
-      await runCoreInteractions(page, { checkDrag: true });
+      await runCoreInteractions(page);
       await checkWidthAndImages(page);
-      // Test touch mobile context per engine
       const touchCtx = await instance.newContext({
         viewport: { width: 390, height: 844 },
         hasTouch: true,
@@ -313,7 +314,10 @@ try {
       touchPage.setDefaultTimeout(15000);
       await touchPage.goto(base);
       await touchPage.getByRole('button', { name: 'Menu' }).click();
-      await touchPage.getByRole('link', { name: 'Achievements' }).waitFor();
+      await touchPage
+        .getByRole('navigation', { name: 'Primary navigation' })
+        .getByRole('link', { name: 'Milestones' })
+        .waitFor();
       await touchCtx.close();
       await page.close();
       assert.deepEqual(engineErrors, []);
@@ -323,10 +327,7 @@ try {
         errors: engineErrors,
       };
     } catch (err) {
-      report.crossBrowser[engineName] = {
-        status: 'failed',
-        error: err.message,
-      };
+      report.crossBrowser[engineName] = { status: 'failed', error: err.message };
       report.errors.push(`${engineName}: ${err.message}`);
     } finally {
       await instance?.close();

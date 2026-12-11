@@ -15,17 +15,31 @@ export default defineConfig({
     react(),
     {
       name: 'static-professional-content',
-      transformIndexHtml(html) {
-        let out = html
-          .replace('<!--static-profile-->', staticProfile())
-          .replaceAll('https://codesbyrohit.dev', SITE_URL);
-        if (IS_PREVIEW && !out.includes('name="robots"')) {
-          out = out.replace(
-            '<head>',
-            '<head>\n    <meta name="robots" content="noindex, nofollow" />',
-          );
-        }
-        return out;
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          let out = html
+            .replace('<!--static-profile-->', staticProfile())
+            .replaceAll('https://codesbyrohit.dev', SITE_URL);
+          if (ctx?.bundle) {
+            const heroImg = Object.keys(ctx.bundle).find((key) =>
+              /^assets\/portrait-rohit-.*\.webp$/.test(key),
+            );
+            if (heroImg && !out.includes(`href="/${heroImg}"`)) {
+              out = out.replace(
+                '</head>',
+                `    <link rel="preload" as="image" href="/${heroImg}" fetchpriority="high" />\n  </head>`,
+              );
+            }
+          }
+          if (IS_PREVIEW && !out.includes('name="robots"')) {
+            out = out.replace(
+              '<head>',
+              '<head>\n    <meta name="robots" content="noindex, nofollow" />',
+            );
+          }
+          return out;
+        },
       },
     },
     {
