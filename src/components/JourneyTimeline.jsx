@@ -43,6 +43,19 @@ export default function JourneyTimeline({ reduced }) {
         <div className="c-journey-grid" onKeyDown={onKey}>
           <div className="c-dial-column">
             <div className="c-dial-shell" aria-label="Interactive orbital timeline">
+              <svg className="c-dial-type-ring" viewBox="0 0 420 420" aria-hidden="true">
+                <defs>
+                  <path
+                    id="dialTrack"
+                    d="M 210,210 m -194,0 a 194,194 0 1,1 388,0 a 194,194 0 1,1 -388,0"
+                  />
+                </defs>
+                <text>
+                  <textPath href="#dialTrack" startOffset="2%">
+                    EDUCATION · SYSTEMS · OPEN SOURCE · SPEAKING · VERIFIED · MUMBAI ·
+                  </textPath>
+                </text>
+              </svg>
               <div
                 className="c-dial-ring"
                 style={{
@@ -98,7 +111,7 @@ export default function JourneyTimeline({ reduced }) {
           </div>
 
           <div className="c-journey-details">
-            <article className="c-journey-active" aria-live="polite">
+            <article key={active.id} className="c-journey-active" aria-live="polite">
               <span className="c-eyebrow-dark">
                 {active.year} · {active.kind}
               </span>

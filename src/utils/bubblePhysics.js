@@ -1,21 +1,37 @@
-export function initBubbles(items, width, height) {
-  const w = Math.max(320, width);
+export function computeArenaBounds(width, itemCount = 27) {
+  const w = Math.max(300, Math.round(width));
+  const scale = w < 460 ? 0.78 : w < 640 ? 0.88 : 1;
+  const cols = Math.max(3, Math.floor((w - 16) / (104 * scale)));
+  const rows = Math.ceil(itemCount / cols);
+  const minHeightForItems = Math.max(360, Math.round(rows * (86 * scale) + 48));
+  const preferred = Math.round(Math.max(360, Math.min(480, w * 0.56)));
+  return {
+    width: w,
+    height: Math.max(preferred, minHeightForItems),
+    scale,
+  };
+}
+
+export function initBubbles(items, width, height, scale = 1) {
+  const w = Math.max(300, width);
   const h = Math.max(320, height);
+  const cols = Math.max(3, Math.floor((w - 16) / (104 * scale)));
   const nodes = items.map((item, i) => {
-    const cols = Math.max(3, Math.floor(w / 118));
+    const scaledRadius = Math.round(item.radius * scale);
     const col = i % cols;
     const row = Math.floor(i / cols);
     const cellW = w / cols;
     const x = Math.min(
-      w - item.radius - 12,
-      Math.max(item.radius + 12, col * cellW + cellW * 0.5 + ((i % 3) - 1) * 14),
+      w - scaledRadius - 10,
+      Math.max(scaledRadius + 10, col * cellW + cellW * 0.5 + ((i % 3) - 1) * 8),
     );
     const y = Math.min(
-      h - item.radius - 12,
-      Math.max(item.radius + 12, 64 + row * 94 + (i % 2 ? 10 : -10)),
+      h - scaledRadius - 10,
+      Math.max(scaledRadius + 10, 52 + row * (86 * scale) + (i % 2 ? 8 : -8)),
     );
     return {
       ...item,
+      radius: scaledRadius,
       x,
       y,
       vx: ((i % 5) - 2) * 8,
@@ -23,7 +39,7 @@ export function initBubbles(items, width, height) {
       pinned: false,
     };
   });
-  for (let pass = 0; pass < 24; pass++) {
+  for (let pass = 0; pass < 30; pass++) {
     stepBubbles(nodes, { width: w, height: h, dt: 0.016, time: 0 });
   }
   return nodes;

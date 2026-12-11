@@ -68,6 +68,7 @@ export default function ProjectCaseModal({ initialId = 'blastradius', onSelectPr
       </div>
 
       <p className="lead">{active.subtitle}</p>
+      {active.role && <p className="c-modal-role">{active.role}</p>}
 
       <div className="tags">
         {active.stack.map((tech) => (

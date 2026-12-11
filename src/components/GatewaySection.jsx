@@ -50,28 +50,46 @@ export default function GatewaySection({ reduced }) {
     <section className="c-gateway" id="gateway" ref={sectionRef} aria-labelledby="gateway-heading">
       <div className="c-gateway-bg" aria-hidden="true">
         <div className="c-gateway-corona" />
+        <div className="c-gateway-rails" />
         <div className="c-gateway-arch-wrap">
-          <svg className="c-gateway-arch-svg" viewBox="0 0 600 420" fill="none" aria-hidden="true">
+          <svg className="c-gateway-arch-svg" viewBox="0 0 640 460" fill="none" aria-hidden="true">
             <defs>
               <radialGradient id="portalGlow" cx="50%" cy="62%" r="54%">
-                <stop offset="0%" stopColor="#4F8BFF" stopOpacity="0.46" />
-                <stop offset="55%" stopColor="#2563EB" stopOpacity="0.16" />
+                <stop offset="0%" stopColor="#5E97FF" stopOpacity="0.52" />
+                <stop offset="52%" stopColor="#2563EB" stopOpacity="0.2" />
                 <stop offset="100%" stopColor="#080D1A" stopOpacity="0" />
               </radialGradient>
+              <linearGradient
+                id="archRim"
+                x1="320"
+                y1="12"
+                x2="320"
+                y2="460"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.08" />
+              </linearGradient>
             </defs>
-            <rect width="600" height="420" fill="url(#portalGlow)" />
+            <rect width="640" height="460" fill="url(#portalGlow)" />
             <path
-              d="M90 420V220C90 104.02 184.02 10 300 10C415.98 10 510 104.02 510 220V420"
-              stroke="rgba(165, 198, 255, 0.35)"
+              d="M68 460V242C68 112.76 172.76 12 320 12C467.24 12 572 112.76 572 242V460"
+              stroke="url(#archRim)"
               strokeWidth="1.5"
             />
             <path
-              d="M142 420V228C142 140.74 212.74 70 300 70C387.26 70 458 140.74 458 228V420"
-              stroke="rgba(79, 139, 255, 0.45)"
+              d="M126 460V248C126 144.74 212.74 64 320 64C427.26 64 514 144.74 514 248V460"
+              stroke="rgba(94, 151, 255, 0.45)"
               strokeWidth="1.2"
               strokeDasharray="4 6"
             />
-            <line x1="40" y1="360" x2="560" y2="360" stroke="rgba(250, 246, 236, 0.14)" />
+            <path
+              d="M188 460V256C188 184 247 124 320 124C393 124 452 184 452 256V460"
+              stroke="rgba(250, 246, 236, 0.24)"
+              strokeWidth="1"
+            />
+            <line x1="24" y1="398" x2="616" y2="398" stroke="rgba(250, 246, 236, 0.16)" />
+            <line x1="320" y1="12" x2="320" y2="64" stroke="rgba(147, 197, 253, 0.4)" />
           </svg>
         </div>
       </div>
