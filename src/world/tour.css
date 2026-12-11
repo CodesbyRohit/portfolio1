@@ -9,6 +9,7 @@
   top: 0;
   z-index: 4;
   background: var(--paper);
+  color: var(--ink);
   height: 100svh;
   display: flex;
   flex-direction: column;
@@ -119,11 +120,23 @@
   padding: 18px 4vw 14px;
   gap: 24px;
 }
+.stop-copy .eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cobalt-ink);
+}
 .stop-copy h1 {
+  font-family: var(--heading);
+  color: var(--ink);
   font-size: clamp(32px, 3.6vw, 50px);
+  line-height: 1.05;
   margin: 4px 0;
 }
 .stop-copy p {
+  color: var(--ink-muted);
   font-size: 14px;
   max-width: 65ch;
 }
@@ -149,11 +162,15 @@
   font-size: 11px;
   padding: 6px 16px;
   background: #eae9d9;
+  color: var(--ink);
 }
 .render-note button {
   background: transparent;
+  color: var(--cobalt-ink);
+  font-weight: 700;
   text-decoration: underline;
   border: 0;
+  cursor: pointer;
 }
 .trail-note {
   border-block: 1px solid var(--edge);

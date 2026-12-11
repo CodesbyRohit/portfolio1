@@ -155,3 +155,39 @@ test('GLB loader wires Three.js Draco, KTX2/BasisU and Meshopt decoders and pars
   disposeGlbAsset(parsed);
   dispose();
 });
+
+import {
+  archiveProjects,
+  credibilityHighlights,
+  featuredProjects,
+  journeyItems,
+  techCategories,
+  techNodes,
+} from '../src/data/portfolio.js';
+import { initBubbles, stepBubbles } from '../src/utils/bubblePhysics.js';
+
+test('cinematic portfolio exhibits, credibility proofs and bubble physics are complete and valid', () => {
+  assert.equal(featuredProjects.length, 5);
+  for (const proj of featuredProjects) {
+    assert.ok(proj.id && proj.name && proj.repo && proj.screenshotKey);
+    assert.ok(readFileSync(`src/assets/projects/${proj.screenshotKey}.webp`).length > 2000);
+    assert.ok(Array.isArray(proj.architectureFlow) && proj.architectureFlow.length === 4);
+  }
+  assert.ok(archiveProjects.length >= 3);
+  for (const item of credibilityHighlights) {
+    assert.ok(item.proofUrl.startsWith('https://'));
+  }
+  assert.equal(techCategories.length, 8);
+  assert.ok(journeyItems.length >= 6);
+
+  const bubbles = initBubbles(techNodes, 760, 420);
+  assert.equal(bubbles.length, techNodes.length);
+  for (let i = 0; i < 10; i++) {
+    stepBubbles(bubbles, { width: 760, height: 420, dt: 0.016, time: i * 0.1 });
+  }
+  for (const b of bubbles) {
+    assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y));
+    assert.ok(b.x >= b.radius && b.x <= 760 - b.radius);
+    assert.ok(b.y >= b.radius && b.y <= 420 - b.radius);
+  }
+});
