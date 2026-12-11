@@ -81,6 +81,37 @@ export function validateGlbAsset(gltf) {
   };
 }
 
+export async function createConfiguredGltfLoader(gl = null) {
+  const [{ GLTFLoader }, { DRACOLoader }, { KTX2Loader }, { MeshoptDecoder }] = await Promise.all([
+    import('three/examples/jsm/loaders/GLTFLoader.js'),
+    import('three/examples/jsm/loaders/DRACOLoader.js'),
+    import('three/examples/jsm/loaders/KTX2Loader.js'),
+    import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+  ]);
+
+  const draco = new DRACOLoader();
+  const ktx2 = new KTX2Loader();
+  if (gl) {
+    ktx2.detectSupport(gl);
+  }
+  if (MeshoptDecoder?.ready) {
+    await MeshoptDecoder.ready;
+  }
+
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+  loader.setKTX2Loader(ktx2);
+  loader.setMeshoptDecoder(MeshoptDecoder);
+
+  return {
+    loader,
+    dispose() {
+      draco.dispose();
+      ktx2.dispose();
+    },
+  };
+}
+
 export function disposeGlbAsset(gltf) {
   if (!gltf?.scene) return;
   gltf.scene.traverse((obj) => {

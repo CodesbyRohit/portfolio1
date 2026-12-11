@@ -39,7 +39,8 @@ async function checkWidth(page) {
 try {
   for (const [name, width, height] of [
     ['desktop', 1440, 900],
-    ['tablet', 820, 1024],
+    ['laptop', 1024, 768],
+    ['tablet', 768, 1024],
     ['mobile', 390, 844],
   ]) {
     const p = await browser.newPage({ viewport: { width, height } });
@@ -121,6 +122,11 @@ try {
   ]) {
     await p.goto(base + '#town/' + id);
     await p.getByRole('heading', { name: heading, level: 1 }).waitFor();
+    const retryBtn = p.getByRole('button', { name: 'Retry 3D' });
+    if (await retryBtn.isVisible().catch(() => false)) {
+      await retryBtn.click();
+    }
+    await p.locator('canvas[data-engine]').waitFor();
     await p.waitForTimeout(1200);
     await snap(p, id + '-3d');
   }

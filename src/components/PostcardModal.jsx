@@ -142,7 +142,7 @@ export default function PostcardModal() {
       ctx.fillText(`— ${person.name}`, rx, 456);
       ctx.fillStyle = '#52624f';
       ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`${person.degree} · RGIT, Mumbai`, rx, 510);
+      ctx.fillText('A little town. A world of possibilities.', rx, 510);
       ctx.fillText('Made in Mumbai. Open to the world. · codesbyrohit.dev', rx, 564);
     };
     return () => {

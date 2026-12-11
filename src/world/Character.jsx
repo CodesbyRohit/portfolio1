@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import {
   CatmullRomCurve3,
   ExtrudeGeometry,
@@ -121,9 +121,10 @@ export default function Character({
   stop = 'gate',
   isWalking = false,
   glbAsset = null,
-  glbUrl = null,
+  glbUrl = import.meta.env?.VITE_ROHIT_GLB_URL || null,
 }) {
-  const loadedGlb = useGlbCharacterAsset(glbAsset ? null : glbUrl);
+  const { gl } = useThree();
+  const loadedGlb = useGlbCharacterAsset(glbAsset ? null : glbUrl, gl);
   const resolvedGlb = glbAsset || loadedGlb;
   const posX = -3.86;
   const posZ = 2.48;

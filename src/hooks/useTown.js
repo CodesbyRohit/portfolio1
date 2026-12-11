@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { stops } from '../data/town';
-import { disposeGlbAsset, validateGlbAsset } from '../world/glbHelpers';
+import { createConfiguredGltfLoader, disposeGlbAsset, validateGlbAsset } from '../world/glbHelpers';
 
-export function useGlbCharacterAsset(url = null) {
+export function useGlbCharacterAsset(url = null, gl = null) {
   const [asset, setAsset] = useState(null);
 
   useEffect(() => {
@@ -13,11 +13,15 @@ export function useGlbCharacterAsset(url = null) {
 
     let cancelled = false;
     let loadedGltf = null;
+    let decoderCleanup = null;
 
-    import('three/examples/jsm/loaders/GLTFLoader.js')
-      .then(({ GLTFLoader }) => {
-        if (cancelled) return;
-        const loader = new GLTFLoader();
+    createConfiguredGltfLoader(gl)
+      .then(({ loader, dispose }) => {
+        if (cancelled) {
+          dispose();
+          return;
+        }
+        decoderCleanup = dispose;
         loader.load(
           url,
           (gltf) => {
@@ -54,9 +58,10 @@ export function useGlbCharacterAsset(url = null) {
 
     return () => {
       cancelled = true;
+      if (decoderCleanup) decoderCleanup();
       if (loadedGltf) disposeGlbAsset(loadedGltf);
     };
-  }, [url]);
+  }, [url, gl]);
 
   return asset;
 }

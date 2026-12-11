@@ -127,7 +127,7 @@ function buildWaterfallRibbonGeometry(width, height, curveDepth = 0.8) {
   const geo = new PlaneGeometry(width, height, 10, 22);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const yNorm = (pos.getY(i) + height / 2) / height;
+    const yNorm = Math.max(0, Math.min(1, (pos.getY(i) + height / 2) / height));
     const archZ = Math.pow(1 - yNorm, 1.55) * curveDepth;
     const rippleX = Math.sin(yNorm * Math.PI * 3) * 0.06;
     pos.setZ(i, pos.getZ(i) + archZ);
@@ -470,6 +470,23 @@ export function ValleyTerrain({ textures, reduced }) {
                   <boxGeometry args={[0.29, 0.06, 0.29]} />
                   <meshStandardMaterial color="#bdb39a" roughness={0.86} />
                 </mesh>
+                {px === 0 && (
+                  <group position={[0, 0.32, 0]}>
+                    <mesh>
+                      <cylinderGeometry args={[0.065, 0.075, 0.14, 6]} />
+                      <meshStandardMaterial
+                        color="#ffe5a6"
+                        emissive="#ffb44d"
+                        emissiveIntensity={1.35}
+                        roughness={0.25}
+                      />
+                    </mesh>
+                    <mesh position={[0, 0.095, 0]}>
+                      <coneGeometry args={[0.11, 0.08, 6]} />
+                      <meshStandardMaterial color="#3d3732" roughness={0.6} metalness={0.35} />
+                    </mesh>
+                  </group>
+                )}
               </group>
             ))}
           </group>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { person, project, projects, stops } from '../src/data/town.js';
 test('each destination has a unique route and cover', () => {
   assert.equal(new Set(stops.map((s) => s.id)).size, 7);
@@ -66,6 +66,8 @@ test('valley terrain heightfield, stream curve and character asset spec are dete
   assert.equal(CHARACTER_ASSET_SPEC.maxTriangles, 18000);
 });
 
+import { createConfiguredGltfLoader, disposeGlbAsset } from '../src/world/glbHelpers.js';
+
 test('software renderer detection and GLB character validation work as expected', () => {
   assert.equal(
     isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)'),
@@ -91,4 +93,65 @@ test('software renderer detection and GLB character validation work as expected'
   assert.equal(resolveClipForState(clips, 'gate').name, 'Wave');
   assert.equal(resolveClipForState(clips, 'walking').name, 'Idle');
   assert.deepEqual(CLIP_STATE_MAP.hero, ['Wave', 'Idle']);
+});
+
+test('GLB loader wires Three.js Draco, KTX2/BasisU and Meshopt decoders and parses glTF assets', async () => {
+  for (const file of [
+    'node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm',
+    'node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm',
+    'node_modules/three/examples/jsm/libs/meshopt_decoder.module.js',
+  ]) {
+    assert.ok(existsSync(file), `missing Three decoder ${file}`);
+  }
+
+  const { loader, dispose } = await createConfiguredGltfLoader(null);
+  assert.ok(loader.dracoLoader);
+  assert.ok(loader.ktx2Loader);
+  assert.ok(loader.meshoptDecoder);
+
+  const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0.5, 1.95, 0]);
+  const jsonText = JSON.stringify({
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    buffers: [{ byteLength: positions.byteLength }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: positions.byteLength }],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 3,
+        type: 'VEC3',
+        min: [0, 0, 0],
+        max: [1, 1.95, 0],
+      },
+    ],
+  });
+  const jsonBytes = Buffer.from(jsonText, 'utf8');
+  const jsonPad = (4 - (jsonBytes.length % 4)) % 4;
+  const jsonChunkLen = jsonBytes.length + jsonPad;
+  const binChunkLen = positions.byteLength;
+  const totalLen = 12 + 8 + jsonChunkLen + 8 + binChunkLen;
+  const glb = new ArrayBuffer(totalLen);
+  const view = new DataView(glb);
+  view.setUint32(0, 0x46546c67, true);
+  view.setUint32(4, 2, true);
+  view.setUint32(8, totalLen, true);
+  view.setUint32(12, jsonChunkLen, true);
+  view.setUint32(16, 0x4e4f534a, true);
+  new Uint8Array(glb, 20, jsonBytes.length).set(jsonBytes);
+  new Uint8Array(glb, 20 + jsonBytes.length, jsonPad).fill(0x20);
+  const binOff = 20 + jsonChunkLen;
+  view.setUint32(binOff, binChunkLen, true);
+  view.setUint32(binOff + 4, 0x004e4942, true);
+  new Uint8Array(glb, binOff + 8, binChunkLen).set(new Uint8Array(positions.buffer));
+
+  const parsed = await new Promise((resolve, reject) => loader.parse(glb, '', resolve, reject));
+  const check = validateGlbAsset(parsed);
+  assert.equal(check.valid, true);
+  assert.equal(check.meshCount, 1);
+  disposeGlbAsset(parsed);
+  dispose();
 });

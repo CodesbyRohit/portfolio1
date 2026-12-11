@@ -28,18 +28,18 @@ Keep private reference photography strictly in `assets/references` (excluded fro
 
 ### Exact GLB Asset Requirements (`CHARACTER_ASSET_SPEC`)
 
-| Requirement            | Target Specification                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Format**             | glTF 2.0 binary (`.glb`), Draco or Meshopt (`gltfpack`) compressed; target file size `<= 250 KB`                    |
-| **Polygon budget**     | `<= 18,000` triangles recommended (`<= 25,000` hard cap) across character, glasses, hair, and clothing              |
-| **Textures**           | Single combined PBR atlas `<= 1024×1024`: `BaseColor` (sRGB), `MetallicRoughness` (linear), `Normal` (OpenGL), `AO` |
-| **Skeleton**           | Single humanoid armature, `<= 32` deform bones (`maxBones: 32`), clean weights (`<= 4` influences per vertex)       |
-| **Orientation & Scale** | Y-up, facing `+Z`, origin `[0, 0, 0]` centered between sneaker soles on ground plane, `1.95` scene units tall       |
-| **Animation clips**    | Exact clip names (case-insensitive): `Idle`, `Wave`, `Walk` (looping NLA actions baked at 30 fps)                   |
+| Requirement              | Target Specification                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| **Format**               | glTF 2.0 binary (`.glb`), Draco or Meshopt (`gltfpack`) compressed; target file size `<= 250 KB`                    |
+| **Polygon budget**       | `<= 18,000` triangles recommended (`<= 25,000` hard cap) across character, glasses, hair, and clothing              |
+| **Textures**             | Single combined PBR atlas `<= 1024×1024`: `BaseColor` (sRGB), `MetallicRoughness` (linear), `Normal` (OpenGL), `AO` |
+| **Skeleton**             | Single humanoid armature, `<= 32` deform bones (`maxBones: 32`), clean weights (`<= 4` influences per vertex)       |
+| **Orientation & Scale**  | Y-up, facing `+Z`, origin `[0, 0, 0]` centered between sneaker soles on ground plane, `1.95` scene units tall       |
+| **Animation clips**      | Exact clip names (case-insensitive): `Idle`, `Wave`, `Walk` (looping NLA actions baked at 30 fps)                   |
 | **Privacy verification** | Inspect exported textures to ensure zero reference-photo pixels remain before committing                            |
 
 ### Integration Steps
 
-1. Place the validated `.glb` file in `public/models/rohit.glb` (or import via Vite asset URL from `src/assets/models/rohit.glb`).
-2. Pass `glbUrl="/models/rohit.glb"` into `<Character />` in `src/world/DeveloperTown.jsx`.
-3. `useGlbCharacterAsset` in `src/hooks/useTown.js` lazily loads `GLTFLoader` only when `glbUrl` is set, validates height/mesh/bone constraints via `validateGlbAsset` (`src/world/glbHelpers.js`), auto-normalizes scale to `1.95` units, maps town states (`hero`/`gate` → `Wave`, `walking` → `Walk`, others → `Idle`) via `CLIP_STATE_MAP`, freezes cleanly under `prefers-reduced-motion`, falls back automatically to the procedural avatar on load/validation errors, and disposes all geometries, materials, textures, and mixer actions on unmount.
+1. Place the validated `.glb` file in `public/models/rohit.glb` (or import via Vite asset URL from `src/assets/models/rohit.glb`). When `public/models/rohit.glb` is present at build time, [vite.config.js](../vite.config.js) automatically enables `VITE_ROHIT_GLB_URL="/models/rohit.glb"` without causing 404 requests while absent.
+2. `createConfiguredGltfLoader` (`src/world/glbHelpers.js`) and `useGlbCharacterAsset` (`src/hooks/useTown.js`) lazily load `GLTFLoader`, `DRACOLoader`, `KTX2Loader` (with `detectSupport(gl)`), and `MeshoptDecoder` (`meshopt_decoder.module.js`) only when `glbUrl` is configured (`0 KB` overhead otherwise), using Three.js's locally bundled Vite WASM decoders (zero external CDN requests).
+3. `validateGlbAsset` (`src/world/glbHelpers.js`) validates mesh presence, height (`0.25–10`), and bone count (`<= 32`), auto-normalizes scale to `1.95` units, maps town states (`hero`/`gate` → `Wave`, `walking` → `Walk`, others → `Idle`) via `CLIP_STATE_MAP`, freezes cleanly under `prefers-reduced-motion`, falls back automatically to the procedural avatar on load/validation errors, and disposes all geometries, materials, textures, decoders, and mixer actions on unmount.

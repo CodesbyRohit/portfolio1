@@ -367,7 +367,7 @@ export default function App() {
         </div>
       </main>
       <footer className="wrap">
-        <span>© Rohit Srivastava</span>
+        <span>© Rohit Srivastava · Made in Mumbai. Open to the world.</span>
         <span>A little town. A world of possibilities.</span>
       </footer>
       {modal && (

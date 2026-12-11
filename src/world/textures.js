@@ -460,7 +460,11 @@ function createPlazaStoneTextures() {
         ctx.arc(cx, cy, outerR - 3, a0, a1);
         ctx.arc(cx, cy, innerR + 3, a1, a0, true);
         ctx.closePath();
-        ctx.fillStyle = isBump ? '#dcdcdc' : tones[(r + k + Math.floor(rng() * 3)) % tones.length];
+        ctx.fillStyle = isBump
+          ? '#dcdcdc'
+          : r === 4 && k % 4 === 0
+            ? '#c69364'
+            : tones[(r + k + Math.floor(rng() * 3)) % tones.length];
         ctx.fill();
       }
     }
@@ -468,6 +472,33 @@ function createPlazaStoneTextures() {
     ctx.arc(cx, cy, maxR / rings - 3, 0, Math.PI * 2);
     ctx.fillStyle = isBump ? '#e5e5e5' : '#cfc09d';
     ctx.fill();
+
+    if (!isBump) {
+      // Compass rose medallion arms
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 - Math.PI / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.fillStyle = i === 0 ? '#b25236' : '#c99d4a';
+        ctx.beginPath();
+        ctx.moveTo(0, -maxR * 0.72);
+        ctx.lineTo(14, -maxR * 0.22);
+        ctx.lineTo(0, -maxR * 0.14);
+        ctx.lineTo(-14, -maxR * 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#33453a';
+      ctx.font = '700 20px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', cx, cy - maxR * 0.82);
+      ctx.fillText('S', cx, cy + maxR * 0.82);
+      ctx.fillText('E', cx + maxR * 0.82, cy);
+      ctx.fillText('W', cx - maxR * 0.82, cy);
+    }
   };
   return {
     map: toTexture(
@@ -549,7 +580,7 @@ function createDenimTexture() {
 }
 
 function createWelcomeSignTexture() {
-  const canvas = makeCanvas(512, 160, (ctx, w, h) => {
+  const canvas = makeCanvas(512, 176, (ctx, w, h) => {
     ctx.fillStyle = '#c49158';
     ctx.fillRect(0, 0, w, h);
 
@@ -580,14 +611,167 @@ function createWelcomeSignTexture() {
       ctx.fill();
     }
 
-    // Engraved dark espresso lettering with warm bevel highlight
+    // Eyebrow + main signature heading
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 66px Fraunces, Georgia, serif';
+    ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#53341b';
+    ctx.fillText('MY LITTLE DEVELOPER TOWN', w / 2, 46);
+
+    ctx.font = '700 54px Fraunces, Georgia, serif';
     ctx.fillStyle = 'rgba(255, 238, 208, 0.48)';
-    ctx.fillText('Welcome', w / 2 + 1, h / 2 + 4);
+    ctx.fillText('Welcome Gate', w / 2 + 1, 106);
     ctx.fillStyle = '#2d1f14';
-    ctx.fillText('Welcome', w / 2, h / 2 + 2);
+    ctx.fillText('Welcome Gate', w / 2, 104);
+  });
+  return toTexture(canvas, { clamp: true });
+}
+
+function createCedarSignTexture(eyebrow, title, subtitle) {
+  const canvas = makeCanvas(384, 144, (ctx, w, h) => {
+    ctx.fillStyle = '#334639';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#c5924d';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(6, 6, w - 12, h - 12);
+    ctx.strokeStyle = 'rgba(251, 241, 217, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(15, 15, w - 30, h - 30);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#efc46d';
+    ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(eyebrow.toUpperCase(), w / 2, 36);
+
+    ctx.fillStyle = '#fbf4e2';
+    ctx.font = '700 32px Fraunces, Georgia, serif';
+    ctx.fillText(title, w / 2, 78);
+
+    if (subtitle) {
+      ctx.fillStyle = '#d7dfd0';
+      ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(subtitle, w / 2, 114);
+    }
+  });
+  return toTexture(canvas, { clamp: true });
+}
+
+function createBlueprintTexture() {
+  const canvas = makeCanvas(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#f6ecd2';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle engineering grid
+    ctx.strokeStyle = 'rgba(84, 120, 128, 0.18)';
+    ctx.lineWidth = 1;
+    for (let x = 16; x < w; x += 24) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 16; y < h; y += 24) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#355c63';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(14, 14, w - 28, h - 28);
+
+    ctx.fillStyle = '#24464c';
+    ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('SYSTEM ARCHITECTURE · WORKBENCH', 32, 46);
+
+    // Architectural blocks: NIRNAY · MediVault · UrbanBreathe
+    const boxes = [
+      [34, 72, 134, 84, '#b85a3a', 'NIRNAY', 'Claims + Ranker'],
+      [188, 72, 134, 84, '#36655a', 'MediVault', 'Streaming AEAD'],
+      [342, 72, 136, 84, '#3d6d85', 'UrbanBreathe', 'CAMS + NAQI'],
+    ];
+    for (const [bx, by, bw, bh, stroke, name, desc] of boxes) {
+      ctx.fillStyle = '#fff9ec';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = '#213630';
+      ctx.font = '700 18px Fraunces, Georgia, serif';
+      ctx.fillText(name, bx + 12, by + 32);
+      ctx.fillStyle = '#4f6258';
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(desc, bx + 12, by + 58);
+    }
+
+    // Connected schematic flow lines at bottom
+    ctx.strokeStyle = '#355c63';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(64, 212);
+    ctx.lineTo(220, 212);
+    ctx.lineTo(260, 252);
+    ctx.lineTo(448, 252);
+    ctx.stroke();
+
+    for (const [nx, ny] of [
+      [64, 212],
+      [148, 212],
+      [220, 212],
+      [338, 252],
+      [448, 252],
+    ]) {
+      ctx.fillStyle = '#c8683f';
+      ctx.beginPath();
+      ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#486058';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('VERIFIED SOURCES · DETERMINISTIC PIPELINES · MUMBAI', 34, 286);
+  });
+  return toTexture(canvas, { clamp: true });
+}
+
+function createWorldGlobeTexture() {
+  const canvas = makeCanvas(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#4f89a3';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle latitude & longitude grid
+    ctx.strokeStyle = 'rgba(244, 238, 216, 0.25)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= w; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 32; y < h; y += 48) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Stylized warm olive continents
+    const land = [
+      [96, 90, 44, 52, 0.25],
+      [130, 165, 24, 42, -0.2],
+      [255, 76, 36, 26, 0.1],
+      [270, 144, 34, 48, 0.05],
+      [338, 92, 68, 42, -0.1],
+      [410, 178, 30, 22, 0.2],
+    ];
+    ctx.fillStyle = '#89ad68';
+    for (const [lx, ly, rx, ry, rot] of land) {
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, rx, ry, rot, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
   return toTexture(canvas, { clamp: true });
 }
@@ -630,6 +814,12 @@ export function createTownTextures() {
   const shirt = createBotanicalShirtTexture();
   const denim = createDenimTexture();
   const welcomeSign = createWelcomeSignTexture();
+  const houseSign = createCedarSignTexture('Stop 02', 'Rohit’s Home', 'RGIT · Mumbai');
+  const workshopSign = createCedarSignTexture('Stop 03', 'Builder’s Workshop', 'NIRNAY & Tools');
+  const librarySign = createCedarSignTexture('Stop 04', 'Curiosity Library', 'Systems & Notes');
+  const milepostSign = createCedarSignTexture('Valley Trail', 'Mumbai → World', 'Open to Connect');
+  const workshopBlueprint = createBlueprintTexture();
+  const worldGlobe = createWorldGlobeTexture();
   const softShadow = createSoftShadowTexture();
   const glowSprite = createGlowSpriteTexture();
 
@@ -655,6 +845,12 @@ export function createTownTextures() {
     shirt,
     denim,
     welcomeSign,
+    houseSign,
+    workshopSign,
+    librarySign,
+    milepostSign,
+    workshopBlueprint,
+    worldGlobe,
     softShadow,
     glowSprite,
   ];
@@ -673,6 +869,12 @@ export function createTownTextures() {
     shirt,
     denim,
     welcomeSign,
+    houseSign,
+    workshopSign,
+    librarySign,
+    milepostSign,
+    workshopBlueprint,
+    worldGlobe,
     softShadow,
     glowSprite,
     dispose() {
