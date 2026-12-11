@@ -157,37 +157,56 @@ test('GLB loader wires Three.js Draco, KTX2/BasisU and Meshopt decoders and pars
 });
 
 import {
+  achievementRegistry,
   archiveProjects,
   credibilityHighlights,
   featuredProjects,
+  getPublicAchievements,
   journeyItems,
   techCategories,
   techNodes,
 } from '../src/data/portfolio.js';
-import { initBubbles, stepBubbles } from '../src/utils/bubblePhysics.js';
+import { computeArenaBounds, initBubbles, stepBubbles } from '../src/utils/bubblePhysics.js';
 
 test('cinematic portfolio exhibits, credibility proofs and bubble physics are complete and valid', () => {
   assert.equal(featuredProjects.length, 5);
   for (const proj of featuredProjects) {
     assert.ok(proj.id && proj.name && proj.repo && proj.screenshotKey);
+    assert.ok(proj.role && proj.presentation);
     assert.ok(readFileSync(`src/assets/projects/${proj.screenshotKey}.webp`).length > 2000);
     assert.ok(Array.isArray(proj.architectureFlow) && proj.architectureFlow.length === 4);
   }
   assert.ok(archiveProjects.length >= 3);
+
+  const publicFromRegistry = getPublicAchievements();
+  assert.equal(credibilityHighlights.length, publicFromRegistry.length);
+  for (const entry of achievementRegistry) {
+    assert.ok(entry.title && entry.date && entry.organization && entry.description);
+    assert.ok(['verified_public', 'pending_evidence'].includes(entry.verificationStatus));
+    assert.equal(typeof entry.publicVisibility, 'boolean');
+    if (entry.verificationStatus !== 'verified_public') {
+      assert.equal(entry.publicVisibility, false);
+      assert.ok(!credibilityHighlights.some((h) => h.id === entry.id));
+    }
+  }
   for (const item of credibilityHighlights) {
     assert.ok(item.proofUrl.startsWith('https://'));
   }
+
   assert.equal(techCategories.length, 8);
   assert.ok(journeyItems.length >= 6);
 
-  const bubbles = initBubbles(techNodes, 760, 420);
+  const narrow = computeArenaBounds(360, techNodes.length);
+  assert.ok(narrow.scale < 1);
+  assert.ok(narrow.height >= 360);
+  const bubbles = initBubbles(techNodes, narrow.width, narrow.height, narrow.scale);
   assert.equal(bubbles.length, techNodes.length);
   for (let i = 0; i < 10; i++) {
-    stepBubbles(bubbles, { width: 760, height: 420, dt: 0.016, time: i * 0.1 });
+    stepBubbles(bubbles, { width: narrow.width, height: narrow.height, dt: 0.016, time: i * 0.1 });
   }
   for (const b of bubbles) {
     assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y));
-    assert.ok(b.x >= b.radius && b.x <= 760 - b.radius);
-    assert.ok(b.y >= b.radius && b.y <= 420 - b.radius);
+    assert.ok(b.x >= b.radius && b.x <= narrow.width - b.radius);
+    assert.ok(b.y >= b.radius && b.y <= narrow.height - b.radius);
   }
 });
