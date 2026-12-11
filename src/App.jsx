@@ -234,7 +234,11 @@ export default function App() {
       )}
 
       {modal && (
-        <Dialog key={modal} title={modalTitles[modal]} onClose={close}>
+        <Dialog
+          key={modal.startsWith('case/') || modal.startsWith('project/') ? 'case-dialog' : modal}
+          title={modalTitles[modal]}
+          onClose={close}
+        >
           {modal.startsWith('case/') || modal.startsWith('project/') ? (
             <ProjectCaseModal
               initialId={modal.split('/')[1]}

@@ -25,10 +25,10 @@ export function Contact() {
         <a className="btn dark" href={'mailto:' + person.email}>
           <Icon name="mail" /> Email Rohit
         </a>
-        <a href={person.linkedin}>
+        <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
           LinkedIn <Icon name="up" size={14} />
         </a>
-        <a href={person.github}>
+        <a href={person.github} target="_blank" rel="noopener noreferrer">
           GitHub <Icon name="up" size={14} />
         </a>
       </div>
@@ -43,7 +43,7 @@ export function About({ heading: Heading = 'h3' }) {
       <Heading>{person.degree}</Heading>
       <p>{person.school}</p>
       <p>{person.philosophy}</p>
-      <a className="text-link" href={person.github}>
+      <a className="text-link" href={person.github} target="_blank" rel="noopener noreferrer">
         My open-source work <Icon name="up" />
       </a>
     </>
@@ -112,16 +112,18 @@ export function CaseStudy({ initialId = 'nirnay', onSelectProject }) {
       <ul>
         {active.sources.map(([label, url]) => (
           <li key={url}>
-            <a href={url}>{label}</a>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
           </li>
         ))}
       </ul>
       <div className="actions">
-        <a className="btn dark" href={active.repo}>
+        <a className="btn dark" href={active.repo} target="_blank" rel="noopener noreferrer">
           GitHub <Icon name="up" />
         </a>
         {active.demo && (
-          <a className="btn light" href={active.demo}>
+          <a className="btn light" href={active.demo} target="_blank" rel="noopener noreferrer">
             Live demo <Icon name="up" />
           </a>
         )}
@@ -268,20 +270,25 @@ export function PlazaView({ onOpenPostcard }) {
 }
 
 export function Professional({ openCase, printable = false }) {
+  const MainHeading = printable ? 'h2' : 'h1';
+  const SectionHeading = printable ? 'h3' : 'h2';
+  const ItemHeading = printable ? 'h4' : 'h3';
   return (
     <section className="professional wrap" id={printable ? 'resume-profile' : 'profile'}>
       <span className="eyebrow">Professional profile</span>
-      <h1>{person.name}</h1>
+      <MainHeading>{person.name}</MainHeading>
       <p className="lead">{person.introduction}</p>
-      <About heading="h2" />
+      <About heading={SectionHeading} />
       <hr />
-      <h2>Selected engineering systems</h2>
+      <SectionHeading>Selected engineering systems</SectionHeading>
       {featuredProjects.map((proj) => (
         <section key={proj.id}>
-          <h3>{proj.name}</h3>
+          <ItemHeading>{proj.name}</ItemHeading>
           <p>{proj.summary}</p>
           {printable ? (
-            <a href={proj.repo}>{proj.repo}</a>
+            <a href={proj.repo} target="_blank" rel="noopener noreferrer">
+              {proj.repo}
+            </a>
           ) : (
             <button className="btn dark" onClick={() => openCase(proj.id)}>
               Read {proj.name} case study <Icon name="arrow" />
@@ -290,31 +297,37 @@ export function Professional({ openCase, printable = false }) {
         </section>
       ))}
       <hr />
-      <h2>Achievements & speaking</h2>
+      <SectionHeading>Achievements & speaking</SectionHeading>
       {milestones.map((m) => (
         <section key={m.title}>
           <span className="eyebrow">{m.date}</span>
-          <h3>{m.title}</h3>
+          <ItemHeading>{m.title}</ItemHeading>
           <p>{m.description}</p>
-          <a href={m.url}>{m.label}</a>
+          <a href={m.url} target="_blank" rel="noopener noreferrer">
+            {m.label}
+          </a>
         </section>
       ))}
       <hr />
-      <h2>Engineering writing & open source</h2>
+      <SectionHeading>Engineering writing & open source</SectionHeading>
       {writings.map((w) => (
         <section key={w.title}>
           <span className="eyebrow">{w.date}</span>
-          <h3>{w.title}</h3>
+          <ItemHeading>{w.title}</ItemHeading>
           <p>{w.summary}</p>
-          <a href={w.url}>{w.label}</a>
+          <a href={w.url} target="_blank" rel="noopener noreferrer">
+            {w.label}
+          </a>
         </section>
       ))}
       {openSourceContributions.map((pr) => (
         <section key={pr.repo}>
           <span className="eyebrow">{pr.date}</span>
-          <h3>{pr.repo}</h3>
+          <ItemHeading>{pr.repo}</ItemHeading>
           <p>{pr.summary}</p>
-          <a href={pr.url}>{pr.label}</a>
+          <a href={pr.url} target="_blank" rel="noopener noreferrer">
+            {pr.label}
+          </a>
         </section>
       ))}
       <hr />
