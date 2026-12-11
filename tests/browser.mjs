@@ -3,18 +3,16 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+
 const qa = createRequire(resolve(process.env.QA_PACKAGE || '.qa/package.json'));
-const { chromium } = qa('playwright-core');
-const base = process.env.TOWN_URL || 'http://127.0.0.1:4173/';
+const playwright = qa('playwright-core');
+const base = process.env.TOWN_URL || 'http://localhost:4173/';
 const out = resolve(process.env.TOWN_SCREENSHOTS || '.qa/results');
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({
-  channel: 'chrome',
-  headless: true,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
+
 const report = {
-  browser: browser.version(),
+  browser: null,
+  crossBrowser: {},
   screens: [],
   accessibility: {},
   brokenImages: [],
@@ -56,32 +54,90 @@ async function checkWidthAndImages(page) {
   report.brokenImages.push(...broken);
 }
 
+async function runCoreInteractions(page, { checkDrag = false } = {}) {
+  await page.goto(base);
+  await page.getByRole('heading', { name: /Building software/i }).waitFor();
+  assert.equal(await page.locator('canvas').count(), 0);
+  const loadedTownOnLanding = await page.evaluate(() =>
+    performance.getEntriesByType('resource').some((e) => e.name.includes('DeveloperTown')),
+  );
+  assert.equal(loadedTownOnLanding, false);
+
+  // Verify held achievements do not leak into rendered text
+  const leaked = await page.evaluate(() =>
+    ['SANGYAN', 'Srimonishan', 'DSAverse', 'Weekly Contest 521'].some((term) =>
+      document.body.innerText.includes(term),
+    ),
+  );
+  assert.equal(leaked, false);
+
+  // Bubble physics drag, keyboard arrows, category filter, list view
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await page.getByRole('tab', { name: 'Databases' }).click();
+  if (checkDrag) {
+    const bubble = page.locator('.c-bubble').first();
+    const box = await bubble.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 34, box.y + box.height / 2 + 18, {
+        steps: 4,
+      });
+      await page.mouse.up();
+    }
+    await bubble.focus();
+    await page.keyboard.press('ArrowRight');
+  }
+  await page.getByRole('button', { name: 'Accessible list view' }).click();
+  await page.locator('.c-tech-list').waitFor();
+  await page.getByRole('button', { name: 'Switch to physics arena' }).click();
+
+  // Orbital timeline controls + keyboard
+  await page.locator('#journey').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Next →' }).click();
+  await page.getByText('02 / 07').waitFor();
+
+  // Direct shareable case modal + browser back/forward history
+  await page.evaluate(() => {
+    location.hash = '#case/dastak';
+  });
+  await page.getByRole('dialog').getByRole('heading', { name: 'Dastak', level: 2 }).waitFor();
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !location.hash.startsWith('#case/'));
+  await page.evaluate(() => history.forward());
+  await page.getByRole('dialog').getByRole('heading', { name: 'Dastak', level: 2 }).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+}
+
+const chrome = await playwright.chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+report.browser = chrome.version();
+
 try {
-  // Multi-viewport responsive & accessibility checks
+  // Multi-viewport responsive & accessibility checks across all 7 requested widths
   for (const [name, width, height] of [
     ['desktop', 1440, 900],
+    ['desktop-1920', 1920, 1080],
+    ['ultrawide-2560', 2560, 1440],
     ['laptop', 1024, 768],
     ['tablet', 768, 1024],
     ['mobile', 390, 844],
     ['mobile-narrow', 360, 800],
   ]) {
-    const p = await browser.newPage({ viewport: { width, height } });
-    p.on('pageerror', (e) => report.errors.push(e.message));
+    const p = await chrome.newPage({ viewport: { width, height } });
+    p.on('pageerror', (e) => report.errors.push(`${name}: ${e.message}`));
     await p.goto(base);
     await p.getByRole('heading', { name: /Building software/i }).waitFor();
     assert.equal(await p.locator('canvas').count(), 0);
-    assert.ok(
-      await p.evaluate(
-        () =>
-          !performance.getEntriesByType('resource').some((e) => e.name.includes('DeveloperTown')),
-      ),
-    );
     await checkWidthAndImages(p);
     await snap(p, name);
     await audit(p, name);
 
     if (name === 'desktop') {
-      // Scroll through major exhibition chapters & capture each
       await p.locator('#gateway').scrollIntoViewIfNeeded();
       await p.waitForTimeout(350);
       await snap(p, 'section-gateway');
@@ -98,21 +154,21 @@ try {
       await p.waitForTimeout(300);
       await snap(p, 'section-museum');
 
+      await p.locator('#exhibit-patchproof').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-patchproof');
+
+      await p.locator('#exhibit-dastak').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-dastak');
+
       await p.locator('#skills').scrollIntoViewIfNeeded();
       await p.waitForTimeout(450);
       await snap(p, 'section-playground');
 
-      // Test Playground category filtering + accessible list mode toggle
-      await p.getByRole('tab', { name: 'Databases' }).click();
-      await p.getByRole('button', { name: 'Accessible list view' }).click();
-      await p.locator('.c-tech-list').waitFor();
-      await p.getByRole('button', { name: 'Switch to physics arena' }).click();
-
       await p.locator('#journey').scrollIntoViewIfNeeded();
       await p.waitForTimeout(350);
       await snap(p, 'section-journey');
-      await p.getByRole('button', { name: 'Next →' }).click();
-      await p.getByText('02 / 07').waitFor();
 
       await p.locator('#explore-world').scrollIntoViewIfNeeded();
       await p.waitForTimeout(300);
@@ -149,8 +205,8 @@ try {
   }
 
   // Optional 3D My Little Developer Town route & fallback verification
-  const town = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  town.on('pageerror', (e) => report.errors.push(e.message));
+  const town = await chrome.newPage({ viewport: { width: 1280, height: 800 } });
+  town.on('pageerror', (e) => report.errors.push(`town: ${e.message}`));
   await town.goto(base + '#town/gate');
   await town.locator('canvas[data-engine]').waitFor();
   await town.waitForTimeout(1600);
@@ -162,26 +218,91 @@ try {
   await town.getByRole('button', { name: 'Retry 3D' }).waitFor();
   await town.close();
 
-  // Reduced-motion check renders without animation blocks
-  const reduced = await browser.newPage({ reducedMotion: 'reduce' });
+  // Reduced-motion check
+  const reduced = await chrome.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(base);
   await reduced.getByRole('heading', { name: /Building software/i }).waitFor();
   await reduced.close();
 
-  // Direct shareable case study URL + no-WebGL Town fallback check
-  const directCase = await browser.newPage();
-  await directCase.addInitScript(() => {
+  // Direct WebGL-disabled fallback check
+  const noWebGL = await chrome.newPage();
+  await noWebGL.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
       if (type.includes('webgl')) return null;
       return get.call(this, type, ...args);
     };
   });
-  await directCase.goto(base + '#case/dastak');
-  await directCase.getByRole('dialog').getByRole('heading', { name: 'Dastak', level: 2 }).waitFor();
-  await directCase.goto(base + '#town/workshop');
-  await directCase.getByRole('button', { name: 'Retry 3D' }).waitFor();
-  await directCase.close();
+  await noWebGL.goto(base + '#town/workshop');
+  await noWebGL.getByRole('button', { name: 'Retry 3D' }).waitFor();
+  await noWebGL.close();
+
+  // Cross-browser functional matrix: Chromium, Firefox, WebKit
+  const browserEnv = {
+    ...process.env,
+    NO_PROXY: 'localhost,127.0.0.1',
+    HTTP_PROXY: '',
+    HTTPS_PROXY: '',
+  };
+  const engines = [
+    [
+      'chromium',
+      async () =>
+        playwright.chromium.launch({
+          channel: 'chrome',
+          headless: true,
+          timeout: 20000,
+          env: browserEnv,
+        }),
+    ],
+    [
+      'firefox',
+      async () => playwright.firefox.launch({ headless: true, timeout: 20000, env: browserEnv }),
+    ],
+    [
+      'webkit',
+      async () => playwright.webkit.launch({ headless: true, timeout: 20000, env: browserEnv }),
+    ],
+  ];
+  for (const [engineName, launcher] of engines) {
+    let instance = null;
+    try {
+      instance = await launcher();
+      const page = await instance.newPage({ viewport: { width: 1280, height: 800 } });
+      page.setDefaultTimeout(15000);
+      const engineErrors = [];
+      page.on('pageerror', (e) => engineErrors.push(e.message));
+      await runCoreInteractions(page, { checkDrag: true });
+      await checkWidthAndImages(page);
+      // Test touch mobile context per engine
+      const touchCtx = await instance.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: engineName !== 'firefox',
+      });
+      const touchPage = await touchCtx.newPage();
+      touchPage.setDefaultTimeout(15000);
+      await touchPage.goto(base);
+      await touchPage.getByRole('button', { name: 'Menu' }).click();
+      await touchPage.getByRole('link', { name: 'Achievements' }).waitFor();
+      await touchCtx.close();
+      await page.close();
+      assert.deepEqual(engineErrors, []);
+      report.crossBrowser[engineName] = {
+        status: 'passed',
+        version: instance.version(),
+        errors: engineErrors,
+      };
+    } catch (err) {
+      report.crossBrowser[engineName] = {
+        status: 'failed',
+        error: err.message,
+      };
+      report.errors.push(`${engineName}: ${err.message}`);
+    } finally {
+      await instance?.close();
+    }
+  }
 
   assert.deepEqual(report.brokenImages, []);
   assert.deepEqual(report.errors, []);
@@ -189,5 +310,5 @@ try {
 } finally {
   await writeFile(resolve(out, 'checks.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
-  await browser.close();
+  await chrome.close();
 }

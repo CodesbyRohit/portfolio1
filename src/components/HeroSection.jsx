@@ -16,10 +16,14 @@ export default function HeroSection({ reduced, onOpenResume, onOpenCase }) {
       const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
       el.style.setProperty('--px', nx.toFixed(3));
       el.style.setProperty('--py', ny.toFixed(3));
+      el.style.setProperty('--hx', `${Math.round(((e.clientX - r.left) / r.width) * 100)}%`);
+      el.style.setProperty('--hy', `${Math.round(((e.clientY - r.top) / r.height) * 100)}%`);
     };
     const onLeave = () => {
       el.style.setProperty('--px', '0');
       el.style.setProperty('--py', '0');
+      el.style.setProperty('--hx', '72%');
+      el.style.setProperty('--hy', '36%');
     };
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
@@ -82,6 +86,8 @@ export default function HeroSection({ reduced, onOpenResume, onOpenCase }) {
 
         <div className="c-hero-stage">
           <figure className="c-portrait-plate">
+            <span className="c-plate-corner c-plate-corner-tl" aria-hidden="true" />
+            <span className="c-plate-corner c-plate-corner-br" aria-hidden="true" />
             <img
               src={portrait}
               width="840"
@@ -90,8 +96,8 @@ export default function HeroSection({ reduced, onOpenResume, onOpenCase }) {
               alt="Editorial illustration portrait of Rohit Srivastava in midnight navy lighting."
             />
             <figcaption>
-              <span>Editorial portrait illustration · RGIT Mumbai</span>
-              <span>19.0760° N · 72.8777° E</span>
+              <span>Editorial portrait · RGIT Mumbai</span>
+              <span>19.08° N · 72.88° E</span>
             </figcaption>
           </figure>
 

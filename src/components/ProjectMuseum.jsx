@@ -58,18 +58,29 @@ export default function ProjectMuseum({ onOpenCase }) {
           <article
             key={proj.id}
             id={`exhibit-${proj.id}`}
-            className={`c-exhibit ${dark ? 'c-band-navy' : 'c-band-ivory'} ${
+            data-presentation={proj.presentation}
+            className={`c-exhibit c-exhibit-${proj.presentation} ${dark ? 'c-band-navy' : 'c-band-ivory'} ${
               idx % 2 === 1 ? 'is-reversed' : ''
             }`}
           >
             <div className="c-wrap c-exhibit-grid">
               <div className="c-exhibit-media">
-                <div className="c-device-frame">
+                <div
+                  className={
+                    proj.presentation === 'wearable'
+                      ? 'c-device-frame c-wearable-frame'
+                      : 'c-device-frame'
+                  }
+                >
                   <div className="c-device-bar" aria-hidden="true">
                     <span />
                     <span />
                     <span />
-                    <code>{proj.repo.replace('https://', '')}</code>
+                    <code>
+                      {proj.presentation === 'wearable'
+                        ? '600×600 HUD · connect-src: none'
+                        : proj.repo.replace('https://', '')}
+                    </code>
                   </div>
                   <img
                     src={shot}
@@ -80,6 +91,20 @@ export default function ProjectMuseum({ onOpenCase }) {
                     alt={proj.screenshotAlt}
                   />
                 </div>
+                {proj.presentation === 'verifier' && (
+                  <div className="c-verdict-strip" aria-label="Deterministic verdict states">
+                    <span className="is-pass">VERIFIED_FOR_TESTED_CASES</span>
+                    <span className="is-fail">FAILED_VERIFICATION</span>
+                    <span className="is-warn">INCONCLUSIVE</span>
+                    <span className="is-block">BLOCKED_BY_SAFETY_POLICY</span>
+                  </div>
+                )}
+                {proj.presentation === 'provenance' && (
+                  <div className="c-guardrail-strip">
+                    <strong>Zero Unbound Citations:</strong> Empty evidence sets resolve directly to
+                    <em> Unverified</em> prior to model invocation.
+                  </div>
+                )}
                 <ArchitectureTrace nodes={proj.architectureFlow} />
               </div>
 
@@ -91,6 +116,7 @@ export default function ProjectMuseum({ onOpenCase }) {
 
                 <h3>{proj.name}</h3>
                 <p className="c-exhibit-sub">{proj.subtitle}</p>
+                <p className="c-exhibit-role">{proj.role}</p>
                 <p className="c-exhibit-summary">{proj.summary}</p>
 
                 <div className="c-exhibit-facts">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { techCategories, techNodes } from '../data/portfolio';
-import { initBubbles, stepBubbles } from '../utils/bubblePhysics';
+import { computeArenaBounds, initBubbles, stepBubbles } from '../utils/bubblePhysics';
 
 export default function TechPlayground({ reduced }) {
   const [category, setCategory] = useState('All');
@@ -12,7 +12,7 @@ export default function TechPlayground({ reduced }) {
   const nodeElsRef = useRef({});
   const dragRef = useRef(null);
   const visibleRef = useRef(false);
-  const [bounds, setBounds] = useState({ width: 760, height: 420 });
+  const [bounds, setBounds] = useState({ width: 760, height: 420, scale: 1 });
 
   const filtered = useMemo(
     () => (category === 'All' ? techNodes : techNodes.filter((t) => t.category === category)),
@@ -36,19 +36,24 @@ export default function TechPlayground({ reduced }) {
     const measure = () => {
       const rect = stage.getBoundingClientRect();
       if (rect.width > 120) {
-        setBounds({
-          width: Math.round(rect.width),
-          height: Math.round(Math.max(360, Math.min(480, rect.width * 0.56))),
-        });
+        setBounds(computeArenaBounds(rect.width, filtered.length));
       }
     };
     measure();
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(stage);
+    }
     window.addEventListener('resize', measure, { passive: true });
-    return () => window.removeEventListener('resize', measure);
-  }, []);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [filtered.length]);
 
   useEffect(() => {
-    bubblesRef.current = initBubbles(filtered, bounds.width, bounds.height);
+    bubblesRef.current = initBubbles(filtered, bounds.width, bounds.height, bounds.scale);
     for (const b of bubblesRef.current) {
       const el = nodeElsRef.current[b.id];
       if (el) {
@@ -150,6 +155,24 @@ export default function TechPlayground({ reduced }) {
     dragRef.current = null;
   }
 
+  function onBubbleKey(idx, e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = filtered[(idx + 1) % filtered.length];
+      if (next) {
+        setSelectedId(next.id);
+        nodeElsRef.current[next.id]?.focus();
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = filtered[(idx - 1 + filtered.length) % filtered.length];
+      if (prev) {
+        setSelectedId(prev.id);
+        nodeElsRef.current[prev.id]?.focus();
+      }
+    }
+  }
+
   return (
     <section className="c-band-navy c-playground" id="skills" aria-labelledby="playground-heading">
       <div className="c-wrap">
@@ -198,8 +221,9 @@ export default function TechPlayground({ reduced }) {
               onPointerCancel={endDrag}
               aria-label="Draggable technology bubbles"
             >
-              {filtered.map((item) => {
-                const size = item.radius * 2;
+              {filtered.map((item, idx) => {
+                const scaledR = Math.round(item.radius * bounds.scale);
+                const size = scaledR * 2;
                 const active = selectedNode?.id === item.id;
                 return (
                   <button
@@ -209,9 +233,12 @@ export default function TechPlayground({ reduced }) {
                       if (el) nodeElsRef.current[item.id] = el;
                       else delete nodeElsRef.current[item.id];
                     }}
-                    className={`c-bubble ${active ? 'is-active' : ''}`}
+                    className={`c-bubble ${item.radius >= 40 ? 'is-core' : ''} ${
+                      active ? 'is-active' : ''
+                    }`}
                     style={{ width: `${size}px`, height: `${size}px` }}
                     onPointerDown={(e) => startDrag(item.id, e)}
+                    onKeyDown={(e) => onBubbleKey(idx, e)}
                     onFocus={() => setSelectedId(item.id)}
                     onClick={() => setSelectedId(item.id)}
                     aria-pressed={active}
