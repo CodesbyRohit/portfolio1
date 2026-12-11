@@ -114,27 +114,110 @@ function SceneEnvironment({ onReady, isSoftware = false }) {
 }
 
 function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
-  const { camera, size, invalidate } = useThree();
+  const { camera, gl, size, invalidate } = useThree();
   const vectors = useMemo(
     () => ({
       position: new Vector3(),
       focus: new Vector3(),
       current: new Vector3(),
+      offset: new Vector3(),
     }),
     [],
   );
   const initial = useRef(true);
+  const orbit = useRef({ targetYaw: 0, targetPitch: 0, yaw: 0, pitch: 0 });
+  const drag = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    baseYaw: 0,
+    basePitch: 0,
+  });
+
+  const isMobileFixed =
+    size.width < 768 ||
+    (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
 
   useEffect(() => {
+    orbit.current.targetYaw = 0;
+    orbit.current.targetPitch = 0;
     invalidate();
   }, [stop, reduced, invalidate, size, mode]);
 
+  useEffect(() => {
+    const dom = gl.domElement;
+    if (!dom) return;
+
+    if (isMobileFixed || reduced) {
+      dom.style.touchAction = 'pan-y';
+      dom.style.cursor = 'default';
+      return;
+    }
+
+    dom.style.touchAction = 'none';
+    dom.style.cursor = 'grab';
+
+    const onDown = (e) => {
+      if (e.button !== 0 || e.pointerType === 'touch') return;
+      drag.current = {
+        active: true,
+        moved: false,
+        startX: e.clientX,
+        startY: e.clientY,
+        baseYaw: orbit.current.targetYaw,
+        basePitch: orbit.current.targetPitch,
+      };
+      dom.style.cursor = 'grabbing';
+      dom.setPointerCapture?.(e.pointerId);
+    };
+
+    const onMove = (e) => {
+      if (!drag.current.active) return;
+      const dx = e.clientX - drag.current.startX;
+      const dy = e.clientY - drag.current.startY;
+      if (Math.hypot(dx, dy) > 5) drag.current.moved = true;
+      orbit.current.targetYaw = MathUtils.clamp(drag.current.baseYaw - dx * 0.0042, -0.52, 0.52);
+      orbit.current.targetPitch = MathUtils.clamp(
+        drag.current.basePitch + dy * 0.0028,
+        -0.18,
+        0.32,
+      );
+    };
+
+    const onUp = (e) => {
+      if (!drag.current.active) return;
+      drag.current.active = false;
+      dom.style.cursor = 'grab';
+      dom.releasePointerCapture?.(e.pointerId);
+    };
+
+    const onReset = () => {
+      orbit.current.targetYaw = 0;
+      orbit.current.targetPitch = 0;
+    };
+
+    dom.addEventListener('pointerdown', onDown);
+    dom.addEventListener('pointermove', onMove);
+    dom.addEventListener('pointerup', onUp);
+    dom.addEventListener('pointercancel', onUp);
+    dom.addEventListener('dblclick', onReset);
+
+    return () => {
+      dom.removeEventListener('pointerdown', onDown);
+      dom.removeEventListener('pointermove', onMove);
+      dom.removeEventListener('pointerup', onUp);
+      dom.removeEventListener('pointercancel', onUp);
+      dom.removeEventListener('dblclick', onReset);
+    };
+  }, [gl, isMobileFixed, reduced]);
+
   useFrame((_, delta) => {
-    const { position, focus, current } = vectors;
+    const { position, focus, current, offset } = vectors;
     if (mode === 'hero') {
       position.copy(HERO_CAMERA);
       focus.copy(HERO_TARGET);
-      if (!reduced && pointer?.current) {
+      if (!reduced && !isMobileFixed && pointer?.current) {
         position.x += pointer.current.x * 0.22;
         position.y += pointer.current.y * 0.14;
       }
@@ -147,12 +230,33 @@ function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
       TOUR_CAMERA_CURVE.getPointAt(u, position);
       TOUR_TARGET_CURVE.getPointAt(u, focus);
       if (size.width / size.height < 1.15) {
-        position.z += 2.15;
-        position.y += 0.55;
+        // Carefully composed fixed mobile portrait framing
+        position.z += 2.35;
+        position.y += 0.6;
       }
     }
 
     const alpha = initial.current || reduced ? 1 : 1 - Math.exp(-5.2 * Math.min(delta, 0.12));
+
+    if (!isMobileFixed && !reduced) {
+      orbit.current.yaw = MathUtils.lerp(orbit.current.yaw, orbit.current.targetYaw, alpha);
+      orbit.current.pitch = MathUtils.lerp(orbit.current.pitch, orbit.current.targetPitch, alpha);
+
+      if (Math.abs(orbit.current.yaw) > 0.0005 || Math.abs(orbit.current.pitch) > 0.0005) {
+        offset.copy(position).sub(focus);
+        const radius = offset.length();
+        const baseAz = Math.atan2(offset.x, offset.z) + orbit.current.yaw;
+        const baseEl = Math.asin(MathUtils.clamp(offset.y / radius, -0.95, 0.95));
+        const clampedEl = MathUtils.clamp(baseEl + orbit.current.pitch, 0.12, 0.78);
+        offset.set(
+          radius * Math.cos(clampedEl) * Math.sin(baseAz),
+          radius * Math.sin(clampedEl),
+          radius * Math.cos(clampedEl) * Math.cos(baseAz),
+        );
+        position.copy(focus).add(offset);
+      }
+    }
+
     camera.position.lerp(position, alpha);
     current.lerp(focus, alpha);
     camera.lookAt(current);

@@ -253,7 +253,14 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
           </div>
         )}
         <div className="trail-note">
-          <Icon name="map" size={14} /> Scroll through the valley or choose a stop on the map.
+          <Icon name="map" size={14} />{' '}
+          <span className="trail-desktop-hint">
+            Drag sky or ground to orbit cleanly · double-click to recenter · scroll or choose a
+            stop.
+          </span>
+          <span className="trail-mobile-hint">
+            Scroll the path or choose a stop along the valley.
+          </span>
         </div>
       </div>
     </section>

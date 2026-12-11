@@ -175,6 +175,17 @@
 .trail-note {
   border-block: 1px solid var(--edge);
 }
+.trail-mobile-hint {
+  display: none;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .trail-desktop-hint {
+    display: none;
+  }
+  .trail-mobile-hint {
+    display: inline;
+  }
+}
 @media (max-width: 660px) {
   .trail {
     height: calc(100svh + 1650px);
