@@ -52,15 +52,14 @@ export default function TechPlayground({ reduced }) {
     };
   }, [filtered.length]);
 
+  const initialNodes = useMemo(
+    () => initBubbles(filtered, bounds.width, bounds.height, bounds.scale),
+    [filtered, bounds],
+  );
+
   useEffect(() => {
-    bubblesRef.current = initBubbles(filtered, bounds.width, bounds.height, bounds.scale);
-    for (const b of bubblesRef.current) {
-      const el = nodeElsRef.current[b.id];
-      if (el) {
-        el.style.transform = `translate3d(${(b.x - b.radius).toFixed(1)}px, ${(b.y - b.radius).toFixed(1)}px, 0)`;
-      }
-    }
-  }, [filtered, bounds]);
+    bubblesRef.current = initialNodes.map((b) => ({ ...b }));
+  }, [initialNodes]);
 
   useEffect(() => {
     if (reduced || listMode || !stageRef.current) return;
@@ -68,18 +67,16 @@ export default function TechPlayground({ reduced }) {
     let raf = 0;
     let last = performance.now();
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visibleRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(stage);
+    function stop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
 
     function tick(now) {
-      raf = requestAnimationFrame(tick);
       if (!visibleRef.current || document.hidden) {
-        last = now;
+        raf = 0;
         return;
       }
       const dt = (now - last) / 1000;
@@ -97,12 +94,34 @@ export default function TechPlayground({ reduced }) {
           el.style.transform = `translate3d(${(b.x - b.radius).toFixed(1)}px, ${(b.y - b.radius).toFixed(1)}px, 0)`;
         }
       }
+      raf = requestAnimationFrame(tick);
     }
 
-    raf = requestAnimationFrame(tick);
+    function syncRunState() {
+      if (visibleRef.current && !document.hidden) {
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      } else {
+        stop();
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+        syncRunState();
+      },
+      { rootMargin: '250px', threshold: 0.01 },
+    );
+    observer.observe(stage);
+    document.addEventListener('visibilitychange', syncRunState);
+
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', syncRunState);
+      stop();
     };
   }, [reduced, listMode, bounds]);
 
@@ -221,10 +240,10 @@ export default function TechPlayground({ reduced }) {
               onPointerCancel={endDrag}
               aria-label="Draggable technology bubbles"
             >
-              {filtered.map((item, idx) => {
-                const scaledR = Math.round(item.radius * bounds.scale);
-                const size = scaledR * 2;
+              {initialNodes.map((item, idx) => {
+                const size = item.radius * 2;
                 const active = selectedNode?.id === item.id;
+                const initialTransform = `translate3d(${(item.x - item.radius).toFixed(1)}px, ${(item.y - item.radius).toFixed(1)}px, 0)`;
                 return (
                   <button
                     key={item.id}
@@ -236,7 +255,7 @@ export default function TechPlayground({ reduced }) {
                     className={`c-bubble ${item.radius >= 40 ? 'is-core' : ''} ${
                       active ? 'is-active' : ''
                     }`}
-                    style={{ width: `${size}px`, height: `${size}px` }}
+                    style={{ width: `${size}px`, height: `${size}px`, transform: initialTransform }}
                     onPointerDown={(e) => startDrag(item.id, e)}
                     onKeyDown={(e) => onBubbleKey(idx, e)}
                     onFocus={() => setSelectedId(item.id)}

@@ -12,7 +12,7 @@ import {
 } from 'three';
 import { valleyHeight } from './valleyMath';
 import { RiggedGlbCharacter } from './characterPipeline';
-import { useGlbCharacterAsset } from '../hooks/useTown';
+import { useGlbCharacterAsset } from './useGlbCharacterAsset';
 
 function buildSculptedHeadGeometry() {
   const geo = new SphereGeometry(0.24, 32, 24);
