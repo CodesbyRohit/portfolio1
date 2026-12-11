@@ -39,7 +39,7 @@ export function initBubbles(items, width, height, scale = 1) {
       pinned: false,
     };
   });
-  for (let pass = 0; pass < 30; pass++) {
+  for (let pass = 0; pass < 12; pass++) {
     stepBubbles(nodes, { width: w, height: h, dt: 0.016, time: 0 });
   }
   return nodes;

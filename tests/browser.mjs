@@ -58,10 +58,16 @@ async function runCoreInteractions(page, { checkDrag = false } = {}) {
   await page.goto(base);
   await page.getByRole('heading', { name: /Building software/i }).waitFor();
   assert.equal(await page.locator('canvas').count(), 0);
-  const loadedTownOnLanding = await page.evaluate(() =>
-    performance.getEntriesByType('resource').some((e) => e.name.includes('DeveloperTown')),
+  const loaded3dOnLanding = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType('resource')
+        .some((e) => /DeveloperTown|vendor-three|vendor-r3f/i.test(e.name)) ||
+      Array.from(document.querySelectorAll('link[rel="modulepreload"], script[src]')).some((el) =>
+        /DeveloperTown|vendor-three|vendor-r3f/i.test(el.href || el.src || ''),
+      ),
   );
-  assert.equal(loadedTownOnLanding, false);
+  assert.equal(loaded3dOnLanding, false);
 
   // Verify held achievements do not leak into rendered text
   const leaked = await page.evaluate(() =>
@@ -185,14 +191,25 @@ try {
       await p.getByRole('dialog').waitFor();
       await audit(p, 'case');
       await snap(p, 'case');
-      await p.getByRole('tab', { name: 'PatchProof AI' }).click();
+      const patchTab = p.getByRole('tab', { name: 'PatchProof AI' });
+      await patchTab.click();
       await p.getByRole('dialog').getByText('Docker Sandbox', { exact: false }).waitFor();
+      assert.equal(
+        await p.evaluate(() => document.activeElement?.getAttribute('role')),
+        'tab',
+        'tab switching inside case modal must preserve tab focus',
+      );
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('dialog[open]').count(), 0);
 
       // Printable Resume modal
       await p.getByRole('button', { name: 'Résumé', exact: true }).click();
       await p.getByRole('dialog').waitFor();
+      assert.equal(
+        await p.locator('#resume-profile h1').count(),
+        0,
+        'printable profile inside modal must not inject duplicate h1',
+      );
       await p.evaluate(() => {
         window.print = () => (window.printRequested = true);
       });
@@ -214,9 +231,21 @@ try {
   await audit(town, 'town');
   await town.getByRole('button', { name: 'Collect stamp' }).click();
   await town.getByRole('button', { name: 'Stamp collected' }).waitFor();
+  await town.getByRole('button', { name: 'Open passport' }).click();
+  await town.getByRole('dialog').getByText('1 of 7 stamps collected').waitFor();
+  await town.getByRole('button', { name: 'Customize town postcard' }).click();
+  await town.getByRole('dialog').locator('canvas.postcard-canvas').waitFor();
+  await town.keyboard.press('Escape');
   await town.getByRole('button', { name: 'Switch to illustrated view' }).click();
   await town.getByRole('button', { name: 'Retry 3D' }).waitFor();
   await town.close();
+
+  // 200% zoom / narrow 640px desktop reflow check
+  const zoom = await chrome.newPage({ viewport: { width: 640, height: 450 } });
+  await zoom.goto(base);
+  await zoom.getByRole('heading', { name: /Building software/i }).waitFor();
+  await checkWidthAndImages(zoom);
+  await zoom.close();
 
   // Reduced-motion check
   const reduced = await chrome.newPage({ reducedMotion: 'reduce' });

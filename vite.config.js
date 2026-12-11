@@ -3,13 +3,17 @@ import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { staticProfile } from './scripts/static-profile.js';
+const SITE_URL = (process.env.VITE_SITE_URL || 'https://codesbyrohit.dev').replace(/\/$/, '');
+
 export default defineConfig({
   plugins: [
     react(),
     {
       name: 'static-professional-content',
       transformIndexHtml(html) {
-        return html.replace('<!--static-profile-->', staticProfile());
+        return html
+          .replace('<!--static-profile-->', staticProfile())
+          .replaceAll('https://codesbyrohit.dev', SITE_URL);
       },
     },
     {
@@ -54,8 +58,10 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'vendor-react';
+          }
           if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-three';
-          if (/[\\/]node_modules[\\/]@react-three[\\/]/.test(id)) return 'vendor-r3f';
         },
       },
     },
