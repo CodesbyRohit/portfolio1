@@ -18,18 +18,17 @@ function useCompactViewport() {
 export default function TechPlayground({ onOpenCase }) {
   const isCompact = useCompactViewport();
   const [hoveredId, setHoveredId] = useState(null);
-  const [pinnedId, setPinnedId] = useState(skillGroups[0].id);
+  const [pinnedId, setPinnedId] = useState(null);
 
-  // Desktop shows hovered or pinned category in fixed tray; Mobile uses tap-to-expand inline panels
-  const activeDesktopGroup =
-    skillGroups.find((g) => g.id === (hoveredId ?? pinnedId)) || skillGroups[0];
+  // Categories stay compact by default; underlying tools reveal on hover, focus, or tap.
+  const activeDesktopGroup = skillGroups.find((g) => g.id === (hoveredId ?? pinnedId)) || null;
 
   function handleToggleCategory(id) {
     if (isCompact) {
       setPinnedId((cur) => (cur === id ? null : id));
     } else {
       setHoveredId(id);
-      setPinnedId(id);
+      setPinnedId((cur) => (cur === id ? null : id));
     }
   }
 
@@ -38,15 +37,11 @@ export default function TechPlayground({ onOpenCase }) {
       <div className="ds-wrap">
         <header className="ds-section-head">
           <div>
-            <p className="ds-eyebrow">Engineering Stack</p>
+            <p className="ds-eyebrow">Capabilities</p>
             <h2 id="skills-heading" className="ds-section-title">
-              Core capabilities, revealed in context.
+              Core disciplines.
             </h2>
           </div>
-          <p className="ds-section-note">
-            Hover or focus a category on desktop, or tap on mobile, to inspect tools and the systems
-            they power.
-          </p>
         </header>
 
         <div className="ds-skills-stage" onMouseLeave={() => setHoveredId(null)}>
@@ -70,7 +65,6 @@ export default function TechPlayground({ onOpenCase }) {
                     }}
                     onClick={() => handleToggleCategory(group.id)}
                   >
-                    <span className="ds-skill-count">{group.items.length} tools</span>
                     <strong>{group.title}</strong>
                     <span>{group.summary}</span>
                   </button>
@@ -87,11 +81,19 @@ export default function TechPlayground({ onOpenCase }) {
 
           {!isCompact && (
             <div id="skill-desktop-tray" className="ds-skill-tray" aria-live="polite">
-              <div className="ds-skill-tray-head">
-                <strong>{activeDesktopGroup.title}</strong>
-                <span>{activeDesktopGroup.summary}</span>
-              </div>
-              <SkillItemsList items={activeDesktopGroup.items} onOpenCase={onOpenCase} />
+              {activeDesktopGroup ? (
+                <>
+                  <div className="ds-skill-tray-head">
+                    <strong>{activeDesktopGroup.title}</strong>
+                    <span>{activeDesktopGroup.summary}</span>
+                  </div>
+                  <SkillItemsList items={activeDesktopGroup.items} onOpenCase={onOpenCase} />
+                </>
+              ) : (
+                <p className="ds-skill-placeholder">
+                  Hover, focus, or select a category above to inspect tools and applied systems.
+                </p>
+              )}
             </div>
           )}
         </div>

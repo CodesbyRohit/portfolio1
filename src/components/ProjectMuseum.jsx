@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon';
 import { archiveProjects, featuredProjects } from '../data/portfolio';
-import { projectScreenshots } from '../assets/projects';
 
 export default function ProjectMuseum({ onOpenCase }) {
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -13,91 +12,78 @@ export default function ProjectMuseum({ onOpenCase }) {
           <div>
             <p className="ds-eyebrow">Selected Work</p>
             <h2 id="projects-heading" className="ds-section-title">
-              Five systems, open from summary to source lines.
+              Four flagship systems.
             </h2>
           </div>
-          <p className="ds-section-note">
-            Open any case study for architecture diagrams, trade-offs, verified test results, and
-            known limitations.
-          </p>
         </header>
 
         <div className="ds-project-list">
-          {featuredProjects.map((proj) => {
-            const shot = projectScreenshots[proj.screenshotKey];
-            return (
-              <article key={proj.id} id={`exhibit-${proj.id}`} className="ds-project-row">
-                <button
-                  type="button"
-                  className="ds-project-thumb"
-                  onClick={() => onOpenCase(proj.id)}
-                  aria-label={`Open ${proj.name} case study`}
-                >
-                  <img
-                    src={shot}
-                    width="1200"
-                    height="750"
-                    loading="lazy"
-                    decoding="async"
-                    alt={proj.screenshotAlt}
-                  />
-                </button>
+          {featuredProjects.map((proj) => (
+            <article key={proj.id} id={`exhibit-${proj.id}`} className="ds-project-row">
+              <div className="ds-project-idcol">
+                <span className="ds-project-idx">{proj.index}</span>
+                <h3>{proj.name}</h3>
+                <p className="ds-project-sub">{proj.subtitle}</p>
+              </div>
 
-                <div className="ds-project-body">
-                  <div className="ds-project-top">
-                    <span className="ds-project-idx">{proj.index}</span>
-                    <span className="ds-project-stack">{proj.stack.slice(0, 4).join(' · ')}</span>
+              <div className="ds-project-body">
+                <dl className="ds-project-facts">
+                  <div>
+                    <dt>Problem</dt>
+                    <dd>{proj.problem}</dd>
                   </div>
+                  <div>
+                    <dt>Contribution</dt>
+                    <dd>{proj.contribution}</dd>
+                  </div>
+                  <div>
+                    <dt>Outcome</dt>
+                    <dd>{proj.results}</dd>
+                  </div>
+                </dl>
 
-                  <h3>{proj.name}</h3>
-                  <p className="ds-project-sub">{proj.subtitle}</p>
-                  <p className="ds-project-role">{proj.role}</p>
-
-                  <div className="ds-project-links">
-                    <button
-                      type="button"
-                      className="ds-btn ds-btn-dark"
-                      onClick={() => onOpenCase(proj.id)}
-                    >
-                      Read case study <Icon name="arrow" size={15} />
-                    </button>
+                <div className="ds-project-links">
+                  <button
+                    type="button"
+                    className="ds-btn ds-btn-dark"
+                    onClick={() => onOpenCase(proj.id)}
+                  >
+                    Case study <Icon name="arrow" size={15} />
+                  </button>
+                  <a
+                    className="ds-link-inline"
+                    href={proj.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <Icon name="up" size={14} />
+                  </a>
+                  {proj.demo && (
                     <a
                       className="ds-link-inline"
-                      href={proj.repo}
+                      href={proj.demo}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      GitHub <Icon name="up" size={14} />
+                      Live demo <Icon name="up" size={14} />
                     </a>
-                    {proj.demo && (
-                      <a
-                        className="ds-link-inline"
-                        href={proj.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Live demo <Icon name="up" size={14} />
-                      </a>
-                    )}
-                  </div>
+                  )}
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </article>
+          ))}
         </div>
 
         <div className="ds-archive-wrap" id="archive">
           <div className="ds-archive-bar">
-            <h3>Additional systems</h3>
+            <h3>Project archive</h3>
             <button
               type="button"
               className="ds-btn ds-btn-outline"
               aria-expanded={archiveOpen}
               onClick={() => setArchiveOpen((v) => !v)}
             >
-              {archiveOpen
-                ? 'Hide additional systems'
-                : `Show more builds (${archiveProjects.length})`}
+              {archiveOpen ? 'Hide archive' : `Browse archive (${archiveProjects.length})`}
             </button>
           </div>
 
@@ -109,14 +95,6 @@ export default function ProjectMuseum({ onOpenCase }) {
                   <p className="ds-archive-sub">{item.subtitle}</p>
                   <p>{item.summary}</p>
                   <div className="ds-archive-links">
-                    <a href={item.repo} target="_blank" rel="noopener noreferrer">
-                      Repository <Icon name="up" size={14} />
-                    </a>
-                    {item.demo && (
-                      <a href={item.demo} target="_blank" rel="noopener noreferrer">
-                        Live demo <Icon name="up" size={14} />
-                      </a>
-                    )}
                     {item.caseStudyId && (
                       <button
                         type="button"
@@ -125,6 +103,14 @@ export default function ProjectMuseum({ onOpenCase }) {
                       >
                         Case study →
                       </button>
+                    )}
+                    <a href={item.repo} target="_blank" rel="noopener noreferrer">
+                      Repository <Icon name="up" size={14} />
+                    </a>
+                    {item.demo && (
+                      <a href={item.demo} target="_blank" rel="noopener noreferrer">
+                        Live demo <Icon name="up" size={14} />
+                      </a>
                     )}
                   </div>
                 </article>

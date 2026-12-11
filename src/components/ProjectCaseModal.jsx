@@ -1,16 +1,47 @@
 import { useState } from 'react';
 import Icon from './Icon';
-import { featuredProjects } from '../data/portfolio';
+import { archiveProjects, featuredProjects } from '../data/portfolio';
 import { projects as townProjects } from '../data/town';
 import { projectScreenshots } from '../assets/projects';
 
 export default function ProjectCaseModal({ initialId = 'blastradius', onSelectProject }) {
   const [shareNote, setShareNote] = useState('');
 
+  const archivedCases = archiveProjects.filter((item) => Boolean(item.caseStudyId));
+  const seenIds = new Set([
+    ...featuredProjects.map((p) => p.id),
+    ...archivedCases.map((p) => p.id),
+  ]);
+
   const allCases = [
     ...featuredProjects,
+    ...archivedCases.map((ap) => {
+      if (ap.problem) return ap;
+      const tp = townProjects.find((item) => item.id === ap.caseStudyId);
+      if (!tp) return ap;
+      return {
+        id: tp.id,
+        index: 'ARC',
+        name: tp.name,
+        subtitle: tp.subtitle,
+        summary: tp.summary,
+        problem: tp.case.find(([k]) => k === 'Problem')?.[1] || '',
+        engineeringSolution: tp.case.find(([k]) => k === 'Solution')?.[1] || '',
+        architectureDetail: tp.case.find(([k]) => k === 'Architecture')?.[1] || '',
+        decisions: [tp.case.find(([k]) => k === 'Technical decisions')?.[1] || ''].filter(Boolean),
+        challenges: tp.case.find(([k]) => k === 'Implementation')?.[1] || '',
+        results: tp.case.find(([k]) => k === 'Verified outcomes')?.[1] || '',
+        limitations: tp.case.find(([k]) => k === 'Limitations')?.[1] || '',
+        stack: tp.stack,
+        repo: tp.repo,
+        demo: tp.demo,
+        screenshotKey: ap.screenshotKey || (tp.id === 'urbanbreathe' ? 'urbanbreathe' : null),
+        screenshotAlt: ap.screenshotAlt || `${tp.name} application interface`,
+        sources: tp.sources,
+      };
+    }),
     ...townProjects
-      .filter((tp) => !featuredProjects.some((fp) => fp.id === tp.id))
+      .filter((tp) => !seenIds.has(tp.id))
       .map((tp) => ({
         id: tp.id,
         index: 'ARC',

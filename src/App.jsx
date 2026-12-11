@@ -119,10 +119,9 @@ export default function App() {
   };
 
   const navLinks = [
-    ['Town', '#explore-world'],
     ['Work', '#work'],
-    ['Skills', '#skills'],
-    ['Milestones', '#about'],
+    ['Capabilities', '#skills'],
+    ['Town', '#explore-world'],
     ['Contact', '#contact'],
   ];
 
@@ -150,9 +149,6 @@ export default function App() {
                   {label}
                 </a>
               ))}
-              <a className="ds-nav-town" href="#town/gate" onClick={() => setMenuOpen(false)}>
-                3D Town
-              </a>
               <button type="button" className="ds-nav-resume" onClick={() => modalOpen('resume')}>
                 Résumé
               </button>
@@ -191,9 +187,9 @@ export default function App() {
         ) : (
           <>
             <HeroSection onOpenResume={() => modalOpen('resume')} />
-            <TownInviteSection onOpenPostcard={() => modalOpen('postcard')} />
             <ProjectMuseum onOpenCase={(id) => modalOpen(`case/${id}`)} />
             <TechPlayground onOpenCase={(id) => modalOpen(`case/${id}`)} />
+            <TownInviteSection onOpenPostcard={() => modalOpen('postcard')} />
             <ContactSection onOpenResume={() => modalOpen('resume')} />
           </>
         )}

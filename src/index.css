@@ -440,28 +440,6 @@ button {
   max-width: 46ch;
 }
 
-.ds-town-stops {
-  margin-top: var(--s-3);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.ds-stop-pill {
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--slate-edge);
-  border-radius: 4px;
-  color: var(--ink-light);
-}
-
-.ds-stop-pill:hover {
-  border-color: var(--accent-on-slate);
-  color: var(--accent-on-slate);
-}
-
 .ds-town-actions {
   margin-top: var(--s-4);
   display: flex;
@@ -491,14 +469,6 @@ button {
   object-fit: cover;
 }
 
-.ds-town-badge {
-  display: block;
-  padding: 10px 14px;
-  font-size: 13px;
-  color: var(--ink-light-muted);
-  border-top: 1px solid var(--slate-edge);
-}
-
 /* Shared Section Header */
 .ds-section-head {
   display: flex;
@@ -516,7 +486,11 @@ button {
   color: var(--ink-muted);
 }
 
-/* Band 3: Selected Work (Progressive Disclosure) */
+/* Band 2: Flagship Systems (Progressive Disclosure) */
+.ds-projects {
+  border-top: 1px solid var(--paper-edge);
+}
+
 .ds-project-list {
   display: grid;
 }
@@ -525,67 +499,55 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
   gap: clamp(21px, 4vw, 55px);
-  align-items: center;
+  align-items: start;
   padding-block: clamp(28px, 4vw, 44px);
   border-bottom: 1px solid var(--paper-edge);
 }
 
-.ds-project-thumb {
-  display: block;
-  padding: 0;
-  border: 1px solid var(--paper-edge);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--paper-soft);
-}
-
-.ds-project-thumb img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.25s ease;
-}
-
-.ds-project-thumb:hover img {
-  transform: scale(1.02);
-}
-
-.ds-project-top {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
+.ds-project-idx {
+  display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.ds-project-idx {
+  letter-spacing: 0.1em;
   color: var(--accent-ink);
 }
 
-.ds-project-stack {
-  color: var(--ink-muted);
-}
-
-.ds-project-body h3 {
+.ds-project-idcol h3 {
   margin-top: 6px;
   font-size: clamp(26px, 2.5vw, 34px);
 }
 
 .ds-project-sub {
-  margin-top: 6px;
-  font-size: 16px;
-  color: var(--ink);
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-muted);
+  max-width: 34ch;
 }
 
-.ds-project-role {
-  margin-top: 8px;
-  font-size: 14px;
+.ds-project-facts {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ds-project-facts > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+}
+
+.ds-project-facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--ink-muted);
+}
+
+.ds-project-facts dd {
+  font-size: 15px;
+  color: var(--ink);
 }
 
 .ds-project-links {
@@ -706,18 +668,6 @@ button {
   color: var(--ink-light);
 }
 
-.ds-skill-count {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-}
-
-.ds-skill-cat.is-active .ds-skill-count {
-  color: var(--accent-on-slate);
-}
-
 .ds-skill-cat strong {
   font-family: var(--heading);
   font-size: 19px;
@@ -732,14 +682,22 @@ button {
   color: var(--ink-light-muted);
 }
 
-/* Stabilized desktop tray prevents CLS and accidental hover drops */
+/* Stabilized desktop tray prevents CLS and reveals tools cleanly on demand */
 .ds-skill-tray {
   margin-top: var(--s-3);
-  min-height: 176px;
+  min-height: 164px;
   padding: var(--s-3);
   border: 1px solid var(--paper-edge);
   border-radius: 6px;
   background: var(--paper-soft);
+  display: grid;
+  align-content: center;
+}
+
+.ds-skill-placeholder {
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-align: center;
 }
 
 .ds-skill-tray-head {
@@ -853,14 +811,6 @@ button {
 .ds-milestone-row > div {
   display: grid;
   gap: 2px;
-}
-
-.ds-milestone-cat {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-on-slate);
 }
 
 .ds-milestone-row strong {
@@ -1204,10 +1154,6 @@ dialog h3 {
   .ds-medallion {
     width: min(280px, 78vw);
   }
-
-  .ds-skill-carousel {
-    grid-auto-columns: minmax(220px, 72%);
-  }
 }
 
 @media (max-width: 720px) {
@@ -1242,8 +1188,13 @@ dialog h3 {
 
   .ds-archive-grid,
   .ds-skill-grid,
+  .ds-project-facts > div,
   .postcard-fields {
     grid-template-columns: 1fr;
+  }
+
+  .ds-project-facts > div {
+    gap: 2px;
   }
 
   .ds-skill-inline-panel {

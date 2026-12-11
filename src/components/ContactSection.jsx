@@ -7,14 +7,13 @@ export default function ContactSection({ onOpenResume }) {
       <div className="ds-wrap">
         <div className="ds-about-ledger-grid" id="achievements">
           <div className="ds-about-col">
-            <p className="ds-eyebrow ds-eyebrow-light">Background &amp; Standards</p>
+            <p className="ds-eyebrow ds-eyebrow-light">Credentials</p>
             <h2 id="milestones-heading" className="ds-section-title">
-              Grounded in reproducible proof.
+              Verified records.
             </h2>
             <p className="ds-closing-lead">
-              I’m a Computer Engineering student at {person.school}. Across static graph analysis,
-              containerized patch testing, encrypted health stores, and offline workflows, I keep
-              verifiable evidence ahead of ungrounded automation.
+              {person.degree} at {person.school}. Every recognition listed links directly to its
+              public organizer or CI source.
             </p>
           </div>
 
@@ -22,7 +21,6 @@ export default function ContactSection({ onOpenResume }) {
             {credibilityHighlights.map((item) => (
               <li key={item.id} className="ds-milestone-row">
                 <div>
-                  <span className="ds-milestone-cat">{item.category}</span>
                   <strong>{item.headline}</strong>
                   <span className="ds-milestone-sub">{item.subhead}</span>
                 </div>
