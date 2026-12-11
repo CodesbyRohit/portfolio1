@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { staticProfile } from './scripts/static-profile.js';
@@ -44,5 +44,20 @@ export default defineConfig({
     },
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { target: 'es2020', chunkSizeWarningLimit: 1050 },
+  define: {
+    'import.meta.env.VITE_ROHIT_GLB_URL': JSON.stringify(
+      existsSync('public/models/rohit.glb') ? '/models/rohit.glb' : '',
+    ),
+  },
+  build: {
+    target: 'es2020',
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-three';
+          if (/[\\/]node_modules[\\/]@react-three[\\/]/.test(id)) return 'vendor-r3f';
+        },
+      },
+    },
+  },
 });

@@ -50,20 +50,55 @@ export function CuriosityLibrary({ textures, onPick }) {
       <mesh position={[0, 1.48, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.65, 2.15, 2.7]} />
         <meshStandardMaterial
-          color="#efe0c3"
+          color="#ead9b9"
           map={textures.stucco.map}
           bumpMap={textures.stucco.bumpMap}
-          bumpScale={0.04}
-          roughness={0.85}
+          bumpScale={0.07}
+          roughness={0.87}
         />
       </mesh>
+      {[-1.78, 1.78].map((cx) =>
+        [-1.31, 1.31].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.48, cz]} castShadow>
+            <boxGeometry args={[0.14, 2.16, 0.14]} />
+            <meshStandardMaterial color="#7b5133" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 2.5, 1.32]} castShadow>
+        <boxGeometry args={[3.72, 0.13, 0.14]} />
+        <meshStandardMaterial color="#70482b" map={textures.wood.map} roughness={0.85} />
+      </mesh>
       <mesh geometry={gableGeo} position={[0, 2.54, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#efe0c3" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial color="#ead9b9" map={textures.stucco.map} roughness={0.87} />
       </mesh>
 
-      {/* Deep slate-blue library roof with terracotta ridge */}
+      {/* Deep slate-blue library roof with terracotta ridge & octagonal reading cupola */}
       <group position={[0, 2.54, 0]}>
         <BarrelRoof width={4.15} depth={3.25} pitch={0.5} color="#4d6873" textures={textures} />
+      </group>
+      <group position={[0, 3.45, -0.15]}>
+        <mesh position={[0, 0.14, 0]} castShadow>
+          <cylinderGeometry args={[0.42, 0.48, 0.24, 8]} />
+          <meshStandardMaterial color="#4d6873" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, 0.4, 0]}>
+          <cylinderGeometry args={[0.32, 0.32, 0.34, 8]} />
+          <meshStandardMaterial
+            color="#ffe3a4"
+            emissive="#ffb648"
+            emissiveIntensity={1.2}
+            roughness={0.28}
+          />
+        </mesh>
+        <mesh position={[0, 0.72, 0]} castShadow>
+          <coneGeometry args={[0.46, 0.36, 8]} />
+          <meshStandardMaterial color="#445d68" roughness={0.72} />
+        </mesh>
+        <mesh position={[0, 0.94, 0]} castShadow>
+          <sphereGeometry args={[0.06, 8, 6]} />
+          <meshStandardMaterial color="#dca94f" metalness={0.72} roughness={0.28} />
+        </mesh>
       </group>
 
       {/* Warm glowing rose clerestory window in the gable */}
@@ -91,7 +126,15 @@ export function CuriosityLibrary({ textures, onPick }) {
         </mesh>
       </group>
 
-      {/* Arched mahogany double doors */}
+      {/* Hanging Library signboard over arched mahogany double doors */}
+      <mesh position={[0, 2.24, 1.46]} castShadow>
+        <boxGeometry args={[1.18, 0.36, 0.06]} />
+        <meshStandardMaterial color="#6e4429" map={textures.wood.map} roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 2.24, 1.495]}>
+        <planeGeometry args={[1.1, 0.3]} />
+        <meshStandardMaterial map={textures.librarySign} roughness={0.72} />
+      </mesh>
       <group position={[0, 1.15, 1.38]}>
         <mesh castShadow>
           <boxGeometry args={[1.22, 1.75, 0.14]} />
@@ -111,11 +154,26 @@ export function CuriosityLibrary({ textures, onPick }) {
         ))}
       </group>
 
-      {/* Tall warm study windows on left & right */}
+      {/* Tall warm study windows + exterior reading shelf filled with bound volumes */}
       <FlowerWindowBox position={[-1.24, 1.48, 1.38]} textures={textures} />
       <FlowerWindowBox position={[1.24, 1.48, 1.38]} textures={textures} />
       <Lantern position={[-0.78, 1.88, 1.48]} textures={textures} />
       <Lantern position={[0.78, 1.88, 1.48]} textures={textures} />
+
+      <group position={[1.38, 0.44, 1.56]}>
+        <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.76, 0.92, 0.28]} />
+          <meshStandardMaterial color="#7b5031" map={textures.wood.map} roughness={0.84} />
+        </mesh>
+        {[0.24, 0.56].map((sy, rowIdx) =>
+          ['#b54d38', '#3c6878', '#d49d46', '#4c7556', '#7a4e6d', '#c26c42'].map((bc, bi) => (
+            <mesh key={`${rowIdx}-${bi}`} position={[-0.24 + bi * 0.095, sy, 0.05]} castShadow>
+              <boxGeometry args={[0.072, 0.22, 0.18]} />
+              <meshStandardMaterial color={bc} roughness={0.78} />
+            </mesh>
+          )),
+        )}
+      </group>
 
       {/* Outdoor reading table with open manuscript folio & brass banker lamp */}
       <group position={[-1.35, 0.02, 2.08]}>
@@ -163,13 +221,6 @@ export function AchievementPark({ textures, onPick }) {
   const x = STOP_CENTERS.park;
   const z = -0.45;
   const y = valleyHeight(x, z);
-  const plazaCobble = useMemo(() => {
-    const tex = textures.cobble.map.clone();
-    tex.repeat.set(3.5, 3.5);
-    tex.needsUpdate = true;
-    return tex;
-  }, [textures]);
-  useEffect(() => () => plazaCobble.dispose(), [plazaCobble]);
 
   return (
     <group
@@ -181,54 +232,107 @@ export function AchievementPark({ textures, onPick }) {
         }
       }}
     >
-      {/* Sandstone cobblestone medallion terrace */}
+      {/* Sandstone radial flagstone medallion terrace */}
       <mesh position={[0, 0.1, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[2.75, 2.9, 0.22, 24]} />
-        <meshStandardMaterial color="#d2c6a9" map={plazaCobble} roughness={0.86} />
+        <cylinderGeometry args={[2.78, 2.92, 0.2, 32]} />
+        <meshStandardMaterial color="#9c937c" map={textures.rock.map} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.21, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[2.72, 36]} />
+        <meshStandardMaterial
+          map={textures.plazaStone.map}
+          bumpMap={textures.plazaStone.bumpMap}
+          bumpScale={0.05}
+          roughness={0.84}
+        />
       </mesh>
       <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <torusGeometry args={[2.72, 0.1, 8, 28]} />
         <meshStandardMaterial color="#a89e86" map={textures.rock.map} roughness={0.88} />
       </mesh>
 
-      {/* Commemorative sandstone & brass milestone pavilion arch */}
+      {/* Commemorative sandstone & teak pergola milestone pavilion */}
       <group position={[0, 0.22, -0.65]}>
         <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.45, 0.36, 1.15]} />
+          <boxGeometry args={[2.55, 0.36, 1.25]} />
           <meshStandardMaterial color="#b7ac93" map={textures.rock.map} roughness={0.88} />
         </mesh>
         {[-0.88, 0.88].map((px) => (
           <group key={px} position={[px, 1.28, 0]}>
+            <mesh position={[0, -0.88, 0]} castShadow>
+              <boxGeometry args={[0.46, 0.16, 0.46]} />
+              <meshStandardMaterial color="#c4b89f" map={textures.rock.map} roughness={0.86} />
+            </mesh>
             <mesh castShadow receiveShadow>
-              <cylinderGeometry args={[0.18, 0.22, 1.9, 12]} />
+              <cylinderGeometry args={[0.17, 0.21, 1.88, 12]} />
               <meshStandardMaterial color="#e6d6b5" map={textures.stucco.map} roughness={0.82} />
+            </mesh>
+            <mesh position={[0, 0.92, 0]} castShadow>
+              <boxGeometry args={[0.44, 0.14, 0.44]} />
+              <meshStandardMaterial color="#c4b89f" map={textures.rock.map} roughness={0.86} />
             </mesh>
             <Lantern position={[0, 0.45, 0.28]} textures={textures} />
           </group>
         ))}
-        {/* Carved lintel & brass laurel crest */}
+        {/* Carved lintel, teak pergola rafters & brass laurel crest */}
         <mesh position={[0, 2.32, 0]} castShadow>
-          <boxGeometry args={[2.35, 0.34, 0.56]} />
+          <boxGeometry args={[2.45, 0.32, 0.56]} />
           <meshStandardMaterial color="#ded0b2" map={textures.stucco.map} roughness={0.82} />
         </mesh>
-        <mesh position={[0, 2.66, 0]} castShadow>
+        {[-1.08, -0.54, 0, 0.54, 1.08].map((rx, ri) => (
+          <mesh key={ri} position={[rx, 2.52, 0.04]} castShadow>
+            <boxGeometry args={[0.11, 0.12, 1.15]} />
+            <meshStandardMaterial color="#7e5333" map={textures.wood.map} roughness={0.84} />
+          </mesh>
+        ))}
+        <mesh position={[0, 2.74, 0]} castShadow>
           <cylinderGeometry args={[0.16, 0.72, 0.36, 4]} />
           <meshStandardMaterial color="#bd6340" roughness={0.8} />
         </mesh>
-        <mesh position={[0, 2.32, 0.3]}>
+        <mesh position={[0, 2.32, 0.32]}>
           <torusGeometry args={[0.24, 0.045, 8, 20]} />
           <meshStandardMaterial color="#d8a852" metalness={0.75} roughness={0.28} />
         </mesh>
+        {/* Flowering creeper clusters draped across the pavilion rafters */}
+        {[
+          [-0.96, 2.58, 0.35, '#df728f'],
+          [-0.65, 2.55, 0.42, '#f0b858'],
+          [0.68, 2.56, 0.42, '#df728f'],
+          [0.98, 2.58, 0.35, '#e6849d'],
+        ].map(([vx, vy, vz, vc], vi) => (
+          <mesh key={vi} position={[vx, vy, vz]} castShadow>
+            <sphereGeometry args={[0.14, 8, 6]} />
+            <meshStandardMaterial color={vc} roughness={0.78} />
+          </mesh>
+        ))}
         {/* Central engraved brass plaque stele */}
         <mesh position={[0, 1.02, 0]} castShadow>
           <boxGeometry args={[0.78, 1.35, 0.24]} />
           <meshStandardMaterial color="#c4b89f" map={textures.rock.map} roughness={0.85} />
         </mesh>
         <mesh position={[0, 1.12, 0.13]}>
-          <boxGeometry args={[0.56, 0.72, 0.03]} />
-          <meshStandardMaterial color="#d6a754" metalness={0.68} roughness={0.34} />
+          <planeGeometry args={[0.58, 0.74]} />
+          <meshStandardMaterial map={textures.brassPlaque} metalness={0.45} roughness={0.38} />
         </mesh>
       </group>
+
+      {/* Low stone terrace lighting bollards */}
+      {[-2.25, 2.25].map((bx, bi) => (
+        <group key={bi} position={[bx, 0.22, 1.35]}>
+          <mesh position={[0, 0.28, 0]} castShadow>
+            <cylinderGeometry args={[0.11, 0.13, 0.56, 8]} />
+            <meshStandardMaterial color="#aba18a" map={textures.rock.map} roughness={0.86} />
+          </mesh>
+          <mesh position={[0, 0.62, 0]}>
+            <cylinderGeometry args={[0.08, 0.08, 0.14, 8]} />
+            <meshStandardMaterial color="#ffe4a4" emissive="#ffb449" emissiveIntensity={1.25} />
+          </mesh>
+          <mesh position={[0, 0.74, 0]}>
+            <coneGeometry args={[0.13, 0.1, 8]} />
+            <meshStandardMaterial color="#423c36" roughness={0.6} />
+          </mesh>
+        </group>
+      ))}
 
       {/* Two celebratory park benches */}
       {[-1.55, 1.55].map((bx, i) => (
@@ -300,10 +404,24 @@ export function CommunityCafe({ textures, onPick }) {
       {/* Cream & warm cedar café walls */}
       <mesh position={[0, 1.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.35, 1.9, 2.55]} />
-        <meshStandardMaterial color="#f6e7cb" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial
+          color="#f0e1c2"
+          map={textures.stucco.map}
+          bumpMap={textures.stucco.bumpMap}
+          bumpScale={0.07}
+          roughness={0.87}
+        />
       </mesh>
+      {[-1.63, 1.63].map((cx) =>
+        [-1.23, 1.23].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.28, cz]} castShadow>
+            <boxGeometry args={[0.13, 1.92, 0.13]} />
+            <meshStandardMaterial color="#7d5232" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
       <mesh geometry={gableGeo} position={[0, 2.22, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f6e7cb" map={textures.stucco.map} roughness={0.85} />
+        <meshStandardMaterial color="#f0e1c2" map={textures.stucco.map} roughness={0.87} />
       </mesh>
 
       {/* Terracotta café roof */}
@@ -311,7 +429,7 @@ export function CommunityCafe({ textures, onPick }) {
         <BarrelRoof width={3.85} depth={3.05} pitch={0.44} color="#c1613d" textures={textures} />
       </group>
 
-      {/* Striped terracotta & cream scalloped awning */}
+      {/* Striped terracotta & cream scalloped awning + warm festoon café string bulbs */}
       <group position={[0, 1.88, 1.62]} rotation={[0.32, 0, 0]}>
         {[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((ax, i) => (
           <mesh key={i} position={[ax, 0, 0]} castShadow>
@@ -320,6 +438,17 @@ export function CommunityCafe({ textures, onPick }) {
           </mesh>
         ))}
       </group>
+      {Array.from({ length: 7 }, (_, bi) => {
+        const t = bi / 6;
+        const bx = -1.35 + t * 2.7;
+        const sag = Math.sin(t * Math.PI) * 0.16;
+        return (
+          <mesh key={bi} position={[bx, 2.12 - sag, 1.44]}>
+            <sphereGeometry args={[0.048, 8, 6]} />
+            <meshStandardMaterial color="#ffe5a3" emissive="#ffb347" emissiveIntensity={1.45} />
+          </mesh>
+        );
+      })}
 
       {/* Warm espresso counter window & café door */}
       <group position={[-0.68, 1.0, 1.3]}>
@@ -336,8 +465,20 @@ export function CommunityCafe({ textures, onPick }) {
       <Lantern position={[-1.32, 1.72, 1.42]} textures={textures} light />
       <Lantern position={[1.32, 1.72, 1.42]} textures={textures} />
 
-      {/* Two outdoor bistro tables with tiny ceramic coffee cups */}
-      {[-0.9, 0.95].map((tx, idx) => (
+      {/* Wooden chalkboard café menu stand */}
+      <group position={[-1.56, 0.36, 1.85]} rotation={[0, 0.28, 0]}>
+        <mesh position={[0, 0.42, 0]} rotation={[-0.14, 0, 0]} castShadow>
+          <boxGeometry args={[0.56, 0.72, 0.06]} />
+          <meshStandardMaterial color="#7c5233" map={textures.wood.map} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.42, 0.036]} rotation={[-0.14, 0, 0]}>
+          <planeGeometry args={[0.48, 0.62]} />
+          <meshStandardMaterial map={textures.cafeSign} roughness={0.78} />
+        </mesh>
+      </group>
+
+      {/* Outdoor bistro tables with bentwood café chairs & ceramic cups */}
+      {[-0.86, 0.96].map((tx, idx) => (
         <group key={idx} position={[tx, 0.36, 2.02]}>
           <mesh position={[0, 0.32, 0]} castShadow>
             <cylinderGeometry args={[0.05, 0.07, 0.64, 8]} />
@@ -347,7 +488,24 @@ export function CommunityCafe({ textures, onPick }) {
             <cylinderGeometry args={[0.38, 0.38, 0.05, 16]} />
             <meshStandardMaterial color="#9c6a42" map={textures.wood.map} roughness={0.8} />
           </mesh>
-          {/* Ceramic coffee cup + saucer */}
+          {/* Paired bistro chairs so guests can pull up a chair */}
+          {[-0.54, 0.54].map((cx, ci) => (
+            <group key={ci} position={[cx, 0, 0.04]} rotation={[0, ci === 0 ? 1.35 : -1.35, 0]}>
+              <mesh position={[0, 0.36, 0]} castShadow>
+                <cylinderGeometry args={[0.19, 0.19, 0.045, 12]} />
+                <meshStandardMaterial color="#875938" map={textures.wood.map} roughness={0.82} />
+              </mesh>
+              <mesh position={[0, 0.18, 0]} castShadow>
+                <cylinderGeometry args={[0.035, 0.05, 0.36, 6]} />
+                <meshStandardMaterial color="#3a3834" metalness={0.45} roughness={0.55} />
+              </mesh>
+              <mesh position={[0, 0.56, -0.14]} rotation={[-0.12, 0, 0]} castShadow>
+                <boxGeometry args={[0.32, 0.34, 0.04]} />
+                <meshStandardMaterial color="#875938" map={textures.wood.map} roughness={0.82} />
+              </mesh>
+            </group>
+          ))}
+          {/* Ceramic coffee cups + saucer */}
           <mesh position={[0.08, 0.69, 0.04]}>
             <cylinderGeometry args={[0.075, 0.05, 0.02, 12]} />
             <meshStandardMaterial color="#fcf7ec" roughness={0.35} />
@@ -355,6 +513,10 @@ export function CommunityCafe({ textures, onPick }) {
           <mesh position={[0.08, 0.73, 0.04]}>
             <cylinderGeometry args={[0.045, 0.036, 0.06, 12]} />
             <meshStandardMaterial color="#fcf7ec" roughness={0.3} />
+          </mesh>
+          <mesh position={[-0.12, 0.69, -0.05]}>
+            <cylinderGeometry args={[0.085, 0.06, 0.02, 12]} />
+            <meshStandardMaterial color="#f5e6c8" roughness={0.4} />
           </mesh>
         </group>
       ))}
@@ -367,13 +529,6 @@ export function FriendshipPlaza({ textures, reduced, onPick }) {
   const z = 0.25;
   const y = valleyHeight(x, z);
   const armillaryRef = useRef();
-  const plazaCobble = useMemo(() => {
-    const tex = textures.cobble.map.clone();
-    tex.repeat.set(4.5, 4.5);
-    tex.needsUpdate = true;
-    return tex;
-  }, [textures]);
-  useEffect(() => () => plazaCobble.dispose(), [plazaCobble]);
 
   useFrame(({ clock }) => {
     if (!reduced && armillaryRef.current) {
@@ -393,10 +548,19 @@ export function FriendshipPlaza({ textures, reduced, onPick }) {
         }
       }}
     >
-      {/* Circular cobblestone amphitheater plaza */}
+      {/* Circular radial flagstone amphitheater plaza */}
       <mesh position={[0, 0.12, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[3.35, 3.55, 0.26, 32]} />
-        <meshStandardMaterial color="#d4c7a9" map={plazaCobble} roughness={0.85} />
+        <cylinderGeometry args={[3.38, 3.58, 0.24, 36]} />
+        <meshStandardMaterial color="#9e957f" map={textures.rock.map} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.25, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[3.32, 40]} />
+        <meshStandardMaterial
+          map={textures.plazaStone.map}
+          bumpMap={textures.plazaStone.bumpMap}
+          bumpScale={0.05}
+          roughness={0.84}
+        />
       </mesh>
       <mesh position={[0, 0.26, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <torusGeometry args={[3.32, 0.11, 8, 36]} />
@@ -414,21 +578,41 @@ export function FriendshipPlaza({ textures, reduced, onPick }) {
           <meshStandardMaterial color="#c6ba9f" roughness={0.85} />
         </mesh>
         <group ref={armillaryRef} position={[0, 1.38, 0]}>
-          {/* Stylized globe core */}
+          {/* Stylized world-continent armillary globe core */}
           <mesh castShadow>
-            <sphereGeometry args={[0.26, 16, 12]} />
-            <meshStandardMaterial color="#588ea8" roughness={0.45} metalness={0.2} />
+            <sphereGeometry args={[0.28, 22, 16]} />
+            <meshStandardMaterial map={textures.worldGlobe} roughness={0.42} metalness={0.18} />
           </mesh>
           {/* Brass meridian rings */}
           <mesh rotation={[0.35, 0, 0]}>
-            <torusGeometry args={[0.36, 0.028, 8, 28]} />
+            <torusGeometry args={[0.38, 0.028, 8, 28]} />
             <meshStandardMaterial color="#dca94f" metalness={0.75} roughness={0.28} />
           </mesh>
           <mesh rotation={[0, 0.65, Math.PI / 2]}>
-            <torusGeometry args={[0.42, 0.026, 8, 28]} />
+            <torusGeometry args={[0.44, 0.026, 8, 28]} />
             <meshStandardMaterial color="#dca94f" metalness={0.75} roughness={0.28} />
           </mesh>
         </group>
+      </group>
+
+      {/* Vintage terracotta & brass Developer Postcard mailbox */}
+      <group position={[-1.78, 0.26, 1.25]} rotation={[0, 0.36, 0]}>
+        <mesh position={[0, 0.38, 0]} castShadow>
+          <cylinderGeometry args={[0.17, 0.19, 0.76, 12]} />
+          <meshStandardMaterial color="#b44b32" roughness={0.62} />
+        </mesh>
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <sphereGeometry args={[0.175, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#b44b32" roughness={0.58} />
+        </mesh>
+        <mesh position={[0, 0.58, 0.17]} castShadow>
+          <boxGeometry args={[0.18, 0.05, 0.04]} />
+          <meshStandardMaterial color="#e0b25a" metalness={0.75} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0.96, 0]}>
+          <sphereGeometry args={[0.045, 8, 6]} />
+          <meshStandardMaterial color="#e0b25a" metalness={0.75} roughness={0.28} />
+        </mesh>
       </group>
 
       {/* Curved friendship benches + lantern posts + festive bunting */}

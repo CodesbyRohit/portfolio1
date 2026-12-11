@@ -84,6 +84,22 @@ export default function PostcardModal() {
       ctx.fillText('DEV', sx + 57, sy + 76);
       ctx.fillText('TOWN', sx + 57, sy + 98);
 
+      // Circular postal cancellation mark beside stamp
+      ctx.save();
+      ctx.strokeStyle = 'rgba(174, 75, 48, 0.52)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx - 34, sy + 68, 30, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(sx - 34, sy + 68, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(174, 75, 48, 0.65)';
+      ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('SAHYADRI', sx - 34, sy + 64);
+      ctx.fillText('VALLEY', sx - 34, sy + 76);
+      ctx.restore();
+
       // Postcard greeting copy
       const rx = 668;
       ctx.textAlign = 'left';
@@ -126,7 +142,7 @@ export default function PostcardModal() {
       ctx.fillText(`— ${person.name}`, rx, 456);
       ctx.fillStyle = '#52624f';
       ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`${person.degree} · RGIT, Mumbai`, rx, 510);
+      ctx.fillText('A little town. A world of possibilities.', rx, 510);
       ctx.fillText('Made in Mumbai. Open to the world. · codesbyrohit.dev', rx, 564);
     };
     return () => {
@@ -178,8 +194,8 @@ export default function PostcardModal() {
         </label>
         <label>
           <span>Postcard note</span>
-          <input
-            type="text"
+          <textarea
+            rows={2}
             maxLength={140}
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -193,6 +209,12 @@ export default function PostcardModal() {
         <button type="button" className="btn light" onClick={copyInvite}>
           <Icon name="globe" /> Copy Plaza invite link
         </button>
+        <a
+          className="text-link"
+          href={`mailto:${person.email}?subject=${encodeURIComponent('Hello from My Little Developer Town')}&body=${encodeURIComponent(note)}`}
+        >
+          Email greeting <Icon name="arrow" size={14} />
+        </a>
       </div>
       {status && (
         <p role="status" className="share-status">

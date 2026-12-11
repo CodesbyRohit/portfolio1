@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import Icon from '../components/Icon';
+import { probeWebGLCapability } from '../context/performanceConfig';
 import { stops } from '../data/town';
 import gate from '../assets/town/gate.webp';
 import home from '../assets/town/home.webp';
@@ -78,21 +79,17 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
   const progress = useRef(stops.indexOf(stop));
   const scrollRoute = useRef(null);
   const [renderer, setRenderer] = useState('checking');
+  const [isSoftware, setIsSoftware] = useState(false);
   const [attempt, retry] = useState(0);
   const [visible, setVisible] = useState(true);
   const reduced = useReducedMotion();
   const loss = useCallback(() => setRenderer('unavailable'), []);
+  const slowdown = useCallback(() => setRenderer('slow'), []);
 
   useEffect(() => {
-    let context;
-    try {
-      context = document.createElement('canvas').getContext('webgl2');
-      setRenderer(context ? 'ready' : 'unavailable');
-    } catch {
-      setRenderer('unavailable');
-    } finally {
-      context?.getExtension('WEBGL_lose_context')?.loseContext();
-    }
+    const cap = probeWebGLCapability();
+    setIsSoftware(cap.software);
+    setRenderer(cap.supported ? 'ready' : 'unavailable');
   }, [attempt]);
 
   const jump = useCallback(
@@ -180,6 +177,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
                     visible={visible && !paused}
                     stop={stop.id}
                     onLoss={loss}
+                    onSlowdown={slowdown}
                     onPick={pick}
                   />
                 </Suspense>
@@ -190,9 +188,16 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
             <a className="tour-exit" href="#welcome">
               ← Town entrance
             </a>
-            <button className="tour-exit" onClick={onProfessional}>
-              <Icon name="bag" size={15} /> Professional mode
-            </button>
+            <div className="tour-top-right">
+              {renderer === 'ready' && isSoftware && (
+                <button className="tour-exit" onClick={slowdown}>
+                  Switch to illustrated view
+                </button>
+              )}
+              <button className="tour-exit" onClick={onProfessional}>
+                <Icon name="bag" size={15} /> Back to portfolio
+              </button>
+            </div>
           </div>
           <nav className="minimap" aria-label="Town minimap">
             {stops.map((s) => (
@@ -232,9 +237,11 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
             </button>
           </div>
         </div>
-        {renderer === 'unavailable' && (
+        {(renderer === 'unavailable' || renderer === 'slow') && (
           <div className="render-note" role="status">
-            Illustrated view · 3D rendering is unavailable.{' '}
+            {renderer === 'slow'
+              ? 'Illustrated view · Switched from 3D for smoother performance. '
+              : 'Illustrated view · 3D rendering is unavailable. '}
             <button
               onClick={() => {
                 retry((n) => n + 1);

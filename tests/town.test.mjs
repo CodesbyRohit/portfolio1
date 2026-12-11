@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { person, project, projects, stops } from '../src/data/town.js';
 test('each destination has a unique route and cover', () => {
   assert.equal(new Set(stops.map((s) => s.id)).size, 7);
@@ -43,6 +43,10 @@ test('valley generation is repeatable and all transforms are finite with positiv
   }
 });
 
+import { isSoftwareRendererName } from '../src/context/performanceConfig.js';
+import { CLIP_STATE_MAP, resolveClipForState, validateGlbAsset } from '../src/world/glbHelpers.js';
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+
 test('valley terrain heightfield, stream curve and character asset spec are deterministic and finite', () => {
   for (let z = -12; z <= 10; z += 2) {
     const cx = streamCenterX(z);
@@ -58,4 +62,132 @@ test('valley terrain heightfield, stream curve and character asset spec are dete
     assert.ok(Number.isFinite(pt.x) && Number.isFinite(pt.y) && Number.isFinite(pt.z));
   }
   assert.deepEqual(CHARACTER_ASSET_SPEC.requiredClips, ['Idle', 'Wave', 'Walk']);
+  assert.equal(CHARACTER_ASSET_SPEC.maxBones, 32);
+  assert.equal(CHARACTER_ASSET_SPEC.maxTriangles, 18000);
+});
+
+import { createConfiguredGltfLoader, disposeGlbAsset } from '../src/world/glbHelpers.js';
+
+test('software renderer detection and GLB character validation work as expected', () => {
+  assert.equal(
+    isSoftwareRendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)'),
+    true,
+  );
+  assert.equal(
+    isSoftwareRendererName('ANGLE (Intel, Intel(R) Arc(TM) Graphics Direct3D11)'),
+    false,
+  );
+
+  assert.equal(validateGlbAsset(null).valid, false);
+  const emptyScene = new Group();
+  assert.equal(validateGlbAsset({ scene: emptyScene }).valid, false);
+
+  const validGroup = new Group();
+  const mesh = new Mesh(new BoxGeometry(1, 2, 1), new MeshBasicMaterial());
+  validGroup.add(mesh);
+  const report = validateGlbAsset({ scene: validGroup });
+  assert.equal(report.valid, true);
+  assert.ok(Math.abs(report.scale - CHARACTER_ASSET_SPEC.targetHeightUnits / 2) < 1e-6);
+
+  const clips = [{ name: 'Idle' }, { name: 'Wave' }];
+  assert.equal(resolveClipForState(clips, 'gate').name, 'Wave');
+  assert.equal(resolveClipForState(clips, 'walking').name, 'Idle');
+  assert.deepEqual(CLIP_STATE_MAP.hero, ['Wave', 'Idle']);
+});
+
+test('GLB loader wires Three.js Draco, KTX2/BasisU and Meshopt decoders and parses glTF assets', async () => {
+  for (const file of [
+    'node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm',
+    'node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm',
+    'node_modules/three/examples/jsm/libs/meshopt_decoder.module.js',
+  ]) {
+    assert.ok(existsSync(file), `missing Three decoder ${file}`);
+  }
+
+  const { loader, dispose } = await createConfiguredGltfLoader(null);
+  assert.ok(loader.dracoLoader);
+  assert.ok(loader.ktx2Loader);
+  assert.ok(loader.meshoptDecoder);
+
+  const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0.5, 1.95, 0]);
+  const jsonText = JSON.stringify({
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    buffers: [{ byteLength: positions.byteLength }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: positions.byteLength }],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 3,
+        type: 'VEC3',
+        min: [0, 0, 0],
+        max: [1, 1.95, 0],
+      },
+    ],
+  });
+  const jsonBytes = Buffer.from(jsonText, 'utf8');
+  const jsonPad = (4 - (jsonBytes.length % 4)) % 4;
+  const jsonChunkLen = jsonBytes.length + jsonPad;
+  const binChunkLen = positions.byteLength;
+  const totalLen = 12 + 8 + jsonChunkLen + 8 + binChunkLen;
+  const glb = new ArrayBuffer(totalLen);
+  const view = new DataView(glb);
+  view.setUint32(0, 0x46546c67, true);
+  view.setUint32(4, 2, true);
+  view.setUint32(8, totalLen, true);
+  view.setUint32(12, jsonChunkLen, true);
+  view.setUint32(16, 0x4e4f534a, true);
+  new Uint8Array(glb, 20, jsonBytes.length).set(jsonBytes);
+  new Uint8Array(glb, 20 + jsonBytes.length, jsonPad).fill(0x20);
+  const binOff = 20 + jsonChunkLen;
+  view.setUint32(binOff, binChunkLen, true);
+  view.setUint32(binOff + 4, 0x004e4942, true);
+  new Uint8Array(glb, binOff + 8, binChunkLen).set(new Uint8Array(positions.buffer));
+
+  const parsed = await new Promise((resolve, reject) => loader.parse(glb, '', resolve, reject));
+  const check = validateGlbAsset(parsed);
+  assert.equal(check.valid, true);
+  assert.equal(check.meshCount, 1);
+  disposeGlbAsset(parsed);
+  dispose();
+});
+
+import {
+  archiveProjects,
+  credibilityHighlights,
+  featuredProjects,
+  journeyItems,
+  techCategories,
+  techNodes,
+} from '../src/data/portfolio.js';
+import { initBubbles, stepBubbles } from '../src/utils/bubblePhysics.js';
+
+test('cinematic portfolio exhibits, credibility proofs and bubble physics are complete and valid', () => {
+  assert.equal(featuredProjects.length, 5);
+  for (const proj of featuredProjects) {
+    assert.ok(proj.id && proj.name && proj.repo && proj.screenshotKey);
+    assert.ok(readFileSync(`src/assets/projects/${proj.screenshotKey}.webp`).length > 2000);
+    assert.ok(Array.isArray(proj.architectureFlow) && proj.architectureFlow.length === 4);
+  }
+  assert.ok(archiveProjects.length >= 3);
+  for (const item of credibilityHighlights) {
+    assert.ok(item.proofUrl.startsWith('https://'));
+  }
+  assert.equal(techCategories.length, 8);
+  assert.ok(journeyItems.length >= 6);
+
+  const bubbles = initBubbles(techNodes, 760, 420);
+  assert.equal(bubbles.length, techNodes.length);
+  for (let i = 0; i < 10; i++) {
+    stepBubbles(bubbles, { width: 760, height: 420, dt: 0.016, time: i * 0.1 });
+  }
+  for (const b of bubbles) {
+    assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y));
+    assert.ok(b.x >= b.radius && b.x <= 760 - b.radius);
+    assert.ok(b.y >= b.radius && b.y <= 420 - b.radius);
+  }
 });

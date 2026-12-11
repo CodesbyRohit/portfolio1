@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import {
   CatmullRomCurve3,
   ExtrudeGeometry,
@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { valleyHeight } from './valleyMath';
 import { RiggedGlbCharacter } from './characterPipeline';
+import { useGlbCharacterAsset } from '../hooks/useTown';
 
 function buildSculptedHeadGeometry() {
   const geo = new SphereGeometry(0.24, 32, 24);
@@ -120,10 +121,14 @@ export default function Character({
   stop = 'gate',
   isWalking = false,
   glbAsset = null,
+  glbUrl = import.meta.env?.VITE_ROHIT_GLB_URL || null,
 }) {
+  const { gl } = useThree();
+  const loadedGlb = useGlbCharacterAsset(glbAsset ? null : glbUrl, gl);
+  const resolvedGlb = glbAsset || loadedGlb;
   const posX = -3.86;
   const posZ = 2.48;
-  const groundY = valleyHeight(posX, posZ) + 0.045;
+  const groundY = valleyHeight(posX, posZ) + 0.064;
 
   const rootRef = useRef();
   const pelvisRef = useRef();
@@ -204,15 +209,16 @@ export default function Character({
     }
   });
 
-  if (glbAsset?.scene) {
+  if (resolvedGlb?.scene) {
     return (
       <RiggedGlbCharacter
-        glbScene={glbAsset.scene}
-        animations={glbAsset.animations}
-        state={isWalking ? 'walk' : stop === 'gate' || stop === 'hero' ? 'wave' : 'idle'}
+        glbScene={resolvedGlb.scene}
+        animations={resolvedGlb.animations}
+        state={isWalking ? 'walking' : stop === 'gate' || stop === 'hero' ? 'gate' : 'idle'}
         reduced={reduced}
         position={[posX, groundY, posZ]}
         rotation={[0, -0.22, 0]}
+        scale={resolvedGlb.scale || 1}
       />
     );
   }
@@ -330,6 +336,13 @@ export default function Character({
               <sphereGeometry args={[0.04, 12, 10]} />
               <meshStandardMaterial color="#b3714c" roughness={0.66} />
             </mesh>
+            {/* Subtle warm cheek tone */}
+            {[-1, 1].map((side) => (
+              <mesh key={side} position={[side * 0.11, -0.032, 0.188]} scale={[1.2, 0.72, 0.35]}>
+                <sphereGeometry args={[0.034, 8, 6]} />
+                <meshStandardMaterial color="#c97d5b" roughness={0.78} />
+              </mesh>
+            ))}
 
             <mesh geometry={geometries.smile}>
               <meshStandardMaterial color="#7d4432" roughness={0.7} />

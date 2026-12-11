@@ -20,8 +20,26 @@ The establishing-shot prompt requested a three-quarter view into a tactile minia
 
 The directory prompt requested three adjacent illustrations of the gateway, a shuttered cottage and an inventor’s workshop. All share the valley’s warm miniature materials. The printed arrival art and interactive model are distinct interpretations. The opening image is not a screenshot of the live renderer.
 
-## Replacement pipeline
+## Honest character assessment & Blender GLB pipeline
 
-Keep private reference photography in the ignored assets/references directory. Local character and imagery require owner approval before a public release. For a sculpted revision, build the model from approved reference in Blender, keep its origin between the feet, face local +Z and fit its neutral pose to approximately 2.2 scene units tall. Bake materials to a small atlas, export glTF binary with named motion clips, and inspect the exported textures for private material. Record creator, license, source and approval here. Only then place the approved derivative under src/assets. Keep the Character component boundary, reduced-motion pose and current DOM interaction equivalents. Benchmark the replacement on the same camera stops and a physical phone before adopting it.
+The current Little Rohit avatar in `src/world/Character.jsx` is an original stylized procedural Three.js model (`LatheGeometry`, deformed sphere cranium, procedural botanical shirt canvas texture, and `MeshPhysicalMaterial` wraparound sunglasses) with an articulated joint rig (`Idle`, `Wave`, `Walk`). It preserves the silhouette and recognizable outfit cues, **but it is not an animated-film-quality sculpt** — genuine film-grade facial anatomy, hair strand flow, fabric creases, and subsurface shading require dedicated offline sculpting and skeletal weighting.
 
-Walking, sitting, thinking and celebration clips remain future art work. There is no skeletal production rig in this slice.
+Keep private reference photography strictly in `assets/references` (excluded from git and Vite builds).
+
+### Exact GLB Asset Requirements (`CHARACTER_ASSET_SPEC`)
+
+| Requirement              | Target Specification                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| **Format**               | glTF 2.0 binary (`.glb`), Draco or Meshopt (`gltfpack`) compressed; target file size `<= 250 KB`                    |
+| **Polygon budget**       | `<= 18,000` triangles recommended (`<= 25,000` hard cap) across character, glasses, hair, and clothing              |
+| **Textures**             | Single combined PBR atlas `<= 1024×1024`: `BaseColor` (sRGB), `MetallicRoughness` (linear), `Normal` (OpenGL), `AO` |
+| **Skeleton**             | Single humanoid armature, `<= 32` deform bones (`maxBones: 32`), clean weights (`<= 4` influences per vertex)       |
+| **Orientation & Scale**  | Y-up, facing `+Z`, origin `[0, 0, 0]` centered between sneaker soles on ground plane, `1.95` scene units tall       |
+| **Animation clips**      | Exact clip names (case-insensitive): `Idle`, `Wave`, `Walk` (looping NLA actions baked at 30 fps)                   |
+| **Privacy verification** | Inspect exported textures to ensure zero reference-photo pixels remain before committing                            |
+
+### Integration Steps
+
+1. Place the validated `.glb` file in `public/models/rohit.glb` (or import via Vite asset URL from `src/assets/models/rohit.glb`). When `public/models/rohit.glb` is present at build time, [vite.config.js](../vite.config.js) automatically enables `VITE_ROHIT_GLB_URL="/models/rohit.glb"` without causing 404 requests while absent.
+2. `createConfiguredGltfLoader` (`src/world/glbHelpers.js`) and `useGlbCharacterAsset` (`src/hooks/useTown.js`) lazily load `GLTFLoader`, `DRACOLoader`, `KTX2Loader` (with `detectSupport(gl)`), and `MeshoptDecoder` (`meshopt_decoder.module.js`) only when `glbUrl` is configured (`0 KB` overhead otherwise), using Three.js's locally bundled Vite WASM decoders (zero external CDN requests).
+3. `validateGlbAsset` (`src/world/glbHelpers.js`) validates mesh presence, height (`0.25–10`), and bone count (`<= 32`), auto-normalizes scale to `1.95` units, maps town states (`hero`/`gate` → `Wave`, `walking` → `Walk`, others → `Idle`) via `CLIP_STATE_MAP`, freezes cleanly under `prefers-reduced-motion`, falls back automatically to the procedural avatar on load/validation errors, and disposes all geometries, materials, textures, decoders, and mixer actions on unmount.

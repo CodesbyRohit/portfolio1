@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, ExtrudeGeometry, Shape, TubeGeometry, Vector3 } from 'three';
 import { valleyHeight } from './valleyMath';
 import { seededRng } from './textures';
@@ -224,27 +225,27 @@ export function WelcomeGate({ textures, onPick }) {
     const greens = ['#55814b', '#6c9855', '#4c7544'];
     // Pillar vines
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 22; i++) {
-        const t = i / 22;
+      for (let i = 0; i < 28; i++) {
+        const t = i / 28;
         const a = t * Math.PI * 3.2 * side;
-        const px = side * 1.28 + Math.sin(a) * 0.22 + (rng() - 0.5) * 0.06;
+        const px = side * 1.28 + Math.sin(a) * 0.21 + (rng() - 0.5) * 0.05;
         const py = 0.45 + t * 2.35;
-        const pz = Math.cos(a) * 0.22 + (rng() - 0.5) * 0.06;
+        const pz = Math.cos(a) * 0.21 + (rng() - 0.5) * 0.05;
         flowers.push({
           pos: [px, py, pz],
-          scale: 0.048 + rng() * 0.032,
+          scale: 0.028 + rng() * 0.02,
           color: i % 3 === 0 ? pinks[i % pinks.length] : greens[i % greens.length],
         });
       }
     }
-    // Roof cascade clusters
-    for (let i = 0; i < 36; i++) {
-      const rx = -1.6 + (i / 35) * 3.2;
-      const ry = 2.82 + (1 - Math.abs(rx) / 1.8) * 0.48 + (rng() - 0.5) * 0.1;
-      const rz = (rng() - 0.5) * 0.65;
+    // Airy roof cascade clusters
+    for (let i = 0; i < 48; i++) {
+      const rx = -1.6 + (i / 47) * 3.2;
+      const ry = 2.84 + (1 - Math.abs(rx) / 1.8) * 0.48 + (rng() - 0.5) * 0.08;
+      const rz = (rng() - 0.5) * 0.72;
       flowers.push({
         pos: [rx, ry, rz],
-        scale: 0.055 + rng() * 0.04,
+        scale: 0.032 + rng() * 0.022,
         color: i % 2 === 0 ? pinks[i % pinks.length] : greens[i % greens.length],
       });
     }
@@ -352,20 +353,20 @@ export function WelcomeGate({ textures, onPick }) {
           <BarrelRoof width={3.65} depth={1.15} pitch={0.42} color="#bd603c" textures={textures} />
         </group>
 
-        {/* Hanging chains + carved oak Welcome signboard */}
-        {[-0.52, 0.52].map((cx) => (
-          <mesh key={cx} position={[cx, 2.49, 0.04]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.26, 6]} />
+        {/* Hanging chains + carved oak My Little Developer Town Welcome Gate signboard */}
+        {[-0.64, 0.64].map((cx) => (
+          <mesh key={cx} position={[cx, 2.5, 0.04]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.24, 6]} />
             <meshStandardMaterial color="#3c3732" metalness={0.6} roughness={0.45} />
           </mesh>
         ))}
         <mesh position={[0, 2.18, 0.04]} castShadow>
-          <boxGeometry args={[1.56, 0.48, 0.1]} />
+          <boxGeometry args={[1.88, 0.56, 0.1]} />
           <meshStandardMaterial color="#7f5433" map={textures.wood.map} roughness={0.84} />
         </mesh>
         <mesh position={[0, 2.18, 0.095]}>
-          <planeGeometry args={[1.48, 0.42]} />
-          <meshStandardMaterial map={textures.welcomeSign} roughness={0.74} />
+          <planeGeometry args={[1.78, 0.48]} />
+          <meshStandardMaterial map={textures.welcomeSign} roughness={0.72} />
         </mesh>
 
         {/* Climbing vines & blossoms */}
@@ -419,16 +420,44 @@ export function WelcomeGate({ textures, onPick }) {
           </group>
         ))}
       </group>
+      {/* Valley milepost sign at the gate entrance */}
+      <group position={[-6.05, valleyHeight(-6.05, 1.98), 1.98]} rotation={[0, 0.32, 0]}>
+        <mesh position={[0, 0.68, 0]} castShadow>
+          <cylinderGeometry args={[0.07, 0.09, 1.42, 8]} />
+          <meshStandardMaterial color="#784f30" map={textures.wood.map} roughness={0.86} />
+        </mesh>
+        <mesh position={[0, 1.24, 0.04]} castShadow>
+          <boxGeometry args={[1.05, 0.42, 0.07]} />
+          <meshStandardMaterial color="#784f30" map={textures.wood.map} roughness={0.84} />
+        </mesh>
+        <mesh position={[0, 1.24, 0.08]}>
+          <planeGeometry args={[0.98, 0.36]} />
+          <meshStandardMaterial map={textures.milepostSign} roughness={0.72} />
+        </mesh>
+      </group>
     </group>
   );
 }
 
-export function RohitHome({ textures, onPick }) {
+export function RohitHome({ textures, reduced = false, onPick }) {
   const x = 1.35;
   const z = -0.95;
   const y = valleyHeight(x, z);
+  const smokeRef = useRef();
   const gableGeo = useMemo(() => buildGableTriangle(3.1, 0.48, 2.5), []);
   useEffect(() => () => gableGeo.dispose(), [gableGeo]);
+
+  useFrame(({ clock }) => {
+    if (reduced || !smokeRef.current) return;
+    const t = clock.elapsedTime;
+    smokeRef.current.children.forEach((puff, idx) => {
+      const phase = (t * 0.35 + idx * 0.33) % 1;
+      puff.position.y = phase * 1.1;
+      puff.position.x = Math.sin(phase * 4 + idx) * 0.12;
+      const s = 0.75 + phase * 1.1;
+      puff.scale.setScalar(s);
+    });
+  });
 
   return (
     <group
@@ -450,16 +479,29 @@ export function RohitHome({ textures, onPick }) {
       <mesh position={[0, 1.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.1, 1.85, 2.5]} />
         <meshStandardMaterial
-          color="#f4e5c8"
+          color="#efe0c2"
           map={textures.stucco.map}
           bumpMap={textures.stucco.bumpMap}
-          bumpScale={0.04}
-          roughness={0.86}
+          bumpScale={0.07}
+          roughness={0.88}
         />
+      </mesh>
+      {/* Handcrafted cedar corner posts & horizontal beam */}
+      {[-1.51, 1.51].map((cx) =>
+        [-1.21, 1.21].map((cz) => (
+          <mesh key={`${cx}-${cz}`} position={[cx, 1.28, cz]} castShadow>
+            <boxGeometry args={[0.14, 1.86, 0.14]} />
+            <meshStandardMaterial color="#875a38" map={textures.wood.map} roughness={0.85} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 2.16, 1.22]} castShadow>
+        <boxGeometry args={[3.16, 0.13, 0.14]} />
+        <meshStandardMaterial color="#7d5232" map={textures.wood.map} roughness={0.85} />
       </mesh>
       {/* Seamless triangular gable matching roof pitch */}
       <mesh geometry={gableGeo} position={[0, 2.18, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f4e5c8" map={textures.stucco.map} roughness={0.86} />
+        <meshStandardMaterial color="#efe0c2" map={textures.stucco.map} roughness={0.88} />
       </mesh>
 
       {/* Terracotta barrel-tile cottage roof */}
@@ -467,7 +509,38 @@ export function RohitHome({ textures, onPick }) {
         <BarrelRoof width={3.65} depth={3.05} pitch={0.48} color="#ba5d3b" textures={textures} />
       </group>
 
-      {/* Brick chimney */}
+      {/* Raised sandstone front veranda terrace grounding study & entry */}
+      <mesh position={[0, 0.09, 1.82]} castShadow receiveShadow>
+        <boxGeometry args={[3.45, 0.18, 1.25]} />
+        <meshStandardMaterial color="#b4a98f" map={textures.rock.map} roughness={0.88} />
+      </mesh>
+      {/* Terracotta-roofed front veranda canopy + cedar posts */}
+      <group position={[-0.78, 1.88, 1.72]} rotation={[0.26, 0, 0]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.82, 0.08, 1.15]} />
+          <meshStandardMaterial
+            color="#ba5d3b"
+            map={textures.terracotta.map}
+            bumpMap={textures.terracotta.bumpMap}
+            bumpScale={0.04}
+            roughness={0.82}
+          />
+        </mesh>
+      </group>
+      {[-1.56, 0.02].map((vx) => (
+        <group key={vx} position={[vx, 0.18, 2.24]}>
+          <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.22, 0.24, 0.22]} />
+            <meshStandardMaterial color="#9e9580" map={textures.rock.map} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.92, 0]} castShadow>
+            <boxGeometry args={[0.12, 1.56, 0.12]} />
+            <meshStandardMaterial color="#875a38" map={textures.wood.map} roughness={0.84} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Brick chimney + terracotta chimney pot + gentle drifting smoke puffs */}
       <mesh position={[0.92, 2.95, -0.45]} castShadow>
         <boxGeometry args={[0.45, 1.25, 0.45]} />
         <meshStandardMaterial color="#a65b41" roughness={0.88} />
@@ -476,8 +549,32 @@ export function RohitHome({ textures, onPick }) {
         <boxGeometry args={[0.56, 0.12, 0.56]} />
         <meshStandardMaterial color="#c4b89f" roughness={0.85} />
       </mesh>
+      <mesh position={[0.92, 3.76, -0.45]} castShadow>
+        <cylinderGeometry args={[0.13, 0.16, 0.22, 10]} />
+        <meshStandardMaterial color="#b45a3c" roughness={0.82} />
+      </mesh>
+      {!reduced && (
+        <group ref={smokeRef} position={[0.92, 3.96, -0.45]}>
+          {[0, 1, 2].map((i) => (
+            <mesh key={i} position={[0, i * 0.3, 0]}>
+              <sphereGeometry args={[0.13, 10, 8]} />
+              <meshStandardMaterial color="#fbf6ec" transparent opacity={0.42} roughness={0.95} />
+            </mesh>
+          ))}
+        </group>
+      )}
 
-      {/* Olive-sage front door + protective porch canopy + stone steps */}
+      {/* Cedar nameplate beside olive-sage front door */}
+      <mesh position={[-0.02, 1.48, 1.28]} castShadow>
+        <boxGeometry args={[0.78, 0.3, 0.05]} />
+        <meshStandardMaterial color="#754c2e" map={textures.wood.map} roughness={0.84} />
+      </mesh>
+      <mesh position={[-0.02, 1.48, 1.31]}>
+        <planeGeometry args={[0.72, 0.26]} />
+        <meshStandardMaterial map={textures.houseSign} roughness={0.72} />
+      </mesh>
+
+      {/* Olive-sage front door + brass doorknob + stone threshold */}
       <group position={[-0.65, 1.0, 1.27]}>
         <mesh castShadow>
           <boxGeometry args={[0.88, 1.62, 0.12]} />
@@ -487,26 +584,20 @@ export function RohitHome({ textures, onPick }) {
           <boxGeometry args={[0.68, 1.44, 0.06]} />
           <meshStandardMaterial color="#677f5f" roughness={0.8} />
         </mesh>
-        {/* Brass doorknob */}
         <mesh position={[0.22, -0.04, 0.1]}>
           <sphereGeometry args={[0.05, 10, 8]} />
           <meshStandardMaterial color="#e2b45e" metalness={0.75} roughness={0.28} />
         </mesh>
-        {/* Stone steps */}
-        <mesh position={[0, -0.84, 0.24]} castShadow receiveShadow>
-          <boxGeometry args={[1.15, 0.16, 0.55]} />
-          <meshStandardMaterial color="#bdb39c" roughness={0.88} />
-        </mesh>
       </group>
 
       {/* Porch lantern */}
-      <Lantern position={[-1.24, 1.68, 1.42]} textures={textures} />
+      <Lantern position={[-1.24, 1.62, 1.42]} textures={textures} />
 
       {/* Warm shuttered window + flower box */}
       <FlowerWindowBox position={[0.72, 1.32, 1.27]} textures={textures} />
 
-      {/* Side study pergola desk with laptop and stacked books */}
-      <group position={[-1.08, 0.02, 1.95]}>
+      {/* Grounded veranda study desk with laptop, coffee mug & stacked books */}
+      <group position={[-1.08, 0.18, 1.88]}>
         <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.18, 0.1, 0.62]} />
           <meshStandardMaterial color="#96653f" map={textures.wood.map} roughness={0.82} />
@@ -532,6 +623,11 @@ export function RohitHome({ textures, onPick }) {
           <planeGeometry args={[0.4, 0.26]} />
           <meshStandardMaterial color="#a6dcd0" emissive="#6ab5a8" emissiveIntensity={0.45} />
         </mesh>
+        {/* Warm ceramic chai mug */}
+        <mesh position={[-0.44, 0.82, 0.12]} castShadow>
+          <cylinderGeometry args={[0.042, 0.036, 0.09, 10]} />
+          <meshStandardMaterial color="#f6e7cb" roughness={0.35} />
+        </mesh>
         {/* Book stack */}
         {['#b6684b', '#557973', '#d4a656'].map((c, idx) => (
           <mesh
@@ -546,9 +642,9 @@ export function RohitHome({ textures, onPick }) {
         ))}
       </group>
 
-      {/* Terracotta potted hydrangeas */}
-      {[1.32, 1.66].map((px, i) => (
-        <group key={i} position={[px, 0.02, 1.56]}>
+      {/* Terracotta potted hydrangeas seated on the veranda edge */}
+      {[1.18, 1.54].map((px, i) => (
+        <group key={i} position={[px, 0.18, 1.62]}>
           <mesh position={[0, 0.18, 0]} castShadow>
             <cylinderGeometry args={[0.17, 0.12, 0.36, 10]} />
             <meshStandardMaterial color="#ba6f4d" roughness={0.82} />
@@ -640,8 +736,8 @@ export function BuildersWorkshop({ textures, onPick }) {
         </mesh>
       </group>
 
-      {/* Prominent brass cogwheel emblem on front gable */}
-      <group position={[0, 2.52, 1.36]}>
+      {/* Prominent interlocking brass clockwork cogs on front gable */}
+      <group position={[-0.1, 2.54, 1.36]}>
         <mesh castShadow>
           <torusGeometry args={[0.32, 0.08, 8, 24]} />
           <meshStandardMaterial color="#d2a252" metalness={0.65} roughness={0.35} />
@@ -660,11 +756,49 @@ export function BuildersWorkshop({ textures, onPick }) {
           );
         })}
       </group>
+      <group position={[0.48, 2.38, 1.36]}>
+        <mesh castShadow>
+          <torusGeometry args={[0.18, 0.055, 8, 18]} />
+          <meshStandardMaterial color="#c08a42" metalness={0.65} roughness={0.35} />
+        </mesh>
+        {Array.from({ length: 6 }, (_, i) => {
+          const a = (i * Math.PI) / 3 + 0.26;
+          return (
+            <mesh
+              key={i}
+              position={[Math.sin(a) * 0.23, Math.cos(a) * 0.23, 0]}
+              rotation={[0, 0, -a]}
+            >
+              <boxGeometry args={[0.09, 0.1, 0.08]} />
+              <meshStandardMaterial color="#c08a42" metalness={0.65} roughness={0.35} />
+            </mesh>
+          );
+        })}
+      </group>
+      {/* Copper workshop vent pipe */}
+      <group position={[-1.08, 2.95, -0.35]}>
+        <mesh position={[0, 0.28, 0]} castShadow>
+          <cylinderGeometry args={[0.12, 0.14, 0.62, 10]} />
+          <meshStandardMaterial color="#b36e42" metalness={0.55} roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 0.64, 0]} castShadow>
+          <coneGeometry args={[0.2, 0.16, 10]} />
+          <meshStandardMaterial color="#8f5432" metalness={0.55} roughness={0.45} />
+        </mesh>
+      </group>
 
-      {/* Copper porch awning */}
+      {/* Copper porch awning + suspended Workshop cedar shingle */}
       <mesh position={[-0.2, 1.98, 1.62]} rotation={[0.25, 0, 0]} castShadow>
         <boxGeometry args={[2.1, 0.08, 0.72]} />
         <meshStandardMaterial color="#58877a" roughness={0.6} metalness={0.2} />
+      </mesh>
+      <mesh position={[0.78, 1.98, 1.38]} castShadow>
+        <boxGeometry args={[0.92, 0.34, 0.06]} />
+        <meshStandardMaterial color="#754c2e" map={textures.wood.map} roughness={0.84} />
+      </mesh>
+      <mesh position={[0.78, 1.98, 1.42]}>
+        <planeGeometry args={[0.84, 0.28]} />
+        <meshStandardMaterial map={textures.workshopSign} roughness={0.72} />
       </mesh>
 
       {/* Slate-green workshop door */}
@@ -682,38 +816,57 @@ export function BuildersWorkshop({ textures, onPick }) {
       <Lantern position={[1.42, 1.68, 1.45]} textures={textures} />
       <FlowerWindowBox position={[0.78, 1.32, 1.35]} textures={textures} />
 
-      {/* Open inventor's workbench with NIRNAY apparatus */}
+      {/* Open inventor's workbench with angled NIRNAY architecture blueprint & brass loupe */}
       <group position={[-1.08, 0.02, 2.04]}>
         <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.38, 0.12, 0.72]} />
+          <boxGeometry args={[1.48, 0.12, 0.78]} />
           <meshStandardMaterial color="#996842" map={textures.wood.map} roughness={0.82} />
         </mesh>
-        {[-0.54, 0.54].map((lx) =>
-          [-0.25, 0.25].map((lz) => (
+        {[-0.58, 0.58].map((lx) =>
+          [-0.26, 0.26].map((lz) => (
             <mesh key={`${lx}-${lz}`} position={[lx, 0.36, lz]} castShadow>
               <boxGeometry args={[0.09, 0.72, 0.09]} />
               <meshStandardMaterial color="#734b2e" roughness={0.85} />
             </mesh>
           )),
         )}
-        {/* NIRNAY machine */}
-        <mesh position={[0, 1.02, 0]} castShadow>
-          <boxGeometry args={[0.92, 0.44, 0.54]} />
-          <meshStandardMaterial color="#4d786d" roughness={0.62} />
-        </mesh>
-        <mesh position={[0, 1.28, 0]} castShadow>
-          <boxGeometry args={[0.58, 0.08, 0.38]} />
-          <meshStandardMaterial color="#f2dfb8" roughness={0.7} />
-        </mesh>
-        {/* Brass magnifying glass */}
-        <mesh position={[0.2, 1.58, 0.14]} rotation={[0, -0.2, 0]} castShadow>
-          <torusGeometry args={[0.21, 0.038, 10, 24]} />
-          <meshStandardMaterial color="#d8a856" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[0.2, 1.58, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.18, 0.18, 0.02, 18]} />
-          <meshStandardMaterial color="#bce5e8" transparent opacity={0.45} roughness={0.1} />
-        </mesh>
+        {/* Slanted oak drafting board displaying engineering systems schematic */}
+        <group position={[-0.2, 0.96, 0.04]} rotation={[0.42, 0.06, 0]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[0.84, 0.05, 0.56]} />
+            <meshStandardMaterial color="#855836" map={textures.wood.map} roughness={0.82} />
+          </mesh>
+          <mesh position={[0, 0.032, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.76, 0.48]} />
+            <meshStandardMaterial map={textures.workshopBlueprint} roughness={0.75} />
+          </mesh>
+        </group>
+        {/* Illuminated NIRNAY brass instrument console */}
+        <group position={[0.46, 0.92, -0.06]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.38, 0.28, 0.32]} />
+            <meshStandardMaterial color="#3c605a" roughness={0.58} metalness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.02, 0.165]}>
+            <planeGeometry args={[0.28, 0.16]} />
+            <meshStandardMaterial color="#ffe5a6" emissive="#ffb84d" emissiveIntensity={0.85} />
+          </mesh>
+          <mesh position={[0.1, 0.22, 0]} castShadow>
+            <cylinderGeometry args={[0.015, 0.022, 0.2, 6]} />
+            <meshStandardMaterial color="#d8a856" metalness={0.75} roughness={0.3} />
+          </mesh>
+        </group>
+        {/* Brass magnifying glass hovering above blueprint */}
+        <group position={[-0.12, 1.32, 0.16]} rotation={[0.18, -0.18, 0]}>
+          <mesh castShadow>
+            <torusGeometry args={[0.18, 0.032, 10, 24]} />
+            <meshStandardMaterial color="#d8a856" metalness={0.72} roughness={0.28} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.155, 0.155, 0.018, 18]} />
+            <meshStandardMaterial color="#c8edf0" transparent opacity={0.48} roughness={0.1} />
+          </mesh>
+        </group>
       </group>
     </group>
   );

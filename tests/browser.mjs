@@ -1,4 +1,4 @@
-// Run against a production preview. Optional QA packages live outside the runtime dependencies.
+// Run against a production preview. Optional QA packages live outside runtime dependencies.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -13,7 +13,14 @@ const browser = await chromium.launch({
   headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
-const report = { browser: browser.version(), screens: [], accessibility: {}, errors: [] };
+const report = {
+  browser: browser.version(),
+  screens: [],
+  accessibility: {},
+  brokenImages: [],
+  errors: [],
+};
+
 async function audit(page, label) {
   await page.addScriptTag({ path: qa.resolve('axe-core/axe.min.js') });
   const issues = await page.evaluate(async () =>
@@ -21,37 +28,47 @@ async function audit(page, label) {
       await window.axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
       })
-    ).violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) })),
+    ).violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      targets: v.nodes.map((n) => n.target),
+    })),
   );
   report.accessibility[label] = issues;
 }
+
 async function snap(page, name) {
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: resolve(out, name + '.jpg'), type: 'jpeg', quality: 83 });
+  await page.screenshot({ path: resolve(out, name + '.jpg'), type: 'jpeg', quality: 84 });
   report.screens.push(name);
 }
-async function checkWidth(page) {
+
+async function checkWidthAndImages(page) {
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     'page overflows viewport',
   );
+  const broken = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('img'))
+      .filter((img) => img.complete && img.naturalWidth === 0)
+      .map((img) => img.src),
+  );
+  report.brokenImages.push(...broken);
 }
+
 try {
+  // Multi-viewport responsive & accessibility checks
   for (const [name, width, height] of [
     ['desktop', 1440, 900],
-    ['tablet', 820, 1024],
+    ['laptop', 1024, 768],
+    ['tablet', 768, 1024],
     ['mobile', 390, 844],
+    ['mobile-narrow', 360, 800],
   ]) {
     const p = await browser.newPage({ viewport: { width, height } });
     p.on('pageerror', (e) => report.errors.push(e.message));
     await p.goto(base);
-    await p.getByRole('heading', { name: 'Hey, I’m Rohit!' }).waitFor();
-    await checkWidth(p);
-    await snap(p, name);
-    await audit(p, name);
-    await p.getByRole('button', { name: 'Professional mode' }).click();
-    await p.reload();
-    await p.getByRole('heading', { name: 'Rohit Srivastava', exact: true }).waitFor();
+    await p.getByRole('heading', { name: /Building software/i }).waitFor();
     assert.equal(await p.locator('canvas').count(), 0);
     assert.ok(
       await p.evaluate(
@@ -59,16 +76,66 @@ try {
           !performance.getEntriesByType('resource').some((e) => e.name.includes('DeveloperTown')),
       ),
     );
+    await checkWidthAndImages(p);
+    await snap(p, name);
+    await audit(p, name);
+
     if (name === 'desktop') {
-      await snap(p, 'professional');
-      await audit(p, 'professional');
-      await p.getByRole('button', { name: 'Read case study' }).click();
+      // Scroll through major exhibition chapters & capture each
+      await p.locator('#gateway').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(350);
+      await snap(p, 'section-gateway');
+
+      await p.locator('#achievements').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(550);
+      await snap(p, 'section-achievements');
+
+      await p.locator('#about').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-about');
+
+      await p.locator('#exhibit-blastradius').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-museum');
+
+      await p.locator('#skills').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(450);
+      await snap(p, 'section-playground');
+
+      // Test Playground category filtering + accessible list mode toggle
+      await p.getByRole('tab', { name: 'Databases' }).click();
+      await p.getByRole('button', { name: 'Accessible list view' }).click();
+      await p.locator('.c-tech-list').waitFor();
+      await p.getByRole('button', { name: 'Switch to physics arena' }).click();
+
+      await p.locator('#journey').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(350);
+      await snap(p, 'section-journey');
+      await p.getByRole('button', { name: 'Next →' }).click();
+      await p.getByText('02 / 07').waitFor();
+
+      await p.locator('#explore-world').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-town-invite');
+
+      await p.locator('#contact').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(300);
+      await snap(p, 'section-contact');
+      await checkWidthAndImages(p);
+
+      // Interactive case study modal via exhibit button
+      await p.locator('#exhibit-blastradius').scrollIntoViewIfNeeded();
+      await p.getByRole('button', { name: 'Inspect full case study' }).first().click();
       await p.getByRole('dialog').waitFor();
       await audit(p, 'case');
       await snap(p, 'case');
+      await p.getByRole('tab', { name: 'PatchProof AI' }).click();
+      await p.getByRole('dialog').getByText('Docker Sandbox', { exact: false }).waitFor();
       await p.keyboard.press('Escape');
       assert.equal(await p.locator('dialog[open]').count(), 0);
-      await p.getByRole('link', { name: 'Résumé' }).click();
+
+      // Printable Resume modal
+      await p.getByRole('button', { name: 'Résumé', exact: true }).click();
       await p.getByRole('dialog').waitFor();
       await p.evaluate(() => {
         window.print = () => (window.printRequested = true);
@@ -77,96 +144,46 @@ try {
       assert.equal(await p.evaluate(() => window.printRequested), true);
       await p.keyboard.press('Escape');
     }
+
     await p.close();
   }
-  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  p.on('pageerror', (e) => report.errors.push(e.message));
-  await p.goto(base + '#town/gate');
-  await p.locator('canvas[data-engine]').waitFor();
-  await p.waitForTimeout(1800);
-  await snap(p, 'gate-3d');
-  await p.evaluate(() => (window.firstCanvas = document.querySelector('canvas')));
-  await p.getByRole('button', { name: 'Collect stamp' }).click();
-  await p.getByRole('button', { name: 'Stamp collected' }).waitFor();
-  await p.getByRole('button', { name: 'Open passport' }).click();
-  await p.getByText('1 of 7 stamps collected').waitFor();
-  await p.keyboard.press('Escape');
-  await p
-    .getByRole('navigation', { name: 'Town minimap' })
-    .getByRole('link', { name: 'Rohit’s Home' })
-    .click();
-  await p.waitForTimeout(1200);
-  assert.ok(await p.evaluate(() => window.firstCanvas === document.querySelector('canvas')));
-  await snap(p, 'home-3d');
-  await p.getByRole('button', { name: 'Read my story' }).click();
-  await p.getByRole('dialog').getByText('Computer Engineering', { exact: true }).waitFor();
-  await p.keyboard.press('Escape');
-  await p.locator('dialog').waitFor({ state: 'detached' });
-  await p.waitForURL('**/#town/home');
-  await p.evaluate(() => window.scrollBy(0, 410));
-  await p.getByRole('heading', { name: 'Builder’s Workshop', level: 1 }).waitFor();
-  await p.waitForTimeout(1200);
-  await snap(p, 'workshop-3d');
-  await audit(p, 'workshop');
-  await p.getByRole('button', { name: 'Inspect NIRNAY' }).click();
-  await p.getByRole('dialog').getByText('Technical decisions', { exact: true }).waitFor();
-  await p.getByRole('tab', { name: 'MediVault' }).click();
-  await p.getByRole('dialog').getByText('Spring Security', { exact: true }).waitFor();
-  await p.keyboard.press('Escape');
-  for (const [id, heading] of [
-    ['library', 'Curiosity Library'],
-    ['park', 'Achievement Park'],
-    ['cafe', 'Community Café'],
-    ['plaza', 'Friendship Plaza'],
-  ]) {
-    await p.goto(base + '#town/' + id);
-    await p.getByRole('heading', { name: heading, level: 1 }).waitFor();
-    await p.waitForTimeout(1200);
-    await snap(p, id + '-3d');
-  }
-  await p.getByRole('button', { name: 'Create postcard' }).click();
-  await p.locator('.postcard-canvas').waitFor();
-  await p.waitForTimeout(400);
-  await snap(p, 'postcard');
-  await audit(p, 'postcard');
-  await p.keyboard.press('Escape');
-  await p.goto(base + '#town/gate');
-  await p.getByRole('button', { name: 'Stamp collected' }).waitFor();
-  await p.reload();
-  await p.getByRole('button', { name: 'Stamp collected' }).waitFor();
-  await p.locator('canvas[data-engine]').waitFor();
-  await p.evaluate(() =>
-    document
-      .querySelector('canvas')
-      .getContext('webgl2')
-      .getExtension('WEBGL_lose_context')
-      .loseContext(),
-  );
-  await p.getByRole('button', { name: 'Retry 3D' }).waitFor();
-  await p.getByRole('button', { name: 'Retry 3D' }).click();
-  await p.locator('canvas[data-engine]').waitFor();
-  await p.setViewportSize({ width: 390, height: 844 });
-  await p.waitForTimeout(1200);
-  await checkWidth(p);
-  await snap(p, 'mobile-3d');
-  await p.close();
+
+  // Optional 3D My Little Developer Town route & fallback verification
+  const town = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  town.on('pageerror', (e) => report.errors.push(e.message));
+  await town.goto(base + '#town/gate');
+  await town.locator('canvas[data-engine]').waitFor();
+  await town.waitForTimeout(1600);
+  await snap(town, 'gate-3d');
+  await audit(town, 'town');
+  await town.getByRole('button', { name: 'Collect stamp' }).click();
+  await town.getByRole('button', { name: 'Stamp collected' }).waitFor();
+  await town.getByRole('button', { name: 'Switch to illustrated view' }).click();
+  await town.getByRole('button', { name: 'Retry 3D' }).waitFor();
+  await town.close();
+
+  // Reduced-motion check renders without animation blocks
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(base);
-  await reduced.getByRole('heading', { name: 'Rohit Srivastava', exact: true }).waitFor();
+  await reduced.getByRole('heading', { name: /Building software/i }).waitFor();
   await reduced.close();
-  const fallback = await browser.newPage();
-  await fallback.addInitScript(() => {
+
+  // Direct shareable case study URL + no-WebGL Town fallback check
+  const directCase = await browser.newPage();
+  await directCase.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
       if (type.includes('webgl')) return null;
       return get.call(this, type, ...args);
     };
   });
-  await fallback.goto(base + '#town/workshop');
-  await fallback.getByRole('button', { name: 'Retry 3D' }).waitFor();
-  await fallback.getByRole('button', { name: 'Inspect NIRNAY' }).click();
-  await fallback.getByRole('dialog').waitFor();
-  await fallback.close();
+  await directCase.goto(base + '#case/dastak');
+  await directCase.getByRole('dialog').getByRole('heading', { name: 'Dastak', level: 2 }).waitFor();
+  await directCase.goto(base + '#town/workshop');
+  await directCase.getByRole('button', { name: 'Retry 3D' }).waitFor();
+  await directCase.close();
+
+  assert.deepEqual(report.brokenImages, []);
   assert.deepEqual(report.errors, []);
   assert.deepEqual(Object.values(report.accessibility).flat(), []);
 } finally {

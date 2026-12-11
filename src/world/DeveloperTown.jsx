@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CatmullRomCurve3, MathUtils, PMREMGenerator, PCFSoftShadowMap, Vector3 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {
+  ACESFilmicToneMapping,
+  BackSide,
+  CatmullRomCurve3,
+  Color,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  PCFSoftShadowMap,
+  PMREMGenerator,
+  Scene,
+  SphereGeometry,
+  Vector3,
+} from 'three';
 import { PerformanceProvider, usePerformance } from '../context/PerformanceContext';
 import Character from './Character';
 import { SkyDome } from './shaders';
@@ -17,12 +29,12 @@ const HERO_TARGET = new Vector3(-6.05, 1.82, 0.25);
 const TOUR_CAMERA_CURVE = new CatmullRomCurve3(
   [
     new Vector3(-4.45, 2.65, 9.85), // 0: Welcome Gate
-    new Vector3(1.75, 2.75, 8.65), // 1: Rohit's Home
-    new Vector3(6.45, 2.85, 8.5), // 2: Builder's Workshop
-    new Vector3(11.65, 2.9, 8.85), // 3: Curiosity Library
-    new Vector3(17.1, 3.1, 9.05), // 4: Achievement Park
-    new Vector3(22.35, 2.85, 8.65), // 5: Community Café
-    new Vector3(27.85, 3.35, 9.65), // 6: Friendship Plaza
+    new Vector3(1.95, 2.78, 8.95), // 1: Rohit's Home
+    new Vector3(6.45, 2.88, 8.85), // 2: Builder's Workshop
+    new Vector3(11.65, 2.95, 9.15), // 3: Curiosity Library
+    new Vector3(17.1, 3.12, 9.15), // 4: Achievement Park
+    new Vector3(22.35, 2.95, 9.35), // 5: Community Café
+    new Vector3(27.85, 3.42, 10.15), // 6: Friendship Plaza
   ],
   false,
   'catmullrom',
@@ -32,36 +44,64 @@ const TOUR_CAMERA_CURVE = new CatmullRomCurve3(
 const TOUR_TARGET_CURVE = new CatmullRomCurve3(
   [
     new Vector3(-3.35, 1.78, 0.65),
-    new Vector3(1.25, 1.65, -0.3),
-    new Vector3(5.9, 1.7, -0.35),
-    new Vector3(11.35, 1.72, -0.35),
-    new Vector3(16.8, 1.6, -0.25),
-    new Vector3(22.1, 1.62, -0.35),
-    new Vector3(27.6, 1.48, 0.15),
+    new Vector3(1.42, 1.68, -0.25),
+    new Vector3(5.95, 1.72, -0.35),
+    new Vector3(11.38, 1.78, -0.35),
+    new Vector3(16.8, 1.62, -0.25),
+    new Vector3(22.1, 1.66, -0.35),
+    new Vector3(27.6, 1.54, 0.15),
   ],
   false,
   'catmullrom',
   0.45,
 );
 
-function SceneEnvironment({ onReady }) {
+function SceneEnvironment({ onReady, isSoftware = false }) {
   const { gl, scene } = useThree();
   const notified = useRef(false);
 
   useEffect(() => {
+    if (isSoftware) {
+      scene.environment = null;
+      return;
+    }
     const pmrem = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const envRT = pmrem.fromScene(room, 0.04);
+    const envScene = new Scene();
+    envScene.background = new Color('#b5d7e8');
+
+    const domeGeo = new SphereGeometry(8, 16, 12);
+    const upperMat = new MeshBasicMaterial({ color: '#8ac2e4', side: BackSide });
+    const dome = new Mesh(domeGeo, upperMat);
+    envScene.add(dome);
+
+    const sunGeo = new SphereGeometry(1.4, 12, 8);
+    const sunMat = new MeshBasicMaterial({ color: '#fff1c9' });
+    const sun = new Mesh(sunGeo, sunMat);
+    sun.position.set(-4, 4.5, -5);
+    envScene.add(sun);
+
+    const groundGeo = new SphereGeometry(5, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const groundMat = new MeshBasicMaterial({ color: '#7ea25d', side: BackSide });
+    const ground = new Mesh(groundGeo, groundMat);
+    envScene.add(ground);
+
+    const envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.5;
-    room.dispose();
+    scene.environmentIntensity = 0.34;
+
+    domeGeo.dispose();
+    upperMat.dispose();
+    sunGeo.dispose();
+    sunMat.dispose();
+    groundGeo.dispose();
+    groundMat.dispose();
     pmrem.dispose();
 
     return () => {
       scene.environment = null;
       envRT.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, isSoftware]);
 
   useFrame(() => {
     if (!notified.current && onReady) {
@@ -117,7 +157,6 @@ function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
     current.lerp(focus, alpha);
     camera.lookAt(current);
 
-    // Keep shadow frustum centered around active stop so 2048px shadows stay crisp across all 7 stops
     if (keyLightRef?.current) {
       keyLightRef.current.position.x = current.x - 4.5;
       keyLightRef.current.target.position.set(current.x, 0, current.z);
@@ -130,18 +169,46 @@ function Director({ mode, progress, reduced, stop, pointer, keyLightRef }) {
   return null;
 }
 
-function QualityMonitor() {
+function QualityMonitor({ visible, reduced, onSlowdown }) {
   const { tier, downgradeTier } = usePerformance();
-  const elapsed = useRef(0);
   const frames = useRef(0);
+  const lowWindows = useRef(0);
+  const warmupUntil = useRef(performance.now() + 4000);
+  const windowStart = useRef(performance.now());
+
+  useEffect(() => {
+    warmupUntil.current = performance.now() + 4000;
+    windowStart.current = warmupUntil.current;
+    frames.current = 0;
+    lowWindows.current = 0;
+  }, [visible, reduced]);
 
   useFrame((_, dt) => {
-    if (dt > 2 || dt <= 0) return;
-    elapsed.current += dt;
+    if (!visible || reduced || dt <= 0) return;
+    const now = performance.now();
+    if (now < warmupUntil.current) {
+      windowStart.current = now;
+      frames.current = 0;
+      return;
+    }
+
     frames.current++;
-    if (elapsed.current > 3) {
-      if (frames.current / elapsed.current < 24 && tier !== 'LOW') downgradeTier();
-      elapsed.current = 0;
+    const span = (now - windowStart.current) / 1000;
+    const targetSpan = tier === 'LOW' ? 7 : 3;
+    if (span >= targetSpan) {
+      const fps = frames.current / span;
+      if (fps < 24 && tier !== 'LOW') {
+        downgradeTier();
+        lowWindows.current = 0;
+      } else if (tier === 'LOW' && fps < 6) {
+        lowWindows.current++;
+        if (lowWindows.current >= 2) {
+          onSlowdown?.();
+        }
+      } else {
+        lowWindows.current = 0;
+      }
+      windowStart.current = now;
       frames.current = 0;
     }
   });
@@ -169,11 +236,12 @@ function TownCanvas({
   reduced = false,
   visible = true,
   onLoss,
+  onSlowdown,
   onPick,
   onReady,
   pointer,
 }) {
-  const { tier, settings } = usePerformance();
+  const { tier, isSoftware, settings } = usePerformance();
   const [textures] = useState(() => createTownTextures());
   const keyLightRef = useRef();
   const shadows = tier === 'HIGH';
@@ -183,12 +251,14 @@ function TownCanvas({
   return (
     <Canvas
       camera={{ fov: 36, near: 0.1, far: 150, position: HERO_CAMERA.toArray() }}
-      dpr={tier === 'LOW' ? 0.85 : settings.dpr}
+      dpr={isSoftware ? 0.68 : tier === 'LOW' ? 0.85 : settings.dpr}
       shadows={shadows ? { type: PCFSoftShadowMap } : false}
       frameloop={visible ? (reduced ? 'demand' : 'always') : 'never'}
       gl={{
         antialias: settings.antialias,
         powerPreference: settings.powerPreference,
+        toneMapping: ACESFilmicToneMapping,
+        toneMappingExposure: 1.02,
       }}
       fallback={<p>3D rendering is unavailable. Use the town guide below.</p>}
     >
@@ -197,14 +267,14 @@ function TownCanvas({
 
       <SkyDome />
 
-      <hemisphereLight args={['#dff0ff', '#9c7e5b', 1.25]} />
+      <hemisphereLight args={['#dff0ff', '#8f7250', 0.98]} />
       <directionalLight
         ref={keyLightRef}
         position={[-7.5, 11.5, 8.5]}
-        intensity={2.25}
+        intensity={2.3}
         color="#ffe1b0"
         castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-15}
         shadow-camera-right={15}
         shadow-camera-top={11}
@@ -214,9 +284,9 @@ function TownCanvas({
         shadow-bias={-0.0004}
         shadow-normalBias={0.025}
       />
-      <directionalLight position={[14, 6, -12]} intensity={0.75} color="#ffd089" />
+      <directionalLight position={[14, 6, -12]} intensity={0.82} color="#ffd089" />
 
-      <SceneEnvironment onReady={onReady} />
+      <SceneEnvironment onReady={onReady} isSoftware={isSoftware} />
       <Director
         mode={mode}
         progress={progress}
@@ -225,12 +295,12 @@ function TownCanvas({
         pointer={pointer}
         keyLightRef={keyLightRef}
       />
-      <QualityMonitor />
+      <QualityMonitor visible={visible} reduced={reduced} onSlowdown={onSlowdown} />
       <ContextEvents onLoss={onLoss} />
 
       <ValleyTerrain textures={textures} reduced={reduced} />
       <WelcomeGate textures={textures} onPick={onPick} />
-      <RohitHome textures={textures} onPick={onPick} />
+      <RohitHome textures={textures} reduced={reduced} onPick={onPick} />
       <BuildersWorkshop textures={textures} onPick={onPick} />
       <CuriosityLibrary textures={textures} onPick={onPick} />
       <AchievementPark textures={textures} onPick={onPick} />
