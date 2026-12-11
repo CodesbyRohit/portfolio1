@@ -336,6 +336,212 @@ export const credibilityHighlights = getPublicAchievements().map((entry) => ({
   proofUrl: entry.evidenceUrl,
 }));
 
+export const skillGroups = [
+  {
+    id: 'languages',
+    title: 'Languages',
+    summary: 'Systems, typed web UI, and graph queries',
+    items: [
+      {
+        name: 'Python',
+        detail: 'AST analysis, FastAPI backends & pytest harnesses',
+        projects: [
+          { label: 'BlastRadius', caseId: 'blastradius' },
+          { label: 'PatchProof AI', caseId: 'patchproof' },
+          { label: 'NIRNAY', caseId: 'nirnay' },
+        ],
+      },
+      {
+        name: 'TypeScript & JS',
+        detail: 'Protocol state machines, React UI & 3D shaders',
+        projects: [
+          { label: 'Dastak', caseId: 'dastak' },
+          { label: 'UrbanBreathe', caseId: 'urbanbreathe' },
+        ],
+      },
+      {
+        name: 'Java 17',
+        detail: 'Owner-scoped clinical records & encryption services',
+        projects: [{ label: 'MediVault', caseId: 'medivault' }],
+      },
+      {
+        name: 'SQL & Cypher',
+        detail: 'Bounded call-graph traversals & analytical schemas',
+        projects: [{ label: 'BlastRadius', caseId: 'blastradius' }],
+      },
+    ],
+  },
+  {
+    id: 'frontend',
+    title: 'Frontend & 3D',
+    summary: 'Accessible interfaces & miniature 3D terrain',
+    items: [
+      {
+        name: 'React & Vite',
+        detail: 'Lazy-split architectures with zero preload leaks',
+        projects: [
+          { label: 'PatchProof AI', caseId: 'patchproof' },
+          { label: 'UrbanBreathe', caseId: 'urbanbreathe' },
+        ],
+      },
+      {
+        name: 'Next.js',
+        detail: 'Claim decomposition & evidence investigation workspace',
+        projects: [{ label: 'NIRNAY', caseId: 'nirnay' }],
+      },
+      {
+        name: 'Three.js / R3F',
+        detail: 'Custom terrain shaders, GLB pipeline & bounded camera',
+        projects: [{ label: 'Developer Town', href: '#town/gate' }],
+      },
+      {
+        name: 'Cytoscape',
+        detail: 'Interactive Python dependency path inspection',
+        projects: [{ label: 'BlastRadius', caseId: 'blastradius' }],
+      },
+    ],
+  },
+  {
+    id: 'backend',
+    title: 'Backend APIs',
+    summary: 'Deterministic rule engines & REST services',
+    items: [
+      {
+        name: 'FastAPI',
+        detail: 'Read-only impact APIs, PII scrub & claim scoring',
+        projects: [
+          { label: 'BlastRadius', caseId: 'blastradius' },
+          { label: 'NIRNAY', caseId: 'nirnay' },
+        ],
+      },
+      {
+        name: 'Spring Boot',
+        detail: 'Form authentication, quota locking & Flyway migrations',
+        projects: [{ label: 'MediVault', caseId: 'medivault' }],
+      },
+      {
+        name: 'Express / Node',
+        detail: 'NAQI data proxies & idempotent outbox sync APIs',
+        projects: [{ label: 'UrbanBreathe', caseId: 'urbanbreathe' }],
+      },
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Data & Offline',
+    summary: 'Embedded graphs, relational stores & sync',
+    items: [
+      {
+        name: 'Relate DB',
+        detail: 'Portable single-file graph snapshots for offline impact queries',
+        projects: [{ label: 'BlastRadius', caseId: 'blastradius' }],
+      },
+      {
+        name: 'SQLite & H2',
+        detail: 'Durable relational storage & deterministic analytics',
+        projects: [
+          { label: 'MediVault', caseId: 'medivault' },
+          { label: 'SALAH', href: 'https://github.com/CodesbyRohit/SALAH' },
+        ],
+      },
+      {
+        name: 'IndexedDB',
+        detail: 'Offline field-report queue with version-checked replay',
+        projects: [
+          {
+            label: 'Campus Incident Log',
+            href: 'https://github.com/CodesbyRohit/offline-first-incident-log',
+          },
+        ],
+      },
+      {
+        name: 'PostgreSQL',
+        detail: 'Transactional crop-cycle & harvest persistence',
+        projects: [
+          { label: 'KrishiSync', href: 'https://github.com/kanishkachaudharyvr-cmyk/KrishiSync' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ai',
+    title: 'Verification & AI',
+    summary: 'Evidence-bound evaluation over blind trust',
+    items: [
+      {
+        name: 'Regression Harnesses',
+        detail: '2× baseline vs. patched verification distinguishing flakes',
+        projects: [{ label: 'PatchProof AI', caseId: 'patchproof' }],
+      },
+      {
+        name: 'Source Ranking',
+        detail: 'Domain-tier + lexical scoring before claim synthesis',
+        projects: [{ label: 'NIRNAY', caseId: 'nirnay' }],
+      },
+      {
+        name: 'Citation Guardrails',
+        detail: 'Refuses ungrounded citations outside retrieved sources',
+        projects: [{ label: 'NIRNAY', caseId: 'nirnay' }],
+      },
+    ],
+  },
+  {
+    id: 'infra',
+    title: 'Infra & Security',
+    summary: 'Isolated sandboxes, streaming AEAD & headers',
+    items: [
+      {
+        name: 'Docker',
+        detail: 'Network-disabled test containers with PID & memory caps',
+        projects: [{ label: 'PatchProof AI', caseId: 'patchproof' }],
+      },
+      {
+        name: 'Google Tink AEAD',
+        detail: 'Streaming ciphertext verification prior to byte release',
+        projects: [{ label: 'MediVault', caseId: 'medivault' }],
+      },
+      {
+        name: 'Service Workers & CSP',
+        detail: 'Offline shell caching with connect-src none guarantees',
+        projects: [{ label: 'Dastak', caseId: 'dastak' }],
+      },
+      {
+        name: 'GitHub Actions',
+        detail: 'Automated CI verification, formatting & build gates',
+        projects: [{ label: 'PatchProof AI', caseId: 'patchproof' }],
+      },
+    ],
+  },
+  {
+    id: 'tooling',
+    title: 'Testing & Static',
+    summary: 'AST analysis, cross-browser E2E & accessibility',
+    items: [
+      {
+        name: 'Playwright & Axe',
+        detail: 'Multi-engine Chromium/Firefox/WebKit & WCAG 2.1 auditing',
+        projects: [{ label: 'Dastak', caseId: 'dastak' }],
+      },
+      {
+        name: 'Pytest',
+        detail: 'Targeted test selection & isolated verifier suites',
+        projects: [
+          { label: 'BlastRadius', caseId: 'blastradius' },
+          { label: 'PatchProof AI', caseId: 'patchproof' },
+        ],
+      },
+      {
+        name: 'Python AST & Oxlint',
+        detail: 'Two-pass symbol scanners & fast static safety gates',
+        projects: [
+          { label: 'BlastRadius', caseId: 'blastradius' },
+          { label: 'PatchProof AI', caseId: 'patchproof' },
+        ],
+      },
+    ],
+  },
+];
+
 export const techCategories = [
   'All',
   'Programming languages',

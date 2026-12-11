@@ -2,13 +2,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Icon from './components/Icon';
 import Dialog from './components/Dialog';
 import HeroSection from './components/HeroSection';
-import GatewaySection from './components/GatewaySection';
-import CredibilitySection from './components/CredibilitySection';
-import AboutSection from './components/AboutSection';
+import TownInviteSection from './components/TownInviteSection';
 import ProjectMuseum from './components/ProjectMuseum';
 import TechPlayground from './components/TechPlayground';
-import JourneyTimeline from './components/JourneyTimeline';
-import TownInviteSection from './components/TownInviteSection';
 import ContactSection from './components/ContactSection';
 import ProjectCaseModal from './components/ProjectCaseModal';
 import PostcardModal from './components/PostcardModal';
@@ -91,21 +87,13 @@ export default function App() {
   useEffect(() => {
     if (!modal) prev.current = route;
     document.title =
-      (modal ? modalTitles[modal] : stop ? stop.name : 'Beyond the Interface · Rohit Srivastava') +
+      (modal ? modalTitles[modal] : stop ? stop.name : 'Rohit Srivastava · Developer Town') +
       (modal || stop ? ' · Rohit Srivastava' : '');
 
     if (
-      [
-        'welcome',
-        'gateway',
-        'achievements',
-        'about',
-        'work',
-        'skills',
-        'journey',
-        'explore-world',
-        'contact',
-      ].includes(route)
+      ['welcome', 'explore-world', 'work', 'skills', 'about', 'achievements', 'contact'].includes(
+        route,
+      )
     ) {
       requestAnimationFrame(() => {
         const target = document.getElementById(route);
@@ -131,34 +119,30 @@ export default function App() {
   };
 
   const navLinks = [
+    ['Town', '#explore-world'],
     ['Work', '#work'],
-    ['Achievements', '#achievements'],
-    ['About', '#about'],
-    ['Stack', '#skills'],
-    ['Journey', '#journey'],
+    ['Skills', '#skills'],
+    ['Milestones', '#about'],
     ['Contact', '#contact'],
   ];
 
   return (
-    <div className="c-shell">
+    <div className="ds-shell">
       <a className="skip" href="#main">
         Skip to main content
       </a>
 
       {!inTown && (
-        <header className="c-mast">
-          <div className="c-wrap c-mast-inner">
-            <a className="c-brand" href="#welcome" onClick={() => setMenuOpen(false)}>
-              <img src="/favicon.svg" alt="" width="34" height="34" />
-              <span>
-                <strong>Rohit Srivastava</strong>
-                <small>Beyond the Interface</small>
-              </span>
+        <header className="ds-mast">
+          <div className="ds-wrap ds-mast-inner">
+            <a className="ds-brand" href="#welcome" onClick={() => setMenuOpen(false)}>
+              <img src="/favicon.svg" alt="" width="30" height="30" />
+              <span>Rohit Srivastava</span>
             </a>
 
             <nav
               id="primary-nav"
-              className={`c-nav ${menuOpen ? 'is-open' : ''}`}
+              className={`ds-nav ${menuOpen ? 'is-open' : ''}`}
               aria-label="Primary navigation"
             >
               {navLinks.map(([label, href]) => (
@@ -166,17 +150,17 @@ export default function App() {
                   {label}
                 </a>
               ))}
-              <a className="c-nav-town" href="#town/gate" onClick={() => setMenuOpen(false)}>
-                <Icon name="compass" size={14} /> Explore Town
+              <a className="ds-nav-town" href="#town/gate" onClick={() => setMenuOpen(false)}>
+                3D Town
               </a>
-              <button type="button" className="c-nav-resume" onClick={() => modalOpen('resume')}>
+              <button type="button" className="ds-nav-resume" onClick={() => modalOpen('resume')}>
                 Résumé
               </button>
             </nav>
 
             <button
               type="button"
-              className="c-menu-toggle"
+              className="ds-menu-toggle"
               aria-expanded={menuOpen}
               aria-controls="primary-nav"
               onClick={() => setMenuOpen((v) => !v)}
@@ -189,14 +173,16 @@ export default function App() {
 
       <main id="main" tabIndex="-1">
         {inTown ? (
-          <Suspense fallback={<p className="wrap">Loading My Little Developer Town…</p>}>
+          <Suspense
+            fallback={<p className="ds-wrap ds-loading">Loading My Little Developer Town…</p>}
+          >
             <Tour
               stop={stop}
               onRead={() => modalOpen(stopModalMap[stop.id] || 'passport')}
               stamps={stamps}
               collect={collect}
               onProfessional={() => {
-                save('mode', 'cinematic');
+                save('mode', 'portfolio');
                 location.hash = 'welcome';
               }}
               paused={!!modal}
@@ -204,29 +190,21 @@ export default function App() {
           </Suspense>
         ) : (
           <>
-            <HeroSection
-              reduced={reduced}
-              onOpenResume={() => modalOpen('resume')}
-              onOpenCase={(id) => modalOpen(`case/${id}`)}
-            />
-            <GatewaySection reduced={reduced} />
-            <CredibilitySection reduced={reduced} />
-            <AboutSection />
-            <ProjectMuseum onOpenCase={(id) => modalOpen(`case/${id}`)} />
-            <TechPlayground reduced={reduced} />
-            <JourneyTimeline reduced={reduced} />
+            <HeroSection onOpenResume={() => modalOpen('resume')} />
             <TownInviteSection onOpenPostcard={() => modalOpen('postcard')} />
+            <ProjectMuseum onOpenCase={(id) => modalOpen(`case/${id}`)} />
+            <TechPlayground onOpenCase={(id) => modalOpen(`case/${id}`)} />
             <ContactSection onOpenResume={() => modalOpen('resume')} />
           </>
         )}
       </main>
 
       {!inTown && (
-        <footer className="c-footer">
-          <div className="c-wrap c-footer-inner">
-            <span>© {person.name} · Made in Mumbai. Open to the world.</span>
+        <footer className="ds-footer">
+          <div className="ds-wrap ds-footer-inner">
+            <span>{person.name} · Made in Mumbai</span>
             <span>
-              <a href="#work">5 Case Studies</a> · <a href="#town/gate">My Little Developer Town</a>{' '}
+              <a href="#work">Selected Work</a> · <a href="#town/gate">My Little Developer Town</a>{' '}
               · <a href={`mailto:${person.email}`}>Email</a>
             </span>
           </div>
@@ -259,8 +237,8 @@ export default function App() {
           ) : modal === 'resume' ? (
             <div className="c-resume-modal">
               <p>
-                Verified academic background, flagship engineering systems, speaking agenda, and
-                merged open-source pull requests.
+                Academic background, shipped engineering systems, speaking schedule, and verified
+                open-source pull requests.
               </p>
               <button type="button" className="btn dark" onClick={() => setResumePrint(true)}>
                 <Icon name="file" /> Print or save PDF
