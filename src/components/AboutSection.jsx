@@ -1,5 +1,5 @@
 import Icon from './Icon';
-import portrait from '../assets/portrait-editorial.webp';
+import portrait from '../assets/portrait-rohit.webp';
 import { person } from '../data/portfolio';
 
 export default function AboutSection() {
@@ -8,17 +8,19 @@ export default function AboutSection() {
       <div className="c-wrap c-about-grid">
         <div className="c-about-portrait">
           <figure className="c-about-frame">
-            <img
-              src={portrait}
-              width="840"
-              height="1120"
-              loading="lazy"
-              decoding="async"
-              alt="Editorial portrait of Rohit Srivastava looking forward in studio light."
-            />
+            <div className="c-portrait-medallion">
+              <img
+                src={portrait}
+                width="536"
+                height="600"
+                loading="lazy"
+                decoding="async"
+                alt="Portrait of Rohit Srivastava in blue sunglasses standing before mountain peaks and twin waterfalls."
+              />
+            </div>
             <figcaption>
-              <span>Portrait illustration · Mumbai Studio</span>
-              <span>Private reference photo withheld</span>
+              <span>Rohit Srivastava · Mumbai</span>
+              <span>RGIT Computer Engineering</span>
             </figcaption>
           </figure>
         </div>
