@@ -86,7 +86,8 @@ export const achievementRegistry = [
     evidenceUrl: 'https://github.com/dnyanesh-24/Fundora/pull/2',
     proofLabel: 'Fundora PR #2',
     verificationStatus: 'verified_public',
-    publicVisibility: true,
+    // Preserved in registry; omitted from primary portfolio highlights to avoid minor PR clutter.
+    publicVisibility: false,
   },
   {
     id: 'competitive-coding',

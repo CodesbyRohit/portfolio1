@@ -117,6 +117,7 @@ async function runCoreInteractions(page) {
   await page.evaluate(() => history.forward());
   await page.getByRole('dialog').getByRole('heading', { name: 'Dastak', level: 2 }).waitFor();
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelectorAll('dialog[open]').length === 0);
   assert.equal(await page.locator('dialog[open]').count(), 0);
 }
 
@@ -148,9 +149,10 @@ try {
     await audit(p, name);
 
     if (name === 'desktop') {
-      await p.locator('#explore-world').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(200);
-      await snap(p, 'section-town');
+      // Curation checks: 4 flagship exhibits visible, skills collapsed by default, minor PRs omitted
+      assert.equal(await p.locator('#work article[id^="exhibit-"]').count(), 4);
+      assert.equal(await p.locator('.ds-skill-item').count(), 0);
+      assert.equal(await p.getByText(/Fundora|CloudLab/i).count(), 0);
 
       await p.locator('#work').scrollIntoViewIfNeeded();
       await p.waitForTimeout(200);
@@ -158,19 +160,25 @@ try {
 
       await p.locator('#skills').scrollIntoViewIfNeeded();
       await p.waitForTimeout(200);
+      await snap(p, 'skills-default');
       await p.getByRole('button', { name: /Infra & Security/i }).hover();
       await p.waitForTimeout(150);
+      assert.ok((await p.locator('.ds-skill-item').count()) >= 3);
       await snap(p, 'skills-grid');
+
+      await p.locator('#explore-world').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(200);
+      await snap(p, 'section-town');
 
       await p.locator('#about').scrollIntoViewIfNeeded();
       await p.waitForTimeout(200);
       await snap(p, 'section-contact');
       await checkWidthAndImages(p);
 
-      // Case study modal + tab switch focus preservation
+      // Flagship case study modal + tab switch focus preservation
       await p.locator('#work').scrollIntoViewIfNeeded();
       await p
-        .getByRole('button', { name: /Read case study/i })
+        .getByRole('button', { name: /Case study/i })
         .first()
         .click();
       await p.getByRole('dialog').waitFor();
@@ -180,6 +188,11 @@ try {
       await p.getByRole('dialog').getByText('Docker Sandbox', { exact: false }).waitFor();
       assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('role')), 'tab');
       await p.keyboard.press('Escape');
+
+      // Archive disclosure: MediVault & KrishiSync accessible inside optional archive
+      await p.getByRole('button', { name: /Browse archive/i }).click();
+      await p.getByRole('heading', { name: 'MediVault' }).waitFor();
+      await p.getByRole('heading', { name: 'KrishiSync' }).waitFor();
 
       // Printable Resume modal
       await p.getByRole('button', { name: 'Résumé', exact: true }).first().click();
@@ -316,7 +329,7 @@ try {
       await touchPage.getByRole('button', { name: 'Menu' }).click();
       await touchPage
         .getByRole('navigation', { name: 'Primary navigation' })
-        .getByRole('link', { name: 'Milestones' })
+        .getByRole('link', { name: 'Capabilities' })
         .waitFor();
       await touchCtx.close();
       await page.close();

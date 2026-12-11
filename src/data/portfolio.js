@@ -18,6 +18,8 @@ export const featuredProjects = [
     presentation: 'blueprint',
     name: 'BlastRadius',
     subtitle: 'Graph-powered software change impact analysis',
+    contribution:
+      'Built the two-pass Python AST scanner, embedded Relate snapshot store, and bounded Cypher test-selection API.',
     role: 'Solo author · Designed AST two-pass scanner, Relate DB storage, Cypher traversal & UI explorer',
     summary:
       'Trace transitive Python imports, call chains, and inheritance edges through an embedded Relate graph to recommend the exact tests affected before committing a change.',
@@ -64,11 +66,62 @@ export const featuredProjects = [
     ],
   },
   {
-    id: 'patchproof',
+    id: 'nirnay',
     index: '02',
+    presentation: 'provenance',
+    name: 'NIRNAY',
+    subtitle: 'Per-claim financial message verification with provenance-bound citations',
+    contribution:
+      'Authored FastAPI claim decomposition, deterministic source ranker, citation-lock validator, and audit UI.',
+    role: 'Lead builder & contributor · Authored FastAPI claim decomposition, tiered ranker, citation lock & UI',
+    summary:
+      'Listed in the GDG Baroda DevFest Community Showcase, NIRNAY splits forwarded financial tips into atomic claims, ranks retrieved sources deterministically, and refuses unsupported citations.',
+    problem:
+      'Forwarded investment messages mix plausible registrations, urgency hooks, and guaranteed-return promises into one paragraph where a single summary score hides what lacks evidence.',
+    engineeringSolution:
+      'FastAPI decomposes consented messages into discrete claims after regex identifier redaction, retrieves and ranks domain-tiered sources, and constrains model verdicts strictly to retrieved URLs.',
+    decisions: [
+      'Deterministic source ranker scores evidence by domain tier, lexical overlap, and freshness before assessment.',
+      'Empty evidence sets return "Unverified" directly without invoking an assessment model.',
+      'Strict citation validator rejects any external or hallucinated reference outside the retrieved package.',
+    ],
+    challenges:
+      'Separating rule-based persuasion pattern detection (urgency/guarantees) from evidentiary assessment so wording alone cannot fabricate a factual verdict.',
+    results:
+      'Selected for the GDG Baroda community showcase; repository test suites enforce missing-evidence, unrelated-source, and invalid-citation guardrails.',
+    limitations:
+      'Pattern-based redaction is best-effort rather than guaranteed anonymization; prototype carries no established real-world accuracy metric or investment advice.',
+    stack: ['Next.js', 'React', 'FastAPI', 'Python', 'TypeScript'],
+    repo: 'https://github.com/CodesbyRohit/NIRNAY',
+    demo: 'https://nirnay-blond.vercel.app/',
+    screenshotKey: 'nirnay',
+    screenshotAlt: 'NIRNAY financial claim verification workspace titled Verify before you trust.',
+    architectureFlow: [
+      { label: 'Consent & Redact', detail: 'PII pattern scrub + split' },
+      { label: 'Source Ranker', detail: 'Domain tier & lexical scoring' },
+      { label: 'Bounded Assess', detail: 'Citation package enforcement' },
+      { label: 'Claim Verdict', detail: 'Per-claim provenance card' },
+    ],
+    sources: [
+      ['GDG Baroda showcase', 'https://devfest.gdgbaroda.com/showcase'],
+      [
+        'Retrieval engine (evidence.py)',
+        'https://github.com/CodesbyRohit/NIRNAY/blob/d47b32cc8720b3f06b89c08ccf353b76a74d63d9/backend/app/services/evidence.py',
+      ],
+      [
+        'Assessment policy tests',
+        'https://github.com/CodesbyRohit/NIRNAY/blob/d47b32cc8720b3f06b89c08ccf353b76a74d63d9/backend/tests/test_assessment.py',
+      ],
+    ],
+  },
+  {
+    id: 'patchproof',
+    index: '03',
     presentation: 'verifier',
     name: 'PatchProof AI',
     subtitle: 'Sandboxed regression verification for candidate Python patches',
+    contribution:
+      'Engineered the network-isolated Docker verifier, AST safety policy gate, and deterministic verdict engine.',
     role: 'Solo author · Engineered Docker verifier engine, AST policy gate, pytest harness & web UI',
     summary:
       'Instead of trusting plausible AI patches at face value, PatchProof executes baseline and patched test suites twice inside a network-disabled Docker sandbox and lets deterministic backend rules compute the verdict.',
@@ -113,10 +166,12 @@ export const featuredProjects = [
   },
   {
     id: 'dastak',
-    index: '03',
+    index: '04',
     presentation: 'wearable',
     name: 'Dastak',
     subtitle: 'Offline-first, hands-free clinical visit workflows for 600×600 displays',
+    contribution:
+      'Co-built with Pratik Sanap; authored the zero-network protocol interpreter (engine.js), replay resume store, and verifier tests.',
     role: 'Co-author with Pratik Sanap (Team Multiplier) · Authored deterministic interpreter engine.js, offline resume & verifier suite',
     summary:
       'Built with Pratik Sanap as Team Multiplier (2nd Place among 24 builds at Build The Invisible), Dastak runs deterministic JSON care checklists offline on a 600×600 head-worn display target.',
@@ -162,59 +217,16 @@ export const featuredProjects = [
       ],
     ],
   },
-  {
-    id: 'nirnay',
-    index: '04',
-    presentation: 'provenance',
-    name: 'NIRNAY',
-    subtitle: 'Per-claim financial message verification with provenance-bound citations',
-    role: 'Lead builder & contributor · Authored FastAPI claim decomposition, tiered ranker, citation lock & UI',
-    summary:
-      'Listed in the GDG Baroda DevFest Community Showcase, NIRNAY splits forwarded financial tips into atomic claims, ranks retrieved sources deterministically, and refuses unsupported citations.',
-    problem:
-      'Forwarded investment messages mix plausible registrations, urgency hooks, and guaranteed-return promises into one paragraph where a single summary score hides what lacks evidence.',
-    engineeringSolution:
-      'FastAPI decomposes consented messages into discrete claims after regex identifier redaction, retrieves and ranks domain-tiered sources, and constrains model verdicts strictly to retrieved URLs.',
-    decisions: [
-      'Deterministic source ranker scores evidence by domain tier, lexical overlap, and freshness before assessment.',
-      'Empty evidence sets return "Unverified" directly without invoking an assessment model.',
-      'Strict citation validator rejects any external or hallucinated reference outside the retrieved package.',
-    ],
-    challenges:
-      'Separating rule-based persuasion pattern detection (urgency/guarantees) from evidentiary assessment so wording alone cannot fabricate a factual verdict.',
-    results:
-      'Selected for the GDG Baroda community showcase; repository test suites enforce missing-evidence, unrelated-source, and invalid-citation guardrails.',
-    limitations:
-      'Pattern-based redaction is best-effort rather than guaranteed anonymization; prototype carries no established real-world accuracy metric or investment advice.',
-    stack: ['Next.js', 'React', 'FastAPI', 'Python', 'TypeScript'],
-    repo: 'https://github.com/CodesbyRohit/NIRNAY',
-    demo: 'https://nirnay-blond.vercel.app/',
-    screenshotKey: 'nirnay',
-    screenshotAlt: 'NIRNAY financial claim verification workspace titled Verify before you trust.',
-    architectureFlow: [
-      { label: 'Consent & Redact', detail: 'PII pattern scrub + split' },
-      { label: 'Source Ranker', detail: 'Domain tier & lexical scoring' },
-      { label: 'Bounded Assess', detail: 'Citation package enforcement' },
-      { label: 'Claim Verdict', detail: 'Per-claim provenance card' },
-    ],
-    sources: [
-      ['GDG Baroda showcase', 'https://devfest.gdgbaroda.com/showcase'],
-      [
-        'Retrieval engine (evidence.py)',
-        'https://github.com/CodesbyRohit/NIRNAY/blob/d47b32cc8720b3f06b89c08ccf353b76a74d63d9/backend/app/services/evidence.py',
-      ],
-      [
-        'Assessment policy tests',
-        'https://github.com/CodesbyRohit/NIRNAY/blob/d47b32cc8720b3f06b89c08ccf353b76a74d63d9/backend/tests/test_assessment.py',
-      ],
-    ],
-  },
+];
+
+export const archiveProjects = [
   {
     id: 'medivault',
-    index: '05',
-    presentation: 'vault',
+    index: 'ARC',
     name: 'MediVault',
     subtitle: 'Owner-scoped healthcare record storage with Tink Streaming AEAD',
+    contribution:
+      'Built Spring Security RBAC, per-owner SQL locks, Tink ciphertext integrity verification, and rollback cleanup hooks.',
     role: 'Solo author · Built Spring Security RBAC, per-owner SQL locks, Tink cipher & rollback cleanup',
     summary:
       'A Java 17 & Spring Boot engineering project enforcing strict patient-record isolation, lock-serialized quota enforcement, encrypted PDF attachment streams, and rollback compensation.',
@@ -259,10 +271,9 @@ export const featuredProjects = [
         'https://github.com/CodesbyRohit/MediVault/blob/9e6b8b11e32bd1b1e10e26580ce8ebc80899bbfe/src/main/java/com/medivault/document/crypto/DocumentCipher.java',
       ],
     ],
+    caseStudyId: 'medivault',
+    townProject: townProjects.find((p) => p.id === 'medivault'),
   },
-];
-
-export const archiveProjects = [
   {
     id: 'urbanbreathe',
     name: 'UrbanBreathe',

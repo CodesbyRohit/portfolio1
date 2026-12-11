@@ -5,26 +5,22 @@ export default function HeroSection({ onOpenResume }) {
     <section className="ds-hero" id="welcome" aria-labelledby="hero-heading">
       <div className="ds-wrap ds-hero-grid">
         <div className="ds-hero-copy">
-          <p className="ds-eyebrow">Rohit Srivastava · Mumbai</p>
+          <p className="ds-eyebrow">Computer Engineering · Mumbai</p>
 
           <h1 id="hero-heading" className="ds-hero-title">
             Software built to <em>prove</em> its own claims.
           </h1>
 
           <p className="ds-hero-lead">
-            Computer Engineering student building developer tools, verification engines, and
-            offline-first systems.
+            Building static analysis tools, sandboxed verifiers, and offline-first systems.
           </p>
 
           <div className="ds-hero-actions">
-            <a className="ds-btn ds-btn-accent" href="#town/gate">
-              Explore 3D Town
-            </a>
-            <a className="ds-btn ds-btn-outline" href="#work">
+            <a className="ds-btn ds-btn-accent" href="#work">
               Selected work
             </a>
-            <button type="button" className="ds-link-btn" onClick={onOpenResume}>
-              Résumé
+            <button type="button" className="ds-btn ds-btn-outline" onClick={onOpenResume}>
+              View résumé
             </button>
           </div>
         </div>
@@ -39,9 +35,6 @@ export default function HeroSection({ onOpenResume }) {
               alt="Rohit Srivastava in blue sunglasses before green mountain peaks and twin waterfalls."
             />
           </div>
-          <figcaption className="ds-portrait-caption">
-            Rajiv Gandhi Institute of Technology · Computer Engineering
-          </figcaption>
         </figure>
       </div>
     </section>

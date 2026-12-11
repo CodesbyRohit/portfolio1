@@ -166,17 +166,23 @@ import {
 } from '../src/data/portfolio.js';
 
 test('portfolio exhibits, credibility proofs and skill categories are complete and grounded', () => {
-  assert.equal(featuredProjects.length, 5);
+  assert.deepEqual(
+    featuredProjects.map((p) => p.id),
+    ['blastradius', 'nirnay', 'patchproof', 'dastak'],
+  );
   for (const proj of featuredProjects) {
     assert.ok(proj.id && proj.name && proj.repo && proj.screenshotKey);
-    assert.ok(proj.role && proj.presentation);
+    assert.ok(proj.role && proj.contribution && proj.problem && proj.results && proj.presentation);
     assert.ok(readFileSync(`src/assets/projects/${proj.screenshotKey}.webp`).length > 2000);
     assert.ok(Array.isArray(proj.architectureFlow) && proj.architectureFlow.length === 4);
   }
-  assert.ok(archiveProjects.length >= 3);
+  assert.ok(archiveProjects.some((p) => p.id === 'medivault' && p.caseStudyId === 'medivault'));
+  assert.ok(archiveProjects.some((p) => p.id === 'krishisync'));
+  assert.ok(archiveProjects.length >= 4);
 
   const publicFromRegistry = getPublicAchievements();
   assert.equal(credibilityHighlights.length, publicFromRegistry.length);
+  assert.ok(!credibilityHighlights.some((h) => h.id === 'open-source'));
   for (const entry of achievementRegistry) {
     assert.ok(entry.title && entry.date && entry.organization && entry.description);
     assert.ok(['verified_public', 'pending_evidence'].includes(entry.verificationStatus));
