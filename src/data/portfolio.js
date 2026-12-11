@@ -1,3 +1,4 @@
+import { getPublicAchievements } from './achievementRegistry.js';
 import {
   milestones,
   openSourceContributions,
@@ -7,14 +8,17 @@ import {
   writings,
 } from './town.js';
 
+export { achievementRegistry, getPublicAchievements } from './achievementRegistry.js';
 export { milestones, openSourceContributions, person, stops, writings };
 
 export const featuredProjects = [
   {
     id: 'blastradius',
     index: '01',
+    presentation: 'blueprint',
     name: 'BlastRadius',
     subtitle: 'Graph-powered software change impact analysis',
+    role: 'Solo author · Designed AST two-pass scanner, Relate DB storage, Cypher traversal & UI explorer',
     summary:
       'Trace transitive Python imports, call chains, and inheritance edges through an embedded Relate graph to recommend the exact tests affected before committing a change.',
     problem:
@@ -62,8 +66,10 @@ export const featuredProjects = [
   {
     id: 'patchproof',
     index: '02',
+    presentation: 'verifier',
     name: 'PatchProof AI',
     subtitle: 'Sandboxed regression verification for candidate Python patches',
+    role: 'Solo author · Engineered Docker verifier engine, AST policy gate, pytest harness & web UI',
     summary:
       'Instead of trusting plausible AI patches at face value, PatchProof executes baseline and patched test suites twice inside a network-disabled Docker sandbox and lets deterministic backend rules compute the verdict.',
     problem:
@@ -108,8 +114,10 @@ export const featuredProjects = [
   {
     id: 'dastak',
     index: '03',
+    presentation: 'wearable',
     name: 'Dastak',
     subtitle: 'Offline-first, hands-free clinical visit workflows for 600×600 displays',
+    role: 'Co-author with Pratik Sanap (Team Multiplier) · Authored deterministic interpreter engine.js, offline resume & verifier suite',
     summary:
       'Built with Pratik Sanap as Team Multiplier (2nd Place among 24 builds at Build The Invisible), Dastak runs deterministic JSON care checklists offline on a 600×600 head-worn display target.',
     problem:
@@ -157,8 +165,10 @@ export const featuredProjects = [
   {
     id: 'nirnay',
     index: '04',
+    presentation: 'provenance',
     name: 'NIRNAY',
     subtitle: 'Per-claim financial message verification with provenance-bound citations',
+    role: 'Lead builder & contributor · Authored FastAPI claim decomposition, tiered ranker, citation lock & UI',
     summary:
       'Listed in the GDG Baroda DevFest Community Showcase, NIRNAY splits forwarded financial tips into atomic claims, ranks retrieved sources deterministically, and refuses unsupported citations.',
     problem:
@@ -202,8 +212,10 @@ export const featuredProjects = [
   {
     id: 'medivault',
     index: '05',
+    presentation: 'vault',
     name: 'MediVault',
     subtitle: 'Owner-scoped healthcare record storage with Tink Streaming AEAD',
+    role: 'Solo author · Built Spring Security RBAC, per-owner SQL locks, Tink cipher & rollback cleanup',
     summary:
       'A Java 17 & Spring Boot engineering project enforcing strict patient-record isolation, lock-serialized quota enforcement, encrypted PDF attachment streams, and rollback compensation.',
     problem:
@@ -313,74 +325,16 @@ export const archiveProjects = [
   },
 ];
 
-export const credibilityHighlights = [
-  {
-    id: 'bti-runner-up',
-    index: '01',
-    category: 'Hackathon Podium',
-    headline: '2nd Place among 24 builds',
-    subhead: 'Build The Invisible · Mumbai 2026',
-    detail:
-      'Entered Dastak with Pratik Sanap as Team Multiplier — an offline-first 600×600 head-worn field visit interpreter.',
-    proofLabel: 'Official jury record',
-    proofUrl: 'https://www.krazyykrunal.com/buildtheinvisible/awards/index.html',
-  },
-  {
-    id: 'devfest-mumbai',
-    index: '02',
-    category: 'Developer Community',
-    headline: 'DevFest Mumbai Speaker Agenda',
-    subhead: 'Stage 3 · 5 December 2026 · 2:15 PM IST',
-    detail:
-      'Scheduled session: “When AI Shouldn’t Be in the Loop: Engineering Offline-First Workflows” with live offline-sync companion repo.',
-    proofLabel: 'Organizer agenda',
-    proofUrl: 'https://devfestmumbai.com/',
-  },
-  {
-    id: 'patchproof-ci',
-    index: '03',
-    category: 'Engineering Verification',
-    headline: '29 / 29 Verifier Cases Passing',
-    subhead: 'PatchProof AI Automated CI Benchmark',
-    detail:
-      'Maintained deterministic pytest regression harness in isolated Docker containers distinguishing regressions, flakes, and policy violations.',
-    proofLabel: 'CI benchmark run',
-    proofUrl: 'https://github.com/CodesbyRohit/PatchProofAI/actions/runs/40282328735',
-  },
-  {
-    id: 'gdg-baroda',
-    index: '04',
-    category: 'Public Showcase',
-    headline: 'GDG Baroda DevFest Showcase',
-    subhead: 'Selected Project · NIRNAY',
-    detail:
-      'Recognized in GDG Baroda’s community showcase for claim-level financial message auditing and strict source-bound citation checks.',
-    proofLabel: 'Showcase listing',
-    proofUrl: 'https://devfest.gdgbaroda.com/showcase',
-  },
-  {
-    id: 'open-source',
-    index: '05',
-    category: 'Open Source',
-    headline: 'Merged External Pull Requests',
-    subhead: 'Fundora PR #2 & CloudLab PR #4',
-    detail:
-      'Shipped deployment repairs in dnyanesh-24/Fundora and backend error-handling & authorization fixes in GAURAV-N-PATIL/CloudLab.',
-    proofLabel: 'Fundora PR #2',
-    proofUrl: 'https://github.com/dnyanesh-24/Fundora/pull/2',
-  },
-  {
-    id: 'competitive-coding',
-    index: '06',
-    category: 'Problem Solving',
-    headline: 'CodeChef Bronze · 50+ Solved',
-    subhead: 'Active on LeetCode, CodeChef & HackerRank',
-    detail:
-      'Verified CodeChef Bronze Problem Solver badge alongside active competitive profiles; contest rankings omitted where organizer standings await confirmation.',
-    proofLabel: 'CodeChef profile',
-    proofUrl: 'https://www.codechef.com/users/cute_rained_59',
-  },
-];
+export const credibilityHighlights = getPublicAchievements().map((entry) => ({
+  id: entry.id,
+  index: entry.index,
+  category: entry.category,
+  headline: entry.headline,
+  subhead: entry.subhead,
+  detail: entry.description,
+  proofLabel: entry.proofLabel,
+  proofUrl: entry.evidenceUrl,
+}));
 
 export const techCategories = [
   'All',
