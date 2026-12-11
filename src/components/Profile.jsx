@@ -7,6 +7,7 @@ import {
   projects,
   writings,
 } from '../data/town';
+import { featuredProjects } from '../data/portfolio';
 import Icon from './Icon';
 
 export function Contact() {
@@ -274,8 +275,8 @@ export function Professional({ openCase, printable = false }) {
       <p className="lead">{person.introduction}</p>
       <About heading="h2" />
       <hr />
-      <h2>Selected projects</h2>
-      {projects.map((proj) => (
+      <h2>Selected engineering systems</h2>
+      {featuredProjects.map((proj) => (
         <section key={proj.id}>
           <h3>{proj.name}</h3>
           <p>{proj.summary}</p>
@@ -283,8 +284,7 @@ export function Professional({ openCase, printable = false }) {
             <a href={proj.repo}>{proj.repo}</a>
           ) : (
             <button className="btn dark" onClick={() => openCase(proj.id)}>
-              {proj.id === 'nirnay' ? 'Read case study' : `Read ${proj.name} case study`}{' '}
-              <Icon name="arrow" />
+              Read {proj.name} case study <Icon name="arrow" />
             </button>
           )}
         </section>

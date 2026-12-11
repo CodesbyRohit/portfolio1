@@ -195,7 +195,7 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
                 </button>
               )}
               <button className="tour-exit" onClick={onProfessional}>
-                <Icon name="bag" size={15} /> Professional mode
+                <Icon name="bag" size={15} /> Back to portfolio
               </button>
             </div>
           </div>
