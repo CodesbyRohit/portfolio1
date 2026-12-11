@@ -14,7 +14,7 @@
 - [x] `npm run build` succeeds (`index-*.js` `30.81 KB` gzip + `vendor-react-*.js` `59.49 KB` gzip; `0` initial Three.js / R3F preloads)
 - [x] `tests/browser.mjs` passes across `Chromium 159.0`, `Firefox 159.0`, and `WebKit 27.2`
 - [x] Lighthouse 3-run medians exceed targets (Desktop `100/100/100/100`, Mobile `99/100/100/100`, Mobile TBT `129 ms`, CLS <= `0.0182`)
-- [x] Private photo (`assets/references/rohit-reference.webp`) excluded from `git ls-files`, `src/`, `public/`, and `dist/`
+- [x] User-approved portrait bundled as `src/assets/portrait-rohit.webp`; raw `assets/references/rohit-reference.webp` excluded from `git ls-files` and `public/`
 - [x] Pending achievements held (`verificationStatus: 'pending_evidence'`, `publicVisibility: false`) in `src/data/achievementRegistry.js`
 
 ---

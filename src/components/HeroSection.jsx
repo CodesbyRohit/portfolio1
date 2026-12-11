@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icon';
-import portrait from '../assets/portrait-editorial.webp';
+import portrait from '../assets/portrait-rohit.webp';
 import { projectScreenshots } from '../assets/projects';
 
 export default function HeroSection({ reduced, onOpenResume, onOpenCase }) {
@@ -88,15 +88,17 @@ export default function HeroSection({ reduced, onOpenResume, onOpenCase }) {
           <figure className="c-portrait-plate">
             <span className="c-plate-corner c-plate-corner-tl" aria-hidden="true" />
             <span className="c-plate-corner c-plate-corner-br" aria-hidden="true" />
-            <img
-              src={portrait}
-              width="840"
-              height="1120"
-              fetchPriority="high"
-              alt="Editorial illustration portrait of Rohit Srivastava in midnight navy lighting."
-            />
+            <div className="c-portrait-medallion">
+              <img
+                src={portrait}
+                width="536"
+                height="600"
+                fetchPriority="high"
+                alt="Portrait of Rohit Srivastava in blue sunglasses with mountain waterfalls behind him."
+              />
+            </div>
             <figcaption>
-              <span>Editorial portrait · RGIT Mumbai</span>
+              <span>Rohit Srivastava · RGIT Mumbai</span>
               <span>19.08° N · 72.88° E</span>
             </figcaption>
           </figure>

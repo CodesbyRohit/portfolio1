@@ -3,7 +3,12 @@ import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { staticProfile } from './scripts/static-profile.js';
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://codesbyrohit.dev').replace(/\/$/, '');
+const IS_PREVIEW = process.env.VERCEL_ENV === 'preview';
+const SITE_URL = (
+  process.env.VITE_SITE_URL ||
+  (IS_PREVIEW && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
+  'https://codesbyrohit.dev'
+).replace(/\/$/, '');
 
 export default defineConfig({
   plugins: [
@@ -11,9 +16,16 @@ export default defineConfig({
     {
       name: 'static-professional-content',
       transformIndexHtml(html) {
-        return html
+        let out = html
           .replace('<!--static-profile-->', staticProfile())
           .replaceAll('https://codesbyrohit.dev', SITE_URL);
+        if (IS_PREVIEW && !out.includes('name="robots"')) {
+          out = out.replace(
+            '<head>',
+            '<head>\n    <meta name="robots" content="noindex, nofollow" />',
+          );
+        }
+        return out;
       },
     },
     {
