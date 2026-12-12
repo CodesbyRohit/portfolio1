@@ -194,16 +194,54 @@ try {
       await p.getByRole('heading', { name: 'MediVault' }).waitFor();
       await p.getByRole('heading', { name: 'KrishiSync' }).waitFor();
 
-      // Printable Resume modal
-      await p.getByRole('button', { name: 'Résumé', exact: true }).first().click();
+      // Semantic PDF résumé links (no eager preload on landing; 200 application/pdf on request)
+      const fetchedPdfOnLoad = await p.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .some((e) => e.name.includes('Rohit_Srivastava_Resume.pdf')),
+      );
+      assert.equal(fetchedPdfOnLoad, false);
+
+      const navResume = p.locator('a.ds-nav-resume');
+      assert.equal(await navResume.getAttribute('href'), '/Rohit_Srivastava_Resume.pdf');
+      assert.equal(await navResume.getAttribute('target'), '_blank');
+      assert.equal(await navResume.getAttribute('rel'), 'noopener noreferrer');
+
+      const heroResume = p.locator('#welcome a[href="/Rohit_Srivastava_Resume.pdf"]');
+      assert.equal(await heroResume.getAttribute('target'), '_blank');
+      assert.equal(await heroResume.getAttribute('rel'), 'noopener noreferrer');
+
+      const contactResume = p.locator('#contact a[download="Rohit_Srivastava_Resume.pdf"]');
+      assert.equal(await contactResume.getAttribute('href'), '/Rohit_Srivastava_Resume.pdf');
+
+      const pdfCheck = await p.evaluate(async () => {
+        const res = await fetch('/Rohit_Srivastava_Resume.pdf');
+        const buf = new Uint8Array(await res.arrayBuffer());
+        const head = String.fromCharCode(...buf.slice(0, 5));
+        return {
+          status: res.status,
+          contentType: res.headers.get('content-type') || '',
+          head,
+          size: buf.length,
+        };
+      });
+      assert.equal(pdfCheck.status, 200);
+      assert.match(pdfCheck.contentType, /application\/pdf/i);
+      assert.equal(pdfCheck.head, '%PDF-');
+
+      // Direct #resume fallback modal stays intact with print action
+      await p.evaluate(() => {
+        location.hash = '#resume';
+      });
       await p.getByRole('dialog').waitFor();
       assert.equal(await p.locator('#resume-profile h1').count(), 0);
       await p.evaluate(() => {
         window.print = () => (window.printRequested = true);
       });
-      await p.getByRole('button', { name: 'Print or save PDF' }).click();
+      await p.getByRole('button', { name: 'Print summary' }).click();
       assert.equal(await p.evaluate(() => window.printRequested), true);
       await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.querySelectorAll('dialog[open]').length === 0);
     }
 
     if (name === 'mobile-375') {
@@ -242,8 +280,15 @@ try {
   await town.getByRole('button', { name: 'Customize town postcard' }).click();
   await town.getByRole('dialog').locator('canvas.postcard-canvas').waitFor();
   await town.keyboard.press('Escape');
-  await town.getByRole('button', { name: 'Switch to illustrated view' }).click();
+  const switchBtn = town.getByRole('button', { name: 'Switch to illustrated view' });
+  if (await switchBtn.isVisible()) await switchBtn.click();
   await town.getByRole('button', { name: 'Retry 3D' }).waitFor();
+  assert.equal(
+    await town
+      .locator('.tour-top-right a[href="/Rohit_Srivastava_Resume.pdf"]')
+      .getAttribute('target'),
+    '_blank',
+  );
   await town.close();
 
   // Mobile 3D Town: fixed camera angle & scroll-friendly touch-action: pan-y

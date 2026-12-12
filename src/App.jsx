@@ -16,7 +16,7 @@ import {
   PlazaView,
   Professional,
 } from './components/Profile';
-import { person, stops } from './data/town';
+import { RESUME_FILENAME, RESUME_URL, person, stops } from './data/town';
 import { featuredProjects } from './data/portfolio';
 import { save, usePassport, useRoute } from './hooks/useTown';
 
@@ -149,9 +149,16 @@ export default function App() {
                   {label}
                 </a>
               ))}
-              <button type="button" className="ds-nav-resume" onClick={() => modalOpen('resume')}>
+              <a
+                className="ds-nav-resume"
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Résumé — open PDF in a new tab"
+                onClick={() => setMenuOpen(false)}
+              >
                 Résumé
-              </button>
+              </a>
             </nav>
 
             <button
@@ -186,11 +193,11 @@ export default function App() {
           </Suspense>
         ) : (
           <>
-            <HeroSection onOpenResume={() => modalOpen('resume')} />
+            <HeroSection />
             <ProjectMuseum onOpenCase={(id) => modalOpen(`case/${id}`)} />
             <TechPlayground onOpenCase={(id) => modalOpen(`case/${id}`)} />
             <TownInviteSection onOpenPostcard={() => modalOpen('postcard')} />
-            <ContactSection onOpenResume={() => modalOpen('resume')} />
+            <ContactSection />
           </>
         )}
       </main>
@@ -236,9 +243,17 @@ export default function App() {
                 Academic background, shipped engineering systems, speaking schedule, and verified
                 open-source pull requests.
               </p>
-              <button type="button" className="btn dark" onClick={() => setResumePrint(true)}>
-                <Icon name="file" /> Print or save PDF
-              </button>
+              <div className="actions">
+                <a className="btn dark" href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+                  <Icon name="file" /> Open résumé PDF
+                </a>
+                <a className="btn light" href={RESUME_URL} download={RESUME_FILENAME}>
+                  <Icon name="arrow" /> Download PDF
+                </a>
+                <button type="button" className="btn light" onClick={() => setResumePrint(true)}>
+                  Print summary
+                </button>
+              </div>
               <Professional
                 printable
                 openCase={(id) =>

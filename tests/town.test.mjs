@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { person, project, projects, stops } from '../src/data/town.js';
+import { RESUME_FILENAME, RESUME_URL, person, project, projects, stops } from '../src/data/town.js';
 test('each destination has a unique route and cover', () => {
   assert.equal(new Set(stops.map((s) => s.id)).size, 7);
   for (const s of stops) assert.ok(readFileSync('src/assets/town/' + s.id + '.webp').length > 1000);
+});
+test('resume PDF asset exists with valid PDF signature and canonical URL', () => {
+  assert.equal(RESUME_FILENAME, 'Rohit_Srivastava_Resume.pdf');
+  assert.equal(RESUME_URL, '/Rohit_Srivastava_Resume.pdf');
+  assert.equal(person.resume, RESUME_URL);
+  const raw = readFileSync('public/Rohit_Srivastava_Resume.pdf');
+  assert.ok(raw.subarray(0, 5).toString('ascii') === '%PDF-');
+  assert.ok(raw.length > 1000);
 });
 test('case studies contain all editorial fields and pin source evidence', () => {
   assert.equal(projects.length, 3);

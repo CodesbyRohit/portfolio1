@@ -1,7 +1,7 @@
 import Icon from './Icon';
-import { credibilityHighlights, person } from '../data/portfolio';
+import { RESUME_FILENAME, RESUME_URL, credibilityHighlights, person } from '../data/portfolio';
 
-export default function ContactSection({ onOpenResume }) {
+export default function ContactSection() {
   return (
     <section className="ds-band-slate ds-closing" id="about" aria-labelledby="milestones-heading">
       <div className="ds-wrap">
@@ -66,9 +66,14 @@ export default function ContactSection({ onOpenResume }) {
             >
               GitHub <Icon name="up" size={14} />
             </a>
-            <button type="button" className="ds-btn ds-btn-outline-light" onClick={onOpenResume}>
-              <Icon name="file" size={14} /> Printable résumé
-            </button>
+            <a
+              className="ds-btn ds-btn-outline-light"
+              href={RESUME_URL}
+              download={RESUME_FILENAME}
+              aria-label="Download résumé PDF"
+            >
+              <Icon name="file" size={14} /> Download résumé
+            </a>
           </div>
 
           <div className="ds-contact-handles">
