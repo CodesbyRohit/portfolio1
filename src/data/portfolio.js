@@ -1,5 +1,7 @@
 import { getPublicAchievements } from './achievementRegistry.js';
 import {
+  RESUME_FILENAME,
+  RESUME_URL,
   milestones,
   openSourceContributions,
   person,
@@ -9,7 +11,15 @@ import {
 } from './town.js';
 
 export { achievementRegistry, getPublicAchievements } from './achievementRegistry.js';
-export { milestones, openSourceContributions, person, stops, writings };
+export {
+  RESUME_FILENAME,
+  RESUME_URL,
+  milestones,
+  openSourceContributions,
+  person,
+  stops,
+  writings,
+};
 
 export const featuredProjects = [
   {

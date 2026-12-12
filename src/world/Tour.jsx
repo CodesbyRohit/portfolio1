@@ -10,7 +10,7 @@ import {
 } from 'react';
 import Icon from '../components/Icon';
 import { probeWebGLCapability } from '../context/performanceConfig';
-import { stops } from '../data/town';
+import { RESUME_URL, stops } from '../data/town';
 import gate from '../assets/town/gate.webp';
 import home from '../assets/town/home.webp';
 import workshop from '../assets/town/workshop.webp';
@@ -194,6 +194,15 @@ export default function Tour({ stop, onRead, stamps, collect, onProfessional, pa
                   Switch to illustrated view
                 </button>
               )}
+              <a
+                className="tour-exit"
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Résumé — open PDF in a new tab"
+              >
+                <Icon name="file" size={15} /> Résumé
+              </a>
               <button className="tour-exit" onClick={onProfessional}>
                 <Icon name="bag" size={15} /> Back to portfolio
               </button>

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import {
+  RESUME_FILENAME,
+  RESUME_URL,
   coffeeTopics,
   milestones,
   openSourceContributions,
@@ -331,9 +333,15 @@ export function Professional({ openCase, printable = false }) {
         </section>
       ))}
       <hr />
-      <p>
+      <div className="actions">
+        <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+          Résumé PDF
+        </a>
+        <a href={RESUME_URL} download={RESUME_FILENAME}>
+          Download PDF
+        </a>
         <a href={'mailto:' + person.email}>{person.email}</a>
-      </p>
+      </div>
     </section>
   );
 }

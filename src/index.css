@@ -323,7 +323,10 @@ button {
   font-weight: 700;
 }
 
-.ds-nav-resume {
+.ds-nav .ds-nav-resume {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--slate);
   color: var(--ink-light);
   border: 0;
@@ -332,7 +335,13 @@ button {
   min-height: 36px;
   font-size: 13px;
   font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.ds-nav .ds-nav-resume:hover {
+  background: var(--slate-2);
+  color: var(--ink-light);
 }
 
 .ds-menu-toggle {
@@ -1181,8 +1190,9 @@ dialog h3 {
   }
 
   .ds-nav a,
-  .ds-nav-resume {
+  .ds-nav .ds-nav-resume {
     width: 100%;
+    justify-content: flex-start;
     padding-block: 8px;
   }
 

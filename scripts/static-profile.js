@@ -1,4 +1,4 @@
-import { person } from '../src/data/town.js';
+import { RESUME_URL, person } from '../src/data/town.js';
 
 export function staticProfile() {
   return `<div>
@@ -12,6 +12,7 @@ export function staticProfile() {
     <li><strong>Dastak</strong> — 2nd Place at Build The Invisible: offline-first hands-free field visit workflow.</li>
   </ul>
   <p>
+    <a href="${RESUME_URL}" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a> ·
     <a href="${person.github}">GitHub</a> ·
     <a href="${person.linkedin}">LinkedIn</a> ·
     <a href="mailto:${person.email}">${person.email}</a>

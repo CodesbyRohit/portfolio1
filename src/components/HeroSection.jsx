@@ -1,6 +1,7 @@
 import portrait from '../assets/portrait-rohit.webp';
+import { RESUME_URL } from '../data/town';
 
-export default function HeroSection({ onOpenResume }) {
+export default function HeroSection() {
   return (
     <section className="ds-hero" id="welcome" aria-labelledby="hero-heading">
       <div className="ds-wrap ds-hero-grid">
@@ -19,9 +20,15 @@ export default function HeroSection({ onOpenResume }) {
             <a className="ds-btn ds-btn-accent" href="#work">
               Selected work
             </a>
-            <button type="button" className="ds-btn ds-btn-outline" onClick={onOpenResume}>
+            <a
+              className="ds-btn ds-btn-outline"
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View résumé PDF in a new tab"
+            >
               View résumé
-            </button>
+            </a>
           </div>
         </div>
 

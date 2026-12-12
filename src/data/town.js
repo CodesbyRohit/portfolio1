@@ -1,3 +1,7 @@
+const baseUrl = import.meta.env?.BASE_URL || '/';
+export const RESUME_FILENAME = 'Rohit_Srivastava_Resume.pdf';
+export const RESUME_URL = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}${RESUME_FILENAME}`;
+
 export const person = {
   name: 'Rohit Srivastava',
   degree: 'Computer Engineering',
@@ -10,6 +14,7 @@ export const person = {
   leetcode: 'https://leetcode.com/u/IronManRohitCodeWarrior/',
   codechef: 'https://www.codechef.com/users/cute_rained_59',
   hackerrank: 'https://www.hackerrank.com/profile/rsironman0210',
+  resume: RESUME_URL,
   philosophy:
     'I like software that can explain its decisions. In my projects, that means keeping evidence beside a verdict and making important workflows work offline.',
 };
